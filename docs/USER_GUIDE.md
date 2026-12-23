@@ -1,5 +1,7 @@
 # User guide
 
+**In a hurry? The [quick guide](QUICK_GUIDE.md) is one page.**
+
 Click a heading with a triangle to open it. Screenshots use sample cards and sample replies.
 
 - [Set up](#set-up)
@@ -248,6 +250,10 @@ is marked or you click **Show answer**. Click **Add** to make a card for one.
 The card goes in the deck *Chinese practice words*. It has the word, its pinyin and meaning, and
 the text you found it in. The word counts as new until you first review that card, so it can be
 offered again with other texts.
+
+A word counts as studied once you have reviewed a card for it in any deck, so it won't be listed
+here. If a word is in one of your decks but you haven't reviewed it yet, it is listed, and **Add**
+makes a second card for it.
 
 </details>
 

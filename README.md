@@ -24,7 +24,7 @@ from AI.**
 
 ![Typing a Chinese answer, clicking Check, and reading the corrections](docs/images/practice.gif)
 
-Click a heading to open it. The [user guide](docs/USER_GUIDE.md) explains every screen.
+Click a heading to open it. New here? Start with the [quick guide](docs/QUICK_GUIDE.md).
 
 <details>
 <summary><b>Texts written while you look at the question</b></summary>
@@ -112,8 +112,9 @@ yourself in the settings. [More about HSK levels](docs/USER_GUIDE.md#settings)
 
 To update, do the same with the new file. Your key, settings and saved texts are kept.
 
-**[Read the user guide](docs/USER_GUIDE.md)** for settings, shortcuts and help with problems.
-**[Read the privacy page](docs/PRIVACY.md)** to see what is sent to Google.
+- **[Quick guide](docs/QUICK_GUIDE.md)**: one page with everything you need to start.
+- **[Full guide](docs/USER_GUIDE.md)**: every setting, and help with problems.
+- **[Privacy](docs/PRIVACY.md)**: what is sent to Google.
 
 ## Can I trust the corrections?
 
