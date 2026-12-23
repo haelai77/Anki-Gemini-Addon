@@ -94,6 +94,61 @@ class Readings(unittest.TestCase):
         for word, reading in {**p.OVERRIDES, **p.EVERYDAY}.items():
             self.assertEqual(len(word), len(reading.split()), word)
 
+    def test_light_tones_survive_in_longer_words(self):
+        for text, expected in {
+            "孙子": "sūn zi",
+            "狮子": "shī zi",
+            "金子": "jīn zi",
+            "好消息": "hǎo xiāo xi",
+            "老师有黑头发。": "lǎo shī yǒu hēi tóu fa",
+            "要多穿衣服。": "yào duō chuān yī fu",
+            "到时候": "dào shí hou",
+            "老师傅": "lǎo shī fu",
+            "延误": "yán wù",
+            "听得见": "tīng de jiàn",
+            # and the ones that must keep their full tone
+            "成长期": "chéng zhǎng qī",
+            "个别人": "gè bié rén",
+            "好人家": "hǎo rén jiā",
+            "见笑大方": "jiàn xiào dà fāng",
+            "打手势": "dǎ shǒu shì",
+            "明朝": "míng cháo",
+            "西门子": "xī mén zǐ",
+        }.items():
+            with self.subTest(text):
+                self.assertEqual(read(text), expected)
+
+    def test_tying_and_departments(self):
+        for text, char, expected in (
+            ("他在正式场合会系上领带。", "系", "jì"),
+            ("请系好安全带。", "系", "jì"),
+            ("他把鞋带系好了。", "系", "jì"),
+            ("中文系上课了。", "系", "xì"),
+            ("他穿着一件外套。", "着", "zhe"),
+            ("他的穿着很讲究。", "着", "zhuó"),
+            ("消防队长在现场。", "长", "zhǎng"),
+            ("他做得来。", "得", "de"),
+        ):
+            with self.subTest(text):
+                self.assertEqual(next(s.pinyin for s in p.annotate(text) if s.char == char), expected)
+
+    def test_agrees_with_the_dictionary(self):
+        """Every CC-CEDICT word with a single reading: what we call certain must be that reading."""
+        by_hand = {**p.OVERRIDES, **p.EVERYDAY, **p.SAGES}
+        wrong, checked = [], 0
+        for word in p.entries():
+            only = p._only_reading(word) if len(word) > 1 and word not in by_hand else None
+            if not only or len(only) != len(word):
+                continue
+            checked += 1
+            wrong += [
+                (word, char, shown, listed)
+                for char, (shown, sure), listed in zip(word, p._word(word, "", ""), only)
+                if sure and shown != listed and char not in "一不儿"
+            ]
+        self.assertGreater(checked, 80_000)
+        self.assertEqual(wrong[:20], [])
+
     def test_guesses_are_marked(self):
         self.assertFalse(p.annotate("他为人老实")[1].sure)
         self.assertIn('class="unsure"', p.ruby_html("他为人老实"))

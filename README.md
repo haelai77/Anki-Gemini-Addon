@@ -4,9 +4,9 @@ Practise the word on your current Anki card by translating a short English text 
 Gemini writes the text and marks your answer. **Pinyin and meanings come from dictionaries, not
 from AI.**
 
-![A card on the left. On the right, the panel shows an English text, the learner's Chinese and two corrections.](docs/images/corrections.png)
+![A card on the left. On the right, the learner's Chinese is marked "Not quite: 3 things to fix", with moved, extra and missing words shown and explained.](docs/images/corrections.png)
 
-*Screenshots use sample cards and sample replies.*
+*Pictures use sample cards and sample replies. In the moving ones, waiting times are shortened.*
 
 ## What it does
 
@@ -22,7 +22,16 @@ from AI.**
 
 ## See it
 
+![Typing a Chinese answer, clicking Check, and reading the corrections](docs/images/practice.gif)
+
 Click a heading to open it. The [user guide](docs/USER_GUIDE.md) explains every screen.
+
+<details>
+<summary><b>Texts written while you look at the question</b></summary>
+
+![The panel writes a text on the question side, says it is ready, and shows it with the answer](docs/images/ahead.gif)
+
+</details>
 
 <details>
 <summary><b>Translate a text</b></summary>
@@ -39,16 +48,31 @@ Click a heading to open it. The [user guide](docs/USER_GUIDE.md) explains every 
 </details>
 
 <details>
+<summary><b>How your HSK level is worked out</b></summary>
+
+The add-on looks for HSK tags and deck names on your cards, such as `HSK3` or `HSK 3`. A tag or
+deck counts once you have studied a fifth of its words, and at least 20. Your level is the highest
+one that counts.
+
+For example, if you have studied 200 of 500 words tagged `HSK3` and 25 of 1,600 tagged `HSK5`, you
+are at HSK 3.
+
+If your cards have no HSK tags or deck names, it assumes HSK 3. You can always choose the level
+yourself in the settings. [More about HSK levels](docs/USER_GUIDE.md#settings)
+
+</details>
+
+<details>
 <summary><b>See what to fix, and other ways to say it</b></summary>
 
-![A marked answer with highlighted and crossed-out characters, and the model answer below](docs/images/model-answer.png)
+![The same corrections, with the model answer and another natural way to say it below](docs/images/model-answer.png)
 
 </details>
 
 <details>
 <summary><b>Point at a word</b></summary>
 
-![A popup with the pinyin and meaning of 杯子](docs/images/hover.png)
+![The mouse pointing at several words, each showing a popup with its pinyin and meaning](docs/images/hover.gif)
 
 </details>
 

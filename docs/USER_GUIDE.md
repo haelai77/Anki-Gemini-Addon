@@ -69,6 +69,10 @@ review.
 
 ![A card on the left, and an English text with a box for your Chinese on the right](images/translate.png)
 
+Here is the whole thing, with the waiting time shortened:
+
+![Typing a Chinese answer, clicking Check, and reading the corrections](images/practice.gif)
+
 If you're stuck, **Show answer** gives you the model answer without marking:
 
 ![The model answer and new words, shown below an empty answer box](images/show-answer.png)
@@ -93,6 +97,8 @@ often including the next card's, keep the old level. Click **New text** to repla
 | **Next level** | Words and grammar from the next HSK level |
 | **Beyond HSK** | Natural Chinese with no limit |
 
+The HSK level comes from your tags and decks. See **Your HSK level** under [Settings](#settings).
+
 If you have studied only a few words, choose **A few new words**. There isn't enough to build a
 text from yet.
 
@@ -114,6 +120,10 @@ The text stays hidden until you show the answer, so it can't give the card away:
 
 ![The question side of a card, with the message "Your text is ready"](images/question-ready.png)
 
+From question to answer, with the waiting time shortened:
+
+![The panel writes a text on the question side, says it is ready, and shows it with the answer](images/ahead.gif)
+
 </details>
 
 <details>
@@ -132,7 +142,7 @@ The text stays hidden until you show the answer, so it can't give the card away:
 <details>
 <summary><b>What the colours and lines mean</b></summary>
 
-![A marked answer. 个, 是 and 的 are highlighted, and 了 is crossed out](images/corrections.png)
+![A marked answer. 在我家 is crossed out after 吃晚饭 and highlighted before it. An extra 的 is crossed out, and 中国 is highlighted](images/corrections.png)
 
 | You see | It means |
 | --- | --- |
@@ -143,7 +153,11 @@ The text stays hidden until you show the answer, so it can't give the card away:
 | **Characters underlined in orange**, in the model answer | A word you haven't studied |
 | **Orange pinyin** | A guess. See [Look up and add words](#look-up-and-add-words) |
 
-In this example, 了 is crossed out and 的 is highlighted after it, because 买了 should be 买的.
+This example shows all three kinds of change:
+
+- **Moved:** 在我家 is crossed out after 吃晚饭 and highlighted before it.
+- **Extra:** the second 的 is crossed out.
+- **Missing:** 中国 is highlighted.
 
 </details>
 
@@ -156,11 +170,12 @@ Gemini decides which one you get.
 
 ![A correct answer, followed by a tip, the model answer and another natural way to say it](images/correct.png)
 
-**Nearly right.** Usually small mistakes, as in the example above.
+**Nearly right.** Usually small mistakes.
 
-**Not quite.** Usually the meaning is wrong, or something important is missing.
+![An answer marked "Nearly right: 1 thing to fix"](images/nearly-right.png)
 
-![An answer marked "Not quite: 3 things to fix"](images/not-quite.png)
+**Not quite.** Usually the meaning is wrong, something important is missing, or there are several
+mistakes, as in the first example above.
 
 To try again, edit your answer and click **Check again**.
 
@@ -197,7 +212,7 @@ The last line tells you which Gemini models wrote the text and marked your answe
 Point at a Chinese word in the panel. It doesn't work in the box you type in, or on crossed-out
 characters.
 
-![A popup showing the pinyin and meaning of 杯子](images/hover.png)
+![A popup showing the pinyin and meaning of 晚饭](images/hover.png)
 
 It also works on your cards once the answer is shown.
 
@@ -228,7 +243,7 @@ other readings and their meanings:
 Words in the model answer that you haven't studied are listed under **New words**, once your answer
 is marked or you click **Show answer**. Click **Add** to make a card for one.
 
-![昨天 under New words, with its button now reading Added](images/word-added.png)
+![邀请 under New words, with its button now reading Added](images/word-added.png)
 
 The card goes in the deck *Chinese practice words*. It has the word, its pinyin and meaning, and
 the text you found it in. The word counts as new until you first review that card, so it can be
@@ -247,9 +262,39 @@ Click the gear in the panel. Changes are saved at once.
 
 ![The HSK list open, showing Auto and HSK 1 to 9](images/hsk-menu.png)
 
-**Auto** works out your level from HSK tags and deck names, such as `HSK3`. A level counts once you
-have studied a fifth of its words, and at least 20. Without such names, the add-on assumes HSK 3,
-so choose your level yourself.
+**How Auto works it out**
+
+1. It looks at the tags and deck names of all your cards for a level, such as `HSK3`, `hsk_4` or
+   `HSK 2 Vocabulary`. `HSK 3.0` on its own is ignored, because it is the name of the newer exam.
+2. For each tag and deck, it counts the words you have studied. A card counts from the first time
+   you review it.
+3. A tag or deck counts once you have studied a fifth of its words, and at least 20. This stops a
+   few difficult words from raising your level.
+4. Your level is the highest one that counts.
+
+| Tag | Words | Studied | Counts? |
+| --- | --- | --- | --- |
+| `HSK2` | 150 | 150 | Yes |
+| `HSK3` | 500 | 200 | Yes, so your level is **HSK 3** |
+| `HSK5` | 1,600 | 25 | No, that is less than a fifth |
+
+It is an estimate of how far you have got in your decks, not a test. It doesn't look at how well
+you remember the words, or at your answers. It updates as you study.
+
+**If your cards have no HSK tags or deck names**, the add-on assumes HSK 3. Choose your level from
+the list instead. Your choice stays until you change it or go back to **Auto**.
+
+**What the level changes**
+
+| Level for texts | Words | Grammar |
+| --- | --- | --- |
+| **Words I know** | The words you have studied, whatever their HSK level | Up to your HSK level |
+| **A few new words** | The same, plus one or two new ones | Around your HSK level |
+| **Next level** | One HSK level above yours | One HSK level above yours |
+| **Beyond HSK** | No limit | No limit |
+
+Gemini is also told your level when it marks an answer. The add-on checks new words against the
+words you have studied, not against an official HSK list, so Gemini decides what fits a level.
 
 </details>
 

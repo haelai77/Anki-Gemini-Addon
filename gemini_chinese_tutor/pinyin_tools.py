@@ -88,7 +88,20 @@ OVERRIDES = {
     "重五": "zhòng wǔ",
     "做作业": "zuò zuò yè",
     "占地面积": "zhàn dì miàn jī",
+    "老师傅": "lǎo shī fu",
+    "到时候": "dào shí hou",
+    "个别人": "gè bié rén",
+    "木棉花": "mù mián huā",
+    "儿媳妇": "ér xí fu",
+    "孙媳妇": "sūn xí fu",
+    "侄媳妇": "zhí xí fu",
+    # written with the full tone in most textbooks
+    "一个": "yī gè",
+    "每个": "měi gè",
 }
+
+# Also a philosopher (Lǎozǐ, Zhuāngzǐ), and just as likely to be him: always a guess.
+SAGES = {"老子": "lǎo zǐ", "庄子": "zhuāng zǐ"}
 
 # Words with more than one reading in CC-CEDICT: the everyday one. 东西 is nearly always "thing"
 # (dōng xi), not "east and west" (dōng xī). Others with several readings are marked as guesses.
@@ -113,7 +126,8 @@ EVERYDAY = {
     "差事": "chāi shi", "禁用": "jìn yòng", "失调": "shī tiáo", "转向": "zhuǎn xiàng",
     "不了": "bù liǎo", "买卖": "mǎi mai", "说道": "shuō dào", "分量": "fèn liàng", "散落": "sàn luò",
     "所长": "suǒ zhǎng", "本色": "běn sè", "供养": "gōng yǎng", "电线杆": "diàn xiàn gān",
-    "虾子": "xiā zi",
+    "虾子": "xiā zi", "穿着": "chuān zhe", "到了": "dào le",
+    "中的": "zhōng de",
 }
 
 # Default reading when one of these stands alone. The bool says whether we trust it.
@@ -168,6 +182,9 @@ _CONTEXT = [
         (r"(?<!不)(?:有|没有|抽)(空)(?=[吗吧呢，。！？；]|$)", "kòng", True),
         (r"(?<=[\u3400-\u9fff])(还)(?=[吗呢吧]?(?:[，。！？；]|$))", "huán", True),  # 什么时候还？
         (r"(处)(?=得|理|了)", "chǔ", True),
+        # 系领带, 系好安全带, 把鞋带系上, but 中文系上课 is xì
+        (r"(系)(?=[上好紧着]?了?[一二两三]?[个条根]?(?:红|新|黑|蓝|白)?(?:领带|领结|鞋带|安全带|围巾|腰带|皮带|带子|扣子|围裙|蝴蝶结|绳子))", "jì", True),
+        (r"(?:领带|领结|鞋带|安全带|围巾|腰带|皮带|带子|扣子|围裙|绳子)(?:也|都|没|没有|要|请|快|先|已经)?(系)", "jì", True),
         (r"(?<=[\u3400-\u9fff]得)(?<![觉获取赢懂记值]得)(了)(?=吗|[，。！？；]|$)", "liǎo", True),  # 来得了吗
         (r"[一二两三四五六七八九十几这那每](行)(?=字|诗|代码|树|人|，|。|$)", "háng", True),
         (r"(看)(?=孩子|小孩|门|家)", "kàn", False),  # 看孩子 is kān when it means looking after
@@ -202,6 +219,8 @@ def _rule(char: str, before: str, after: str) -> tuple[str, bool] | None:
         if after[:1] in ("得", "钢", "吉", "琴"):
             return "tán", True
     elif char == "长":
+        if before.endswith("队") and before != "排队":  # 消防队长
+            return "zhǎng", True
         if after[:1] in ("大", "出", "着", "成", "满", "高", "胖"):
             return "zhǎng", True
         if _DEGREE.search(before) or after[:1] in ("的", "达"):
@@ -257,6 +276,9 @@ UNLESS = [
     for word, before, after, reading in (
         ("地方", "", "戏|剧|色彩|特色|特产|势力|记忆|政府|法院|法规|官|经济|文化|财政|小吃|风味|菜|口音|方言|志|台|媒体|组织|部门|企业|性", "dì fāng"),
         ("把手", "", "伸|放|举|拿|洗|擦|抬|收|缩|插|搭|松|给|机|里|上的|都|也|弄|按|贴|背|摊|张", "bǎ shǒu"),
+        ("穿着", "", "打扮|讲究|得体|朴素|整齐|时尚|随便|简单|风格|很|非常|十分", "chuān zhuó"),
+        ("穿着", "的", "[，。！？；,.!?;]|$", "chuān zhuó"),
+        ("得来", "[做处回当合谈说吃学划聊玩过]", "", "de lái"),
         ("结果", "开花|开始|树|不", "[了，。！？；,.!?;]|$", "jiē guǒ"),
     )
 ]
@@ -286,6 +308,9 @@ def _choices(word: str) -> tuple[str, ...]:
 
 
 def _lookup(word: str) -> list[tuple[str, bool]] | None:
+    if word in SAGES:
+        first, last = SAGES[word].split()
+        return [(first, True), (last, False)]
     chosen = OVERRIDES.get(word) or EVERYDAY.get(word)
     if chosen:
         return [(p, True) for p in chosen.split()]
@@ -301,16 +326,58 @@ def _lookup(word: str) -> list[tuple[str, bool]] | None:
     return found
 
 
+def _only_reading(word: str) -> list[str] | None:
+    """The word's reading, if CC-CEDICT gives it a single one. A name doesn't count (Sūn zǐ, who
+    wrote The Art of War, is not 孙子 "grandson"), unless it is a different sound: 明朝."""
+    choices = _choices(word)
+    if len(choices) != 1:
+        return None
+    only = choices[0].lower().split()
+    for reading, _ in entries()[word]:
+        name = reading.lower().split()
+        if reading[:1].isupper() and len(name) == len(only) and any(map(_really_differs, name, only)):
+            return None
+    return only
+
+
 def _in_dictionaries(word: str) -> list[tuple[str, bool]] | None:
     first = [r[0] for r in _BASE[word]] if word in _BASE else None
     second = _cedict()[word].split() if word in _cedict() else None
+    only = _only_reading(word)
+    if only and (not second or len(second) == len(only)):
+        # The phrase list holds one reading per word, sometimes the wrong one. Keep its 儿 (er).
+        spoken = ["er" if b == "r" else b for b in second or only]
+        second = [b if c == "儿" else a for c, a, b in zip(word, only, spoken)]
+        if first and len(first) == len(word):
+            return [(b, c == "儿" or not _really_differs(a, b)) for c, a, b in zip(word, first, second)]
+        return [(p, True) for p in second]
     if first and second and len(first) == len(second) == len(word):
         # On an optional neutral tone follow CC-CEDICT (xǐhuan rather than xǐhuān).
         return [(a, False) if _really_differs(a, b) else (b, True) for a, b in zip(first, second)]
     only = first or second
     if only and len(only) == len(word):
-        return [(p, True) for p in only]
+        return [(p, True) for p in _light_ending(word, only)]
     return None
+
+
+def _light_ending(word: str, reading: list[str]) -> list[str]:
+    """pypinyin's longer words lose light tones: 好消息 ends like 消息, xiāo xi.
+
+    Three characters only. In four, the ending is often another word: 见笑大方 is dà fāng.
+    So is the start (打手势 is not 打手 + 势), and 人家 (好人家 is a family, rén jiā).
+    """
+    end = word[1:]
+    if len(word) != 3 or word in entries() or end == "人家":
+        return reading
+    known = EVERYDAY[end].split() if end in EVERYDAY else _only_reading(end)
+    if known and all(a == b or bare(a) == b for a, b in zip(reading[1:], known)):
+        return [reading[0], *known]
+    return reading
+
+
+def _common(word: str) -> int:
+    jieba.initialize()  # does nothing the second time
+    return jieba.dt.FREQ.get(word) or 0
 
 
 def _word(word: str, before: str, after: str) -> list[tuple[str, bool]]:
@@ -321,6 +388,22 @@ def _word(word: str, before: str, after: str) -> list[tuple[str, bool]]:
         (fixed.get(c, p), sure or c in fixed)
         for c, (p, sure) in zip(word, _raw_word(word, before, after))
     ]
+
+
+def _split_later(
+    word: str, before: str, after: str, found: list[tuple[str, bool]]
+) -> list[tuple[str, bool]] | None:
+    """黑头发 is 黑 + 头发, not 黑头 + 发. But 成长期 is 成长 + 期, not 成 + 长期, so the commoner
+    ending is only believed if it settles a guess, adds a light tone or was chosen by hand."""
+    end = word[1:]
+    if len(word) != 3 or not _lookup(end) or _common(end) <= _common(word[:2]):
+        return None
+    other = _word(word[0], before, end) + _word(end, before + word[0], after)
+    if other[0][0] != found[0][0] or not all(sure for _, sure in other):
+        return None
+    lighter = all(a == b or bare(a) == b for (a, _), (b, _) in zip(found, other))
+    guessed = not all(sure for _, sure in found)
+    return other if guessed or lighter or end in OVERRIDES or end in EVERYDAY else None
 
 
 def _raw_word(word: str, before: str, after: str) -> list[tuple[str, bool]]:
@@ -341,7 +424,8 @@ def _raw_word(word: str, before: str, after: str) -> list[tuple[str, bool]]:
     for size in range(len(word) - 1, 0, -1):
         head, tail = word[:size], word[size:]
         if size == 1 or _lookup(head):
-            return _word(head, before, tail) + _word(tail, before + head, after)
+            found = _word(head, before, tail) + _word(tail, before + head, after)
+            return _split_later(word, before, after, found) or found
     raise AssertionError("unreachable")
 
 
