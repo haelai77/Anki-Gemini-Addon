@@ -7,10 +7,11 @@ import json
 import threading
 import time
 
+from anki.errors import SearchError
 from aqt import mw
 from aqt.operations.note import add_note
 from aqt.qt import QDockWidget, Qt
-from aqt.utils import openLink
+from aqt.utils import openLink, tooltip
 from aqt.webview import AnkiWebView
 
 from . import settings
@@ -75,9 +76,7 @@ class Panel:
         self.gemini = Gemini("", [], Usage(USAGE_FILE))
         self.gemini.use_key(settings.get("api_key") or "")
         self.known: frozenset[str] = frozenset()
-        self.level = settings.get("difficulty")
-        if self.level not in LEVELS:
-            self.level = "known"
+        self.level = self._saved_level()
         self.note_id = 0
         self.word = self.meaning = ""
         self.locked = True
@@ -102,10 +101,28 @@ class Panel:
 
     # --- following the reviewer --------------------------------------------------
 
+    @staticmethod
+    def _saved_level() -> str:
+        level = settings.get("difficulty")
+        return level if level in LEVELS else "known"
+
+    def config_edited(self) -> None:
+        """Other field names or another search change which words count as studied."""
+        self.level = self._saved_level()
+        self.refresh_known()
+        self.render()
+
     def refresh_known(self) -> None:
-        self.known = known_set(
-            mw.col, settings.get("known_words_search"), settings.get("hanzi_field")
-        )
+        try:
+            self.known = known_set(
+                mw.col, settings.get("known_words_search"), settings.get("hanzi_field")
+            )
+        except SearchError:  # a typing mistake in the config: keep the words from before
+            tooltip(
+                "Anki can't read the search in “known_words_search”. Correct it in the "
+                "add-on's Config window.",
+                period=8000,
+            )
         self.detected = detect(mw.col)
         self.known_at = time.monotonic()
 

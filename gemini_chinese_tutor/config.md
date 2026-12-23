@@ -11,4 +11,4 @@ Most of these can also be changed with the gear in the panel, or by using it.
 - **hover_on_cards**: dictionary hover on your cards after the answer is shown.
 - **hanzi_field**, **meaning_field**: field names in your note types.
 - **known_words_search**: an Anki search limiting which studied words count as learned. Empty means your whole collection.
-- **new_words_deck**: where "Add to Anki" puts words.
+- **new_words_deck**: where **Add** puts words.

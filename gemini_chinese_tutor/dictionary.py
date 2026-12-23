@@ -2,18 +2,11 @@
 
 from __future__ import annotations
 
-import json
 import re
-from functools import lru_cache
 
-from .pinyin_tools import HANZI, VENDOR, Syllable, annotate, bare
+from .pinyin_tools import HANZI, Syllable, annotate, bare, entries
 
 MAX_MEANING = 170
-
-
-@lru_cache(maxsize=1)
-def entries() -> dict[str, list[list[str]]]:
-    return json.loads((VENDOR / "cedict.json").read_text(encoding="utf-8"))
 
 
 def word_spans(text: str) -> list[tuple[int, int]]:
@@ -56,8 +49,11 @@ def _describe(syllables: list[Syllable], start: int, end: int) -> dict:
 
     found = entries().get(word, [])
     plain = _plain(reading)
-    # Same tones first, then same letters (dictionaries differ on neutral tones).
-    ranked = sorted(found, key=lambda e: (e[0].lower() != reading, _plain(e[0]) != plain))
+    # Same tones first, then the same but for a neutral tone (hǎo chù, hǎo chu), then same letters.
+    ranked = sorted(
+        found,
+        key=lambda e: (e[0].lower() != reading, not _agree(e[0], reading), _plain(e[0]) != plain),
+    )
     matched = [e for e in ranked if _plain(e[0]) == plain]
     best = matched[0] if matched else (ranked[0] if ranked else None)
     others = [e for e in ranked if e is not best and not e[0][:1].isupper()]
@@ -79,6 +75,14 @@ def _known_part(text: str, start: int, end: int, index: int) -> tuple[int, int]:
             if text[s : s + size] in entries():
                 return s, s + size
     return index, index + 1
+
+
+def _agree(a: str, b: str) -> bool:
+    """True if two readings differ at most in optional neutral tones."""
+    pairs = list(zip(a.lower().split(), b.split()))
+    return len(a.split()) == len(b.split()) and all(
+        x == y or bare(x) == bare(y) and bare(x) in (x, y) for x, y in pairs
+    )
 
 
 def _plain(pinyin: str) -> str:

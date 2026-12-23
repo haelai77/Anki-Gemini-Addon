@@ -34,6 +34,8 @@ finally:
 jieba.setLogLevel(60)
 
 HANZI = re.compile(r"[\u3400-\u9fff]")
+# One Chinese character, or a whole English phrase: "I don't know". No other punctuation.
+PIECE = re.compile(r"[\u3400-\u9fff]|[^\W_\u3400-\u9fff]+(?:[ '’-][^\W_\u3400-\u9fff]+)*")
 _TONES = "\u0300\u0301\u0304\u030c"
 
 
@@ -86,6 +88,32 @@ OVERRIDES = {
     "重五": "zhòng wǔ",
     "做作业": "zuò zuò yè",
     "占地面积": "zhàn dì miàn jī",
+}
+
+# Words with more than one reading in CC-CEDICT: the everyday one. 东西 is nearly always "thing"
+# (dōng xi), not "east and west" (dōng xī). Others with several readings are marked as guesses.
+EVERYDAY = {
+    "不是": "bù shì", "东西": "dōng xi", "告诉": "gào su", "多少": "duō shao", "故事": "gù shi",
+    "妻子": "qī zi", "生意": "shēng yi", "地方": "dì fang", "起来": "qǐ lai", "出来": "chū lái",
+    "当时": "dāng shí", "过去": "guò qù", "过来": "guò lái", "土地": "tǔ dì", "女人": "nǚ rén",
+    "人家": "rén jia", "教授": "jiào shòu", "高中": "gāo zhōng", "说法": "shuō fa", "小子": "xiǎo zi",
+    "好吃": "hǎo chī", "尽量": "jǐn liàng", "尽快": "jǐn kuài", "尽可能": "jǐn kě néng",
+    "大都": "dà dōu", "罢了": "bà le", "本事": "běn shi", "得罪": "dé zui", "老公": "lǎo gōng",
+    "大爷": "dà ye", "工夫": "gōng fu", "大王": "dà wáng", "琢磨": "zuó mo", "播种": "bō zhǒng",
+    "恶心": "ě xīn", "冷战": "lěng zhàn", "大方": "dà fang", "口音": "kǒu yīn", "个头": "gè tóu",
+    "结实": "jiē shi", "澄清": "chéng qīng", "把手": "bǎ shou", "下场": "xià chǎng",
+    "烟火": "yān huǒ", "出息": "chū xi", "裁缝": "cái feng", "摆设": "bǎi she", "疏散": "shū sàn",
+    "好玩": "hǎo wán", "笼子": "lóng zi", "款式": "kuǎn shì", "单子": "dān zi", "卷子": "juàn zi",
+    "用钱": "yòng qián", "饮水": "yǐn shuǐ", "省事": "shěng shì", "盛装": "shèng zhuāng",
+    "做生意": "zuò shēng yi", "媳妇": "xí fu", "温和": "wēn hé", "利害": "lì hài", "片子": "piān zi",
+    "杆子": "gān zi", "开通": "kāi tōng", "小儿": "xiǎo ér", "好事": "hǎo shì", "厉害": "lì hai",
+    "倒数": "dào shǔ", "空心": "kōng xīn", "便宜": "pián yi", "结果": "jié guǒ", "重点": "zhòng diǎn",
+    "地下": "dì xià", "言语": "yán yǔ", "转头": "zhuǎn tóu", "粒子": "lì zǐ", "较差": "jiào chà",
+    "看好": "kàn hǎo", "乖乖": "guāi guāi", "下水": "xià shuǐ", "下调": "xià tiáo", "空地": "kòng dì",
+    "差事": "chāi shi", "禁用": "jìn yòng", "失调": "shī tiáo", "转向": "zhuǎn xiàng",
+    "不了": "bù liǎo", "买卖": "mǎi mai", "说道": "shuō dào", "分量": "fèn liàng", "散落": "sàn luò",
+    "所长": "suǒ zhǎng", "本色": "běn sè", "供养": "gōng yǎng", "电线杆": "diàn xiàn gān",
+    "虾子": "xiā zi",
 }
 
 # Default reading when one of these stands alone. The bool says whether we trust it.
@@ -181,6 +209,8 @@ def _rule(char: str, before: str, after: str) -> tuple[str, bool] | None:
         if after[:1] == "了":  # 头发长了: "grew" is likelier than "is long now"
             return "zhǎng", False
     elif char == "得":
+        if after[:2] == "了不":  # 高兴得了不得
+            return "de", True
         if after[:1] in ("了", "过", "奖", "第"):
             return "dé", True
         if re.search(r"(你|我|他|她|们|也|都|还|就|可|总|必|又|非|只)$", before):
@@ -221,9 +251,57 @@ def readings(char: str) -> tuple[str, ...]:
     return tuple(pypinyin.pinyin(char, heteronym=True)[0])
 
 
+# When the words next door call for the other reading: word, what comes before, what comes after.
+UNLESS = [
+    (word, re.compile(rf"(?:{before})$"), re.compile(after), reading)
+    for word, before, after, reading in (
+        ("地方", "", "戏|剧|色彩|特色|特产|势力|记忆|政府|法院|法规|官|经济|文化|财政|小吃|风味|菜|口音|方言|志|台|媒体|组织|部门|企业|性", "dì fāng"),
+        ("把手", "", "伸|放|举|拿|洗|擦|抬|收|缩|插|搭|松|给|机|里|上的|都|也|弄|按|贴|背|摊|张", "bǎ shǒu"),
+        ("结果", "开花|开始|树|不", "[了，。！？；,.!?;]|$", "jiē guǒ"),
+    )
+]
+
+
+@lru_cache(maxsize=1)
+def entries() -> dict[str, list[list[str]]]:
+    """CC-CEDICT: each word's [pinyin, meaning] pairs, most useful first."""
+    return json.loads((VENDOR / "cedict.json").read_text(encoding="utf-8"))
+
+
+# Not a reading of its own, or not one that is met today.
+_MINOR = re.compile(r"\(?(see |(old )?variant of|erhua|used in|old\)|literary\)|archaic\)|dialect\)|Tw\))")
+
+
+@lru_cache(maxsize=8192)
+def _choices(word: str) -> tuple[str, ...]:
+    """The different readings a word really has today, most useful first."""
+    found = [
+        reading
+        for reading, meaning in entries().get(word, [])
+        if not reading[:1].isupper()
+        and len(reading.split()) == len(word)
+        and not _MINOR.match(meaning)
+    ]
+    return tuple(dict.fromkeys(found))
+
+
 def _lookup(word: str) -> list[tuple[str, bool]] | None:
-    if word in OVERRIDES:
-        return [(p, True) for p in OVERRIDES[word].split()]
+    chosen = OVERRIDES.get(word) or EVERYDAY.get(word)
+    if chosen:
+        return [(p, True) for p in chosen.split()]
+    found = _in_dictionaries(word)
+    choices = _choices(word)
+    if found and len(choices) > 1:
+        # Nothing here says which is meant, so mark each character on which they differ.
+        shown = " ".join(p for p, _ in found)
+        best = (shown if shown in choices else choices[0]).split()
+        return [
+            (p, len({choice.split()[i] for choice in choices}) == 1) for i, p in enumerate(best)
+        ]
+    return found
+
+
+def _in_dictionaries(word: str) -> list[tuple[str, bool]] | None:
     first = [r[0] for r in _BASE[word]] if word in _BASE else None
     second = _cedict()[word].split() if word in _cedict() else None
     if first and second and len(first) == len(second) == len(word):
@@ -253,6 +331,9 @@ def _raw_word(word: str, before: str, after: str) -> list[tuple[str, bool]]:
         if word in SINGLE:
             return [SINGLE[word]]
         return [(readings(word)[0], True)]
+    for name, earlier, later, reading in UNLESS:
+        if word == name and earlier.search(before) and later.match(after):
+            return [(p, True) for p in reading.split()]
     found = _lookup(word)
     if found:
         return found
@@ -310,7 +391,11 @@ def ruby_html(
     the text to characters to show there crossed out; they don't affect the pinyin.
     """
     parts = []
-    crossed = {i: f"<del>{html.escape(gone)}</del>" for i, gone in (dropped or {}).items()}
+    # Each character gets its own line through it: one long line would miss most of them.
+    crossed = {
+        i: "".join(f"<del>{html.escape(piece)}</del>" for piece in PIECE.findall(gone))
+        for i, gone in (dropped or {}).items()
+    }
     marked = {
         name: {i for start, end in spans for i in range(start, end)}
         for name, spans in marks.items()

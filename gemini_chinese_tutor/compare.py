@@ -5,7 +5,7 @@ from __future__ import annotations
 import re
 from difflib import SequenceMatcher
 
-from .pinyin_tools import HANZI
+from .pinyin_tools import HANZI, PIECE
 
 
 def same_sentence(a: str, b: str) -> bool:
@@ -42,7 +42,8 @@ def match_fixes(
             before = ["^", "^", *HANZI.findall(answer[:a])][-2:]
             after = [*HANZI.findall(answer[b:]), "$", "$"][:2]
             yours = "".join([*before, *HANZI.findall(answer[a:b]), *after])
-            if yours in model and not any(a <= end and b >= start for start, end in listed):
+            english = re.search("[A-Za-z]", answer[a:b])  # never right to leave in
+            if yours in model and not english and not any(a <= end and b >= start for start, end in listed):
                 result += answer[a:b]
                 continue
         result += corrected[c:d]
@@ -53,7 +54,8 @@ def changes(before: str, after: str) -> tuple[list[tuple[int, int]], dict[int, s
     """What turned ``before`` into ``after``, ignoring punctuation.
 
     Returns the (start, end) spans of ``after`` that are new, and the characters that were
-    simply dropped, keyed by the place in ``after`` where they used to be.
+    dropped or replaced, keyed by the place in ``after`` where they used to be. English
+    words count too: learners write one when they don't know the Chinese.
     """
     new: list[tuple[int, int]] = []
     dropped: dict[int, str] = {}
@@ -61,10 +63,10 @@ def changes(before: str, after: str) -> tuple[list[tuple[int, int]], dict[int, s
     for kind, old_start, old_end, start, end in matcher.get_opcodes():
         if kind == "equal":
             continue
-        if HANZI.search(after[start:end]):
-            if new and start - new[-1][1] <= 1 and new[-1][1] not in dropped:
-                start = new.pop()[0]
+        gone = before[old_start:old_end] if PIECE.search(before[old_start:old_end]) else ""
+        if first := HANZI.search(after[start:end]):
+            start += first.start()  # past any punctuation, so both stand side by side
             new.append((start, end))
-        elif gone := "".join(HANZI.findall(before[old_start:old_end])):
+        if gone:
             dropped[start] = gone
     return new, dropped

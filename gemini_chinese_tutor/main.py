@@ -20,6 +20,8 @@ def setup() -> None:
     global toggle
     mw.addonManager.setWebExports(__name__, r"web/.*\.(js|css)")
 
+    mw.addonManager.setConfigUpdatedAction(__name__, _config_edited)
+
     toggle = QAction("Translation panel", mw)
     toggle.setCheckable(True)
     toggle.setChecked(bool(settings.get("panel_open")))
@@ -71,6 +73,11 @@ def _reopen_answer() -> None:
 def _graded(*_) -> None:
     if panel:
         panel.reopen_card = 0
+
+
+def _config_edited(_) -> None:
+    if panel:
+        panel.config_edited()
 
 
 def _toggled(on: bool) -> None:

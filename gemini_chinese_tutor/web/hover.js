@@ -16,6 +16,8 @@
     #gct-tip .w { font-size: 22px; margin-right: 9px; }
     #gct-tip .p { font-size: 16px; color: #2f6fb0; }
     .nightMode #gct-tip .p, .night_mode #gct-tip .p { color: #7db8ee; }
+    #gct-tip .p.unsure { color: #8f4a00; }
+    .nightMode #gct-tip .p.unsure, .night_mode #gct-tip .p.unsure { color: #f3ab5c; }
     #gct-tip .s { font-size: 12px; opacity: .75; margin-top: 5px; }
     ::highlight(gct) { background: rgba(80,150,230,.35); }`;
   document.head.appendChild(style);
@@ -87,7 +89,7 @@
     tip = document.createElement("div");
     tip.id = "gct-tip";
     line(tip, "w", info.word, "span");
-    line(tip, "p", info.pinyin, "span");
+    line(tip, info.sure ? "p" : "p unsure", info.pinyin, "span");
     line(tip, "m", info.meaning || "Not in the dictionary");
     for (const o of info.others) line(tip, "s", `Also ${o.pinyin}: ${o.meaning}`);
     if (!info.sure) line(tip, "s", "Several readings are possible here");

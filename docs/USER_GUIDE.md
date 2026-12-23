@@ -1,46 +1,94 @@
 # User guide
 
-- [Set up your Gemini key](#set-up-your-gemini-key)
+Click a heading with a triangle to open it. Screenshots use sample cards and sample replies.
+
+- [Set up](#set-up)
 - [Practise a card](#practise-a-card)
-- [Read the corrections](#read-the-corrections)
-- [Change the settings](#change-the-settings)
-- [Choose Gemini models](#choose-gemini-models)
+- [Read your corrections](#read-your-corrections)
+- [Look up and add words](#look-up-and-add-words)
+- [Settings](#settings)
+- [Gemini models and free limits](#gemini-models-and-free-limits)
 - [Use other field names](#use-other-field-names)
 - [Solve problems](#solve-problems)
 
-## Set up your Gemini key
+## Set up
+
+<details>
+<summary><b>Install or update the add-on</b></summary>
+
+1. Download [`gemini_chinese_tutor.ankiaddon`](https://github.com/haelai77/Anki-Gemini-Addon/raw/main/gemini_chinese_tutor.ankiaddon).
+2. In Anki, choose **Tools → Add-ons → Install from file…** and pick the file.
+3. Restart Anki.
+
+To update, do the same with the new file. Your key, settings and saved texts are kept.
+
+</details>
+
+<details>
+<summary><b>Add your Gemini key</b></summary>
 
 A key lets the add-on use Gemini on your Google account.
-
-![The setup screen, with a button to open Google AI Studio and a box for the key](images/setup.png)
 
 1. Review a Chinese card and show its answer. The panel opens on the right.
 2. Click **Open Google AI Studio** and sign in to Google.
 3. Choose **Create API key**, then copy the key.
-4. Paste it into the panel and click **Save key**.
+4. Paste it into the panel and click **Save key**. The add-on checks it with Google first.
 
-Treat the key like a password. It is stored unencrypted on your computer, so don't share your
-Anki add-ons folder.
+![The setup screen, with a button to open Google AI Studio and a box for the key](images/setup.png)
+
+If the key is wrong, you see why and can paste it again:
+
+![The setup screen with the message "Google didn't accept this key"](images/setup-bad-key.png)
+
+Treat the key like a password. It is stored unencrypted on your computer, so don't share your Anki
+add-ons folder. To replace it later, click the gear, then **Change** next to **Gemini key**.
+
+</details>
+
+<details>
+<summary><b>Show or hide the panel</b></summary>
+
+Press **Ctrl+Shift+G**, or choose **Tools → Translation panel**. The panel appears only while you
+review.
+
+![Anki's Tools menu with Translation panel ticked at the bottom](images/tools-menu.png)
+
+</details>
 
 ## Practise a card
 
-1. Show the card's answer. If no text is ready, click **Practise**.
+<details>
+<summary><b>Translate a text</b></summary>
+
+1. Show the card's answer. If no text is ready, click **Practise**:
+
+   ![The panel with a level list and a blue Practise button](images/ready.png)
+
 2. Translate the English text into Chinese.
 3. Click **Check**.
 
-![The panel with an English text and a box for your Chinese](images/translate.png)
+![A card on the left, and an English text with a box for your Chinese on the right](images/translate.png)
 
-A blue bar at the top of the panel means Gemini is working. You can keep reviewing, and the text
-will be saved to its card.
+If you're stuck, **Show answer** gives you the model answer without marking:
 
-![The loading bar above the message "Writing your text"](images/writing.png)
+![The model answer and new words, shown below an empty answer box](images/show-answer.png)
 
-**Show answer** gives you the model answer without marking. **New text** writes a different text
-for the same word, at the level you choose:
+Texts are saved, so when you come back to a card you see its last one. Your answers and their
+corrections are not kept.
+
+</details>
+
+<details>
+<summary><b>Choose how hard the texts are</b></summary>
+
+Open the **Level** list. Your choice applies to texts written from now on. Texts already written,
+often including the next card's, keep the old level. Click **New text** to replace one.
+
+![The level list open, showing Words I know, A few new words, Next level and Beyond HSK](images/level-menu.png)
 
 | Level | What you get |
 | --- | --- |
-| **Words I know** | Only words you have studied. If Gemini uses another, it is asked to try once more, and any new words left are underlined |
+| **Words I know** | Only words you have studied. If Gemini uses others, it is asked to try once more, and any left are underlined |
 | **A few new words** | Words you have studied, plus one or two new ones |
 | **Next level** | Words and grammar from the next HSK level |
 | **Beyond HSK** | Natural Chinese with no limit |
@@ -48,87 +96,349 @@ for the same word, at the level you choose:
 If you have studied only a few words, choose **A few new words**. There isn't enough to build a
 text from yet.
 
-### Shortcuts
+</details>
+
+<details>
+<summary><b>What you see while Gemini is writing</b></summary>
+
+A blue bar at the top of the panel means Gemini is working. Writing usually takes 5 to 15 seconds.
+You can keep reviewing, and the text will be saved to its card.
+
+![The loading bar above the message "Writing your text"](images/writing.png)
+
+With **Write texts in advance** on, writing starts while you are still looking at the question:
+
+![The question side of a card, with the loading bar and "Writing a text for this card"](images/question-side.png)
+
+The text stays hidden until you show the answer, so it can't give the card away:
+
+![The question side of a card, with the message "Your text is ready"](images/question-ready.png)
+
+</details>
+
+<details>
+<summary><b>Keyboard shortcuts</b></summary>
 
 | Keys | Action |
 | --- | --- |
-| **Ctrl+Shift+G** | Show or hide the panel (also **Tools → Translation panel**) |
+| **Ctrl+Shift+G** | Show or hide the panel |
 | **Ctrl+Enter** | Press the panel's blue button |
 | **Esc** | Go back to the card |
 
-## Read the corrections
+</details>
 
-![A marked answer with two corrections, and the model answer opened below](images/model-answer.png)
+## Read your corrections
 
-- **Highlighted characters** were changed or added. **Crossed-out characters** should go.
-- **Numbered notes** explain each mistake.
-- **Model answer** is one good translation. Yours can differ and still be correct.
-- **Underlined words** are words you haven't studied. **Add** makes a card for one, in the deck
-  *Chinese practice words*.
-- **Orange pinyin** is a guess, because the character has several readings. Check it before you
-  learn it.
+<details>
+<summary><b>What the colours and lines mean</b></summary>
 
-Point at a Chinese word to see its pinyin and meaning. This also works on the answer side of your
-cards.
+![A marked answer. 个, 是 and 的 are highlighted, and 了 is crossed out](images/corrections.png)
+
+| You see | It means |
+| --- | --- |
+| **Highlighted characters** | Added, or put in place of what you wrote |
+| **Crossed-out characters** | You wrote these, and they should go. A word in the wrong place is crossed out there and highlighted where it belongs |
+| **Numbered notes** | What you wrote (underlined in red) → what is better, and why |
+| **Tip** | One more useful point. It isn't about a mistake |
+| **Characters underlined in orange**, in the model answer | A word you haven't studied |
+| **Orange pinyin** | A guess. See [Look up and add words](#look-up-and-add-words) |
+
+In this example, 了 is crossed out and 的 is highlighted after it, because 买了 should be 买的.
+
+</details>
+
+<details>
+<summary><b>The three results</b></summary>
+
+Gemini decides which one you get.
+
+**Correct.** Your wording can differ from the model answer and still be correct.
+
+![A correct answer, followed by a tip, the model answer and another natural way to say it](images/correct.png)
+
+**Nearly right.** Usually small mistakes, as in the example above.
+
+**Not quite.** Usually the meaning is wrong, or something important is missing.
+
+![An answer marked "Not quite: 3 things to fix"](images/not-quite.png)
+
+To try again, edit your answer and click **Check again**.
+
+</details>
+
+<details>
+<summary><b>The model answer and other ways to say it</b></summary>
+
+After a correction, click **Model answer and other ways to say it**. The model answer is one good
+translation, not the only one.
+
+![The model answer and another natural way to say it, opened below the corrections](images/model-answer.png)
+
+The last line tells you which Gemini models wrote the text and marked your answer.
+
+</details>
+
+<details>
+<summary><b>How far to trust it</b></summary>
+
+- **Corrections** come from AI. It can miss a mistake or explain one badly.
+- **Pinyin and meanings** come from dictionaries, not from AI. Pinyin can still be wrong for
+  characters with several readings.
+- **Tone changes** in speech aren't shown. 一 is always yī and 不 is always bù, although 一个 is said
+  *yí gè*.
+
+</details>
+
+## Look up and add words
+
+<details>
+<summary><b>Point at a word for its pinyin and meaning</b></summary>
+
+Point at a Chinese word in the panel. It doesn't work in the box you type in, or on crossed-out
+characters.
 
 ![A popup showing the pinyin and meaning of 杯子](images/hover.png)
 
-## Change the settings
+It also works on your cards once the answer is shown.
 
-Click the gear in the panel.
+![The same kind of popup on a card, for 请](images/hover-card.png)
 
-![The settings page](images/settings.png)
+The last line says whether you have studied the word.
 
-- **Your HSK level** is worked out from HSK tags and deck names, such as `HSK3`. A level counts
-  once you have studied a fifth of its words, and at least 20. Without such names, the add-on
-  assumes HSK 3, so choose your level yourself.
-- **Sentences in each text** can be 1 to 6.
-- **Write texts in advance** writes texts for the card you're on and the next one. It is on by
-  default and sends one or two requests for each new card, even if you don't practise it. To save
-  your best models for marking, it uses those with 100 or more free requests a day, if you have any
-  ticked.
+</details>
 
-## Choose Gemini models
+<details>
+<summary><b>Orange pinyin</b></summary>
 
-Free keys have a daily limit for each model. The add-on tries the ticked models from top to
+Some characters have several readings. Orange pinyin means the add-on isn't sure it chose the right
+one. Check it before you learn it. Under **New words**, the other reading is given too.
+
+![背 with orange pinyin, and "bèi (or bēi)" under New words](images/uncertain.png)
+
+Here the right reading is bèi, "to learn by heart". The popup shows guesses in orange too, with the
+other readings and their meanings:
+
+![The popup for 背, with bèi in orange, its other reading and "Several readings are possible here"](images/hover-unsure.png)
+
+</details>
+
+<details>
+<summary><b>Add a new word to Anki</b></summary>
+
+Words in the model answer that you haven't studied are listed under **New words**, once your answer
+is marked or you click **Show answer**. Click **Add** to make a card for one.
+
+![昨天 under New words, with its button now reading Added](images/word-added.png)
+
+The card goes in the deck *Chinese practice words*. It has the word, its pinyin and meaning, and
+the text you found it in. The word counts as new until you first review that card, so it can be
+offered again with other texts.
+
+</details>
+
+## Settings
+
+Click the gear in the panel. Changes are saved at once.
+
+![The settings page](images/settings-general.png)
+
+<details>
+<summary><b>Your HSK level</b></summary>
+
+![The HSK list open, showing Auto and HSK 1 to 9](images/hsk-menu.png)
+
+**Auto** works out your level from HSK tags and deck names, such as `HSK3`. A level counts once you
+have studied a fifth of its words, and at least 20. Without such names, the add-on assumes HSK 3,
+so choose your level yourself.
+
+</details>
+
+<details>
+<summary><b>Sentences in each text</b></summary>
+
+![The sentences list open, showing 1 to 6](images/sentences-menu.png)
+
+Choose 1 to 6. Texts already written, often including the next card's, keep their length. Click
+**New text** to replace one.
+
+</details>
+
+<details>
+<summary><b>Show pinyin</b></summary>
+
+Untick it to hide the pinyin above Chinese sentences. You can still point at a word to see it.
+
+</details>
+
+<details>
+<summary><b>Write texts in advance</b></summary>
+
+Writes texts for the card you're on and the next one, so they are often ready when you show the
+answer. It is on by default.
+
+It usually sends one or two requests for each card that has no saved text yet, even if you don't
+practise it. To save your best models for marking, it uses those with 100 or more free requests a
+day, if you have any ticked. If you run out of free requests, turn it off. Hiding the panel with
+**Ctrl+Shift+G** stops it too.
+
+</details>
+
+<details>
+<summary><b>Gemini key</b></summary>
+
+Click **Change**, paste the new key and click **Save key**. **Cancel** keeps the old one.
+
+</details>
+
+<details>
+<summary><b>Gemini models</b></summary>
+
+The list of models is lower down on the same page. See
+[Gemini models and free limits](#gemini-models-and-free-limits).
+
+</details>
+
+<details>
+<summary><b>More options in Anki's Config window</b></summary>
+
+Choose **Tools → Add-ons**, select **Chinese practice with Gemini** and click **Config**.
+
+![The Config window, with the options on the left and explanations on the right](images/config.png)
+
+Most of these can be changed in the panel. These can't:
+
+| Option | What it does |
+| --- | --- |
+| `hanzi_field`, `meaning_field` | [The field names on your cards](#use-other-field-names) |
+| `hover_on_cards` | `false` turns off the popup on your cards |
+| `known_words_search` | An Anki search that limits which cards count as studied. For example, `-deck:Japanese` leaves out a deck called Japanese |
+| `new_words_deck` | The deck that **Add** puts words in |
+| `model_order` | Lets you add a Gemini model that isn't in the panel's list, by its id |
+
+- **Restore Defaults**, then **OK**, clears your key and all your settings. **Cancel** keeps them.
+- Your key is shown in this window, so hide it before you share a screenshot.
+
+</details>
+
+## Gemini models and free limits
+
+<details>
+<summary><b>Choose which models to use</b></summary>
+
+The models are at the bottom of the settings page. The add-on tries the ticked ones from top to
 bottom. If one is used up, slow or not working, the next takes over.
+
+![The list of models, each with a tick box, today's use and arrows](images/models.png)
+
+*This example uses a changed order, and Gemini 3 Flash has run out for the day.*
 
 - **Tick** the models you want, and use the **arrows** to change their order.
 - **For the best Chinese**, tick **Gemini 4 Hydrogen**. It is off by default in case another app
   shares your key.
 - **For speed**, move **Gemini 3.1 Flash-Lite** to the top. Its Chinese is slightly clumsier.
+- **Use the recommended models** undoes your changes. It appears once you have made some.
 
-The numbers shown are the limits of one free account in December 2026. Yours may differ, and
-Google can change them. If your key has billing turned on, Google may charge you for requests.
+</details>
+
+<details>
+<summary><b>Free limits</b></summary>
+
+Free keys have a daily limit for each model. The list shows how many requests the add-on has sent
+today and when the limits reset. Requests from other apps aren't counted, but they use up the same
+limits. **Not included in Google's free plan** means Google gives your key no free requests for that
+model, so untick it.
+
+The limits shown are those of one free account in December 2026. Yours may differ, and Google can
+change them. **See your exact limits in Google AI Studio** opens Google's own page.
+
+If your key has billing turned on, Google may charge you for requests.
+
+</details>
 
 ## Use other field names
 
 The add-on reads the Chinese from a field called `Hanzi` and the meaning from one called `Meaning`.
-If your cards use other names:
 
-1. In Anki, choose **Tools → Add-ons**, select **Chinese practice with Gemini** and click **Config**.
-2. Change `hanzi_field` and `meaning_field` to your names. Capital letters matter.
-3. Click **OK** and move to the next card.
+<details>
+<summary><b>Change the names</b></summary>
 
-Only one name can be used at a time. If you change `hanzi_field`, cards with a `Hanzi` field,
-including those made with **Add**, no longer count as studied words. The Chinese field should hold
-just the word, without pinyin in brackets.
+1. Find your field names: while you review a card, click **Edit** below it. The names are above each
+   box.
+2. Choose **Tools → Add-ons**, select **Chinese practice with Gemini** and click **Config**.
+3. Find `hanzi_field` and `meaning_field`, and change the names after the colons. Keep the quotation
+   marks. Capital letters matter.
+4. Click **OK** and move to the next card.
 
-The same page has a few other options, each with a short explanation.
+![The Config window, where hanzi_field and meaning_field are set](images/config.png)
+
+</details>
+
+<details>
+<summary><b>What to watch out for</b></summary>
+
+- Only one name can be used at a time. If you change `hanzi_field`, cards with a `Hanzi` field,
+  including those made with **Add**, no longer count as studied words.
+- The Chinese field should hold just the word, without pinyin in brackets.
+
+</details>
 
 ## Solve problems
+
+<details>
+<summary><b>The panel doesn't appear, or says my card has no Chinese</b></summary>
 
 | What you see | What to do |
 | --- | --- |
 | **No panel** | It appears only while you review. Press **Ctrl+Shift+G** |
 | **This card has no Chinese in its "Hanzi" field** | [Set your field names](#use-other-field-names), or hide the panel with **Ctrl+Shift+G** |
+
+</details>
+
+<details>
+<summary><b>I get an error from Google or Gemini</b></summary>
+
+![The message "Couldn't check your answer. Free limit reached for now. Try again in a minute."](images/limit-error.png)
+
+Your answer stays in the box, so you can try again.
+
+| What you see | What to do |
+| --- | --- |
 | **Google didn't accept this key** | Copy the whole key again, or create a new one |
+| **That doesn't look like a key** | You may have copied something else. Copy the key again |
 | **Google refused: …** | The rest of the message is Google's reason. A new key won't usually help |
 | **Free limit reached for now** | Wait a minute and try again |
 | **Today's free Gemini requests are used up** | Wait for the reset time shown in settings, or tick another model |
 | **Couldn't reach Google** | Check your internet connection. Google may also be blocked on your network |
-| **Gemini didn't say what is wrong** | Compare your answer with the model answer, or click **Check again** after an edit |
-| **Anki doesn't open after you double-click the add-on file** | Look for a hidden "Install Anki add-on" box. Installing from inside Anki avoids this |
+| **Gemini is overloaded**, or **took too long** | Try again. If it keeps happening, move another model to the top |
+| **Gemini sent an incomplete answer**, **an unexpected answer** or **an empty text** | Try again |
+| **Google couldn't check the key right now** | Try again in a few minutes |
+| **Gemini does not know the model …** | Google may have removed it. Untick it |
+| **Something unexpected went wrong** | Try again. If it happens again, [open an issue](https://github.com/haelai77/Anki-Gemini-Addon/issues) |
+| **Gemini didn't say what is wrong** | Compare your answer with the model answer, or edit it and click **Check again** |
 
-To remove the add-on, choose **Tools → Add-ons**, select it and click **Delete**. Your
+</details>
+
+<details>
+<summary><b>The pinyin or a correction is wrong</b></summary>
+
+Please [open an issue](https://github.com/haelai77/Anki-Gemini-Addon/issues) with the whole
+sentence. For a correction, include the English text and your answer too.
+
+</details>
+
+<details>
+<summary><b>Anki doesn't open after I double-click the add-on file</b></summary>
+
+Look for a hidden "Install Anki add-on" box. Installing from inside Anki avoids this.
+
+</details>
+
+<details>
+<summary><b>Remove the add-on</b></summary>
+
+Choose **Tools → Add-ons**, select **Chinese practice with Gemini** and click **Delete**. Your
 cards stay. Your key and saved texts go too, but may stay in your Recycle Bin until you empty it.
+
+</details>
+
+What is sent to Google is on the [privacy page](PRIVACY.md).

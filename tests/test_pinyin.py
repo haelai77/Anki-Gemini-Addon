@@ -4,6 +4,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parents[1]))
 from gemini_chinese_tutor import pinyin_tools as p
+from gemini_chinese_tutor.dictionary import look_up_word
 
 
 def read(text):
@@ -50,6 +51,48 @@ class Readings(unittest.TestCase):
             with self.subTest(text):
                 found = next(s for s in p.annotate(text) if s.char == char)
                 self.assertEqual((found.pinyin, found.sure), (expected, True))
+
+    def test_everyday_words_get_their_everyday_reading_and_meaning(self):
+        for text, word, pinyin, meaning in (
+            ("他不是老师。", "不是", "bù shì", "is not"),
+            ("我想买东西。", "东西", "dōng xi", "thing"),
+            ("请告诉我。", "告诉", "gào su", "to tell"),
+            ("这个多少钱？", "多少", "duō shao", "how much"),
+            ("他讲了一个故事。", "故事", "gù shi", "story"),
+            ("他的妻子很忙。", "妻子", "qī zi", "wife"),
+            ("这个地方很大。", "地方", "dì fang", "place"),
+            ("苹果很便宜。", "便宜", "pián yi", "cheap"),
+            ("这有什么好处？", "好处", "hǎo chù", "benefit"),
+        ):
+            with self.subTest(word):
+                info = look_up_word(text, word)
+                self.assertEqual((info["pinyin"], info["sure"]), (pinyin, True))
+                self.assertIn(meaning, info["meaning"])
+
+    def test_neighbours_can_call_for_the_other_reading(self):
+        for text, expected in {
+            "他研究地方戏曲": "tā yán jiū dì fāng xì qǔ",
+            "这个地方很好": "zhè ge dì fang hěn hǎo",
+            "他把手伸进袖子": "tā bǎ shǒu shēn jìn xiù zi",
+            "门的把手坏了": "mén de bǎ shou huài le",
+            "果树开始结果了": "guǒ shù kāi shǐ jiē guǒ le",
+            "结果他没来": "jié guǒ tā méi lái",
+            "没有结果。": "méi yǒu jié guǒ",
+            "他高兴得了不得": "tā gāo xìng de liǎo bù de",
+        }.items():
+            with self.subTest(text):
+                self.assertEqual(read(text), expected)
+
+    def test_words_with_several_readings_are_guesses(self):
+        for word in ("同行", "地道", "朝阳"):
+            with self.subTest(word):
+                self.assertFalse(all(s.sure for s in p.annotate(word)))
+        self.assertTrue(p.annotate("地道")[0].sure)  # only the character in doubt
+        self.assertTrue(all(s.sure for s in p.annotate("尽快")))  # "see 尽快" is no second one
+
+    def test_chosen_readings_fit_the_word(self):
+        for word, reading in {**p.OVERRIDES, **p.EVERYDAY}.items():
+            self.assertEqual(len(word), len(reading.split()), word)
 
     def test_guesses_are_marked(self):
         self.assertFalse(p.annotate("他为人老实")[1].sure)

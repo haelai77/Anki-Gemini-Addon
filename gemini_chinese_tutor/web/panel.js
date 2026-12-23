@@ -47,7 +47,7 @@
         <button id="gear" class="icon" title="Settings" aria-label="Settings">&#9881;</button></div>
       <div id="exercise">
         <div id="english"></div>
-        <textarea id="answer" placeholder="输入中文…" aria-label="Your Chinese translation"></textarea>
+        <textarea id="answer" maxlength="1000" placeholder="输入中文…" aria-label="Your Chinese translation"></textarea>
         <div id="checkerror"></div>
         <button id="check" class="primary"></button>
         <div id="eschint" class="soft">Esc returns to the card</div>
