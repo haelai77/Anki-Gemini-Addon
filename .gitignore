@@ -1,0 +1,5 @@
+__pycache__/
+meta.json
+user_files/
+# One-off fixes for the author's own decks
+personal/

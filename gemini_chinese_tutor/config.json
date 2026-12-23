@@ -1,0 +1,16 @@
+{
+    "api_key": "",
+    "hsk_auto": true,
+    "hsk_level": 3,
+    "sentences": 3,
+    "model_order": [],
+    "difficulty": "known",
+    "show_pinyin": true,
+    "write_ahead": true,
+    "panel_open": true,
+    "hover_on_cards": true,
+    "hanzi_field": "Hanzi",
+    "meaning_field": "Meaning",
+    "known_words_search": "",
+    "new_words_deck": "Chinese practice words"
+}

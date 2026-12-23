@@ -1,0 +1,14 @@
+Most of these can also be changed with the gear in the panel, or by using it.
+
+- **api_key**: your Gemini key.
+- **hsk_auto**: work out your HSK level from the tags and decks you have studied.
+- **hsk_level**: your HSK level, 1 to 9, when hsk_auto is off or finds nothing.
+- **sentences**: how many sentences each text has.
+- **model_order**: Gemini models as `["model-id", true]` pairs, tried in order; `false` turns one off. Empty means the recommended models and order. You can add a model by its id.
+- **difficulty**: `known`, `stretch`, `next` or `beyond`.
+- **write_ahead**: write texts by itself, for the card you are on and the next one.
+- **show_pinyin**, **panel_open**: panel settings.
+- **hover_on_cards**: dictionary hover on your cards after the answer is shown.
+- **hanzi_field**, **meaning_field**: field names in your note types.
+- **known_words_search**: an Anki search limiting which studied words count as learned. Empty means your whole collection.
+- **new_words_deck**: where "Add to Anki" puts words.

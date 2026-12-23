@@ -1,0 +1,87 @@
+:root { --blue: #2f6fb0; --pin: #2a659f; --soft: #5c5c5c; --line: #cfcfcf; --field: #fff;
+  --good: #1f7040; --mid: #8f4a00; --bad: #b3261e; --mark: #ffe2ad; }
+.nightMode, .night_mode { --pin: #8cc2f2; --soft: #b4b4b4; --line: #555; --field: #383838;
+  --good: #74d596; --mid: #f3ab5c; --bad: #ff9489; --mark: #5e4214; }
+body { margin: 0; padding: 14px 16px 24px; font-size: 15px; line-height: 1.5; text-align: left; }
+#app, #app * { box-sizing: border-box; }
+#app button, #app select, #app input { font: inherit; margin: 0; }
+#app button { box-shadow: none; background: transparent; color: inherit; border: 1px solid var(--line);
+  border-radius: 7px; padding: 6px 12px; min-height: 34px; cursor: pointer; }
+#app button:hover { background: rgba(128,128,128,.18); }
+#app button.primary { display: block; width: 100%; min-height: 40px; background: var(--blue);
+  border-color: var(--blue); color: #fff; font-weight: 600; }
+#app button.primary:hover { background: #285f97; }
+#app button.link { border: 0; padding: 4px 0; min-height: 0; color: var(--pin); text-decoration: underline; }
+#app button.link:hover { background: none; }
+#app button.icon { border: 0; font-size: 18px; padding: 2px 8px; flex: none; }
+#app button:disabled { cursor: default; opacity: .65; }
+#app :focus-visible { outline: 2px solid var(--pin); outline-offset: 2px; }
+#app select { padding: 5px 8px; min-height: 34px; border-radius: 7px; border: 1px solid var(--line);
+  background: var(--field); color: inherit; min-width: 0; }
+.primary kbd { font: inherit; font-weight: 400; opacity: .9; margin-left: 8px; }
+.top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.soft { color: var(--soft); font-size: 13.5px; }
+.head { font-size: 13.5px; color: var(--soft); margin: 18px 0 4px; }
+h1 { font-size: 19px; margin: 0 0 6px; font-weight: 600; }
+p { margin: 0 0 12px; }
+ol { margin: 14px 0; padding-left: 20px; } li { margin-bottom: 12px; } li > * { margin-top: 6px !important; }
+input[type=password], textarea { width: 100%; background: var(--field); color: inherit;
+  border: 1px solid var(--line); border-radius: 7px; padding: 8px 10px; }
+#english { font-size: 18px; margin: 2px 0 12px; }
+textarea { font: 20px/1.4 "Microsoft YaHei UI", system-ui; min-height: 76px; resize: vertical;
+  margin: 0 0 10px; display: block; }
+textarea::placeholder { color: var(--soft); opacity: 1; }
+.foot { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; border-top: 1px solid var(--line);
+  margin-top: 20px; padding-top: 14px; }
+.foot select { flex: 1; width: 0; }
+.foot.next .name { flex-basis: 100%; color: var(--soft); font-size: 13.5px; }
+.foot button { white-space: nowrap; }
+.zh { font-size: 23px; line-height: 1.35; }
+.zh.big { margin: 4px 0; }
+/* Bottom-aligned with the same line height as .zh, so punctuation shares the characters' baseline. */
+ruby { display: inline-flex; flex-direction: column-reverse; align-items: center; min-width: 30px;
+  vertical-align: bottom; margin-top: 5px; }
+.keep { white-space: nowrap; }
+rt { font-size: 12.5px; line-height: 1.35; color: var(--pin); user-select: none; padding: 0 2px; }
+.unsure rt { color: var(--mid); }
+.hide-pinyin rt { display: none; } .hide-pinyin ruby { min-width: 0; }
+/* A slash, not a line across: 了 with a line across it looks like 子. */
+.zh del { color: var(--soft); text-decoration: none; padding: 0 2px; background: linear-gradient(
+  to top right, transparent calc(50% - 1px), var(--bad) calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px)); }
+.changed { background: var(--mark); } .new { box-shadow: inset 0 -2px var(--mid); }
+.verdict { font-weight: 600; font-size: 17px; margin-top: 16px; scroll-margin-top: 44px; }
+.correct { color: var(--good); } .minor_issues { color: var(--mid); } .incorrect { color: var(--bad); }
+.fix { display: flex; gap: 10px; margin: 12px 0; } .fix > b { color: var(--soft); font-weight: 600; flex: 0 0 10px; }
+.fix .swap { font-size: 18px; } .fix s { text-decoration: underline 2px var(--bad); text-underline-offset: 4px; }
+details { margin-top: 16px; } summary { cursor: pointer; color: var(--pin); }
+.word { display: flex; gap: 10px; justify-content: space-between; align-items: center; margin: 8px 0; }
+.word b { font-size: 18px; font-weight: 500; } .word button { flex: none; }
+.error { border: 1px solid var(--bad); border-radius: 7px; padding: 10px 12px; margin: 12px 0; }
+.error b { color: var(--bad); display: block; } .error button { margin-top: 8px !important; }
+.wait { border: 1px solid var(--line); border-radius: 7px; padding: 10px 12px; }
+/* Google doesn't say how far along it is, so the bar only shows that something is happening. */
+#bar { position: fixed; top: 0; left: 0; right: 0; height: 5px; z-index: 5; overflow: hidden; background: var(--line); }
+#bar i { position: absolute; top: 0; bottom: 0; width: 40%; background: var(--pin); border-radius: 3px;
+  animation: slide 1.4s ease-in-out infinite; }
+@keyframes slide { from { left: -40%; } to { left: 100%; } }
+@media (prefers-reduced-motion: reduce) { #bar i { width: 100%; animation: pulse 2s ease-in-out infinite; } }
+@keyframes pulse { 50% { opacity: .35; } }
+.spin { display: inline-block; width: 13px; height: 13px; border: 2px solid currentColor; border-right-color: transparent;
+  border-radius: 50%; animation: spin 1s linear infinite; vertical-align: -2px; margin-right: 8px; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.setting { display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  padding: 12px 0; border-bottom: 1px solid var(--line); }
+#app .setting select { flex: none; padding-right: 10px; }
+.setting input { width: 18px; height: 18px; flex: none; }
+h2 { font-size: 16px; margin: 22px 0 4px; font-weight: 600; }
+#models { list-style: none; padding: 0; margin: 0 0 12px; border-top: 1px solid var(--line); }
+#models li { display: flex; align-items: center; margin: 0; padding: 8px 0; border-bottom: 1px solid var(--line); }
+#models li > * { margin: 0 !important; }
+#models label { flex: 1; min-width: 0; display: flex; gap: 10px; align-items: center; }
+#models input { width: 18px; height: 18px; flex: none; margin: 0; }
+#models b { flex: 0 0 12px; text-align: center; font-weight: 600; color: var(--soft); }
+#models .off span { color: var(--soft); }
+#models .gone { color: var(--mid); }
+#limits, #resetorder { display: block; } #resetorder { margin-top: 10px !important; }
+.by { margin: 14px 0 0; }
+[hidden] { display: none !important; }
