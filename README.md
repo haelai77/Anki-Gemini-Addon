@@ -14,6 +14,8 @@ from AI.**
   can also ask for a few new words, the next HSK level, or natural Chinese beyond HSK.
 - **Explains mistakes.** You see what to change and why, with changes highlighted and wrong
   characters crossed out. Different wording is fine if it is correct.
+- **Gives tips for sounding natural.** Even when your answer is right, you may get a tip on what
+  people say in everyday speech. [See an example](#tips-for-sounding-natural)
 - **Works beside your reviews.** Texts can be written while you look at the question, so they are
   often ready when you show the answer.
 - **Works with your own cards.** It finds the Chinese word and its meaning by itself.
@@ -25,6 +27,17 @@ from AI.**
 ## See it
 
 ![A card on the left. On the right, the learner's Chinese is marked "Not quite: 3 things to fix", with moved, extra and missing words shown and explained.](docs/images/corrections.png)
+
+### Tips for sounding natural
+
+Under your corrections there may be a **Tip**: something useful to know that isn't a mistake. Here
+买一些水果 is correct, and the tip says people often say 买点水果 instead.
+
+![An answer marked "Nearly right: 1 thing to fix", with 会 changed to 要. Below it, outlined, is the tip: In everyday speech, people often say 买点水果 instead of 买一些水果 to sound more natural.](docs/images/tip.png)
+
+*The orange outline is only in this picture.*
+
+### More pictures
 
 Click a heading to open it. New here? Start with the [quick guide](docs/QUICK_GUIDE.md).
 

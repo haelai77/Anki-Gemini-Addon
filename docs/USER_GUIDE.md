@@ -160,7 +160,7 @@ From question to answer, with the waiting time shortened:
 | **Highlighted characters** | Added, or put in place of what you wrote |
 | **Crossed-out characters** | You wrote these, and they should go. A word in the wrong place is crossed out there and highlighted where it belongs |
 | **Numbered notes** | What you wrote (underlined in red) → what is better, and why |
-| **Tip** | One more useful point. It isn't about a mistake |
+| **Tip** | Something useful that isn't a mistake, such as a more natural way to say it. [See an example](../README.md#tips-for-sounding-natural) |
 | **Characters underlined in orange**, in the model answer | A word you haven't studied |
 | **Orange pinyin** | A guess. See [Look up and add words](#look-up-and-add-words) |
 
