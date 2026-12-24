@@ -153,6 +153,8 @@ class PinyinRules:
         (re.compile(pattern), reading, sure)
         for pattern, reading, sure in (
             (rf"睡{_CLAUSE}{{0,6}}(觉)", "jiào", True),  # 睡个好觉
+            # 长得很高 (grows, looks), but not 这条路长得很 (long)
+            (r"(长)(?=得(?!多|要命|不得了|很(?:[，。！？；]|$)))", "zhǎng", True),
             (r"(重)(?=新|复|说|写|做|来|考|读|算|拍|装|播|启|抄|建|排|修|选|唱|印|查)", "chóng", True),
             (r"(中)(?=[了过]?(?:[头特大一二三四五六]等?)?(?:奖|彩票|毒|枪|弹|计|暑))", "zhòng", True),
             (r"(中)(?=[了过])", "zhòng", False),
@@ -191,6 +193,7 @@ class PinyinRules:
     _UNLESS = [
         (word, re.compile(rf"(?:{before})$"), re.compile(after), reading)
         for word, before, after, reading in (
+            ("长得", "", "多|要命|不得了", "cháng de"),
             ("地方", "", "戏|剧|色彩|特色|特产|势力|记忆|政府|法院|法规|官|经济|文化|财政|小吃|风味|菜|口音|方言|志|台|媒体|组织|部门|企业|性", "dì fāng"),
             ("把手", "", "伸|放|举|拿|洗|擦|抬|收|缩|插|搭|松|给|机|里|上的|都|也|弄|按|贴|背|摊|张", "bǎ shǒu"),
             ("穿着", "", "打扮|讲究|得体|朴素|整齐|时尚|随便|简单|风格|很|非常|十分", "chuān zhuó"),

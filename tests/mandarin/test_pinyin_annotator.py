@@ -20,6 +20,8 @@ class Readings(unittest.TestCase):
             "他慢慢地走": "tā màn màn de zǒu",
             "孩子长大了": "hái zi zhǎng dà le",
             "头发很长": "tóu fa hěn cháng",
+            "他长得很高": "tā zhǎng de hěn gāo",
+            "我的头发比你的长得多": "wǒ de tóu fa bǐ nǐ de cháng de duō",
             "我睡不着": "wǒ shuì bù zháo",
             "每年都会来": "měi nián dōu huì lái",
             "他们喜欢音乐": "tā men xǐ huan yīn yuè",
