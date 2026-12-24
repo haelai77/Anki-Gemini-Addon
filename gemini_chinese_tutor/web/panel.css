@@ -84,4 +84,11 @@ h2 { font-size: 16px; margin: 22px 0 4px; font-weight: 600; }
 #models .gone { color: var(--mid); }
 #limits, #resetorder { display: block; } #resetorder { margin-top: 10px !important; }
 .by { margin: 14px 0 0; }
+#notebutton { margin-top: 10px !important; }
+#which { margin: 0 0 8px; } #which b { color: inherit; font-size: 15px; }
+#few { margin-top: 8px; }
+.choice { display: flex; gap: 12px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--line); cursor: pointer; }
+.choice input { width: 18px; height: 18px; flex: none; } .choice span span { display: block; }
+#reach { margin: 14px 0 10px; }
+.row { display: flex; gap: 14px; align-items: center; margin: 10px 0; }
 [hidden] { display: none !important; }

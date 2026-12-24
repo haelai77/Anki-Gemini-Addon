@@ -9,6 +9,6 @@ Most of these can also be changed with the gear in the panel, or by using it.
 - **write_ahead**: write texts by itself, for the card you are on and the next one.
 - **show_pinyin**, **panel_open**: panel settings.
 - **hover_on_cards**: dictionary hover on your cards after the answer is shown.
-- **hanzi_field**, **meaning_field**: field names in your note types.
+- **card_fields**, **cards_off**: the choices you made with **Wrong word?** in the panel. Other cards are worked out automatically.
 - **known_words_search**: an Anki search limiting which studied words count as learned. Empty means your whole collection.
 - **new_words_deck**: where **Add** puts words.

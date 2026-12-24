@@ -10,7 +10,7 @@ Click a heading with a triangle to open it. Screenshots use sample cards and sam
 - [Look up and add words](#look-up-and-add-words)
 - [Settings](#settings)
 - [Gemini models and free limits](#gemini-models-and-free-limits)
-- [Use other field names](#use-other-field-names)
+- [Use your own cards](#use-your-own-cards)
 - [Solve problems](#solve-problems)
 
 ## Set up
@@ -48,6 +48,15 @@ add-ons folder. To replace it later, click the gear, then **Change** next to **G
 </details>
 
 <details>
+<summary><b>Type in Chinese</b></summary>
+
+You need a Chinese keyboard to type your answers. On Windows 11, open **Settings → Time & language →
+Language & region → Add a language** and choose **Chinese (Simplified, China)**. Then press
+**Windows + Space** to switch to it, type pinyin and pick the characters.
+
+</details>
+
+<details>
 <summary><b>Show or hide the panel</b></summary>
 
 Press **Ctrl+Shift+G**, or choose **Tools → Translation panel**. The panel appears only while you
@@ -75,7 +84,7 @@ Here is the whole thing, with the waiting time shortened:
 
 ![Typing a Chinese answer, clicking Check, and reading the corrections](images/practice.gif)
 
-If you're stuck, **Show answer** gives you the model answer without marking:
+If you're stuck, **Show model answer** gives you the model answer without marking:
 
 ![The model answer and new words, shown below an empty answer box](images/show-answer.png)
 
@@ -243,7 +252,7 @@ other readings and their meanings:
 <summary><b>Add a new word to Anki</b></summary>
 
 Words in the model answer that you haven't studied are listed under **New words**, once your answer
-is marked or you click **Show answer**. Click **Add** to make a card for one.
+is marked or you click **Show model answer**. Click **Add** to make a card for one.
 
 ![邀请 under New words, with its button now reading Added](images/word-added.png)
 
@@ -335,6 +344,14 @@ day, if you have any ticked. If you run out of free requests, turn it off. Hidin
 </details>
 
 <details>
+<summary><b>Word to practise</b></summary>
+
+The word used on the card you're on, and whether you or the add-on chose it. **Change** does the same
+as **Wrong word?**. See [Use your own cards](#use-your-own-cards).
+
+</details>
+
+<details>
 <summary><b>Gemini key</b></summary>
 
 Click **Change**, paste the new key and click **Save key**. **Cancel** keeps the old one.
@@ -360,7 +377,6 @@ Most of these can be changed in the panel. These can't:
 
 | Option | What it does |
 | --- | --- |
-| `hanzi_field`, `meaning_field` | [The field names on your cards](#use-other-field-names) |
 | `hover_on_cards` | `false` turns off the popup on your cards |
 | `known_words_search` | An Anki search that limits which cards count as studied. For example, `-deck:Japanese` leaves out a deck called Japanese |
 | `new_words_deck` | The deck that **Add** puts words in |
@@ -406,30 +422,73 @@ If your key has billing turned on, Google may charge you for requests.
 
 </details>
 
-## Use other field names
+## Use your own cards
 
-The add-on reads the Chinese from a field called `Hanzi` and the meaning from one called `Meaning`.
+You don't need to rename or change anything. The add-on finds the Chinese word and its meaning by
+itself, and shows the word at the top, as in **Practising 请**.
 
 <details>
-<summary><b>Change the names</b></summary>
+<summary><b>If it picks the wrong word</b></summary>
 
-1. Find your field names: while you review a card, click **Edit** below it. The names are above each
-   box.
-2. Choose **Tools → Add-ons**, select **Chinese practice with Gemini** and click **Config**.
-3. Find `hanzi_field` and `meaning_field`, and change the names after the colons. Keep the quotation
-   marks. Capital letters matter.
-4. Click **OK** and move to the next card.
+1. Click **Wrong word?** next to the word.
+2. Choose from the Chinese on your card, then click **Use this word**.
 
-![The Config window, where hanzi_field and meaning_field are set](images/config.png)
+![The question "Which word do you want to practise?" with the three pieces of Chinese on the card](images/choose-word.png)
+
+The small text, such as *from "Front"*, is Anki's name for that part of the card. Your choice also
+applies to your other cards made the same way, in every deck. If one of them has nothing in that
+part, the add-on looks at the others.
+
+- **Meaning** shows which translation is used. It helps Gemini use the word in the right sense. Click
+  it to choose another one.
+- **Let the add-on choose** undoes your choice.
 
 </details>
 
 <details>
-<summary><b>What to watch out for</b></summary>
+<summary><b>Stop practising some cards</b></summary>
 
-- Only one name can be used at a time. If you change `hanzi_field`, cards with a `Hanzi` field,
-  including those made with **Add**, no longer count as studied words.
-- The Chinese field should hold just the word, without pinyin in brackets.
+Click **Wrong word?**, then **Stop practising … cards**. This turns off every card made the same way,
+in every deck. If your Chinese cards and other subjects are all Anki's "Basic" cards, that includes
+the Chinese ones.
+
+To undo it, show the answer of one of those cards and click **Turn on again**.
+
+</details>
+
+<details>
+<summary><b>How it finds the word</b></summary>
+
+Each card is made of parts, which Anki calls fields, such as Front and Back. Cards with the same parts
+are of the same note type. For each note type, the add-on looks at up to 300 of your notes.
+
+- **The word** comes from the part that usually holds a word from the dictionary. It can share that
+  part with pinyin, English or a sentence.
+- **The meaning** is short text in another language that isn't pinyin.
+- **The names** of the parts, such as `Simplified` or `Example`, only help when two look alike.
+
+| On your card | Word |
+| --- | --- |
+| Front: 学习, Back: to study | 学习 |
+| Front: to study, Back: 学习 | 学习 |
+| Front: 学习 (xué xí) | 学习 |
+| Simplified: 学习, Traditional: 學習 | 学习 |
+| Sentence: 我在学校学习。, Word: 学习 | 学习 |
+| Front: What does 学习 mean?, Back: to study | 学习 |
+| Front: to study, Back: 我在学校学习。 学习 | 学习 |
+
+</details>
+
+<details>
+<summary><b>Cards it doesn't use</b></summary>
+
+- **Whole sentences only.** There is no single word to practise, so it asks you which part to use.
+- **Other subjects.** Cards without Chinese are left alone.
+- **Japanese and Korean.** They are skipped, although they share many characters. If you learn Chinese
+  through Japanese or Korean and your cards have no pinyin, click **This card is Chinese**.
+
+With both Simplified and Traditional, Simplified is used. Pinyin and meanings for Traditional
+characters can be wrong.
 
 </details>
 
@@ -441,7 +500,10 @@ The add-on reads the Chinese from a field called `Hanzi` and the meaning from on
 | What you see | What to do |
 | --- | --- |
 | **No panel** | It appears only while you review. Press **Ctrl+Shift+G** |
-| **This card has no Chinese in its "Hanzi" field** | [Set your field names](#use-other-field-names), or hide the panel with **Ctrl+Shift+G** |
+| **Nothing to practise on this card** | It has no Chinese, or looks Japanese or Korean. Keep reviewing |
+| **Couldn't tell which word to practise** | Click **Choose the word** |
+| **The add-on has been updated** | Close Anki and open it again |
+| **Practice is off for … cards** | You turned it off. Click **Turn on again** to undo it |
 
 </details>
 

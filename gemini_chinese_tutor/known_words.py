@@ -5,7 +5,7 @@ from __future__ import annotations
 import html
 import re
 import unicodedata
-from collections.abc import Set
+from collections.abc import Callable, Set
 from dataclasses import dataclass
 
 from .dictionary import entries, word_spans
@@ -43,23 +43,19 @@ def clean(field: str) -> str:
     return unicodedata.normalize("NFKC", text).strip(" ;\n\t")
 
 
-def studied_words(col, search: str, hanzi_field: str) -> list[Word]:
-    """Every word with a reviewed card matching ``search`` (empty = whole collection)."""
+def studied_words(col, search: str, fields: Callable) -> list[Word]:
+    """Every word with a reviewed card matching ``search`` (empty = whole collection).
+
+    ``fields`` gives the ``Fields`` to read for a note type's id.
+    """
     ids = ",".join(map(str, col.find_cards(f"({search}) -is:new" if search else "-is:new")))
-    positions = {}
-    for m in col.models.all():
-        names = [f["name"] for f in m["flds"]]
-        if hanzi_field in names:
-            positions[m["id"]] = names.index(hanzi_field)
     found: dict[str, Word] = {}
     rows = col.db.execute(
         "select n.mid, n.flds, sum(c.lapses), max(c.ivl) from cards c "
         f"join notes n on n.id = c.nid where c.id in ({ids}) group by n.id"
     )
     for mid, flds, lapses, interval in rows:
-        if mid not in positions:
-            continue
-        hanzi = clean(flds.split("\x1f")[positions[mid]])
+        hanzi, _ = fields(mid).read(flds.split("\x1f"))
         if re.fullmatch(r"[\u3400-\u9fff]+", hanzi):
             old = found.get(hanzi)
             if not old or old.interval_days < interval:
@@ -67,10 +63,8 @@ def studied_words(col, search: str, hanzi_field: str) -> list[Word]:
     return list(found.values())
 
 
-def known_set(col, search: str, hanzi_field: str) -> frozenset[str]:
-    return frozenset(
-        w.hanzi for w in studied_words(col, search, hanzi_field) if counts_as_known(w)
-    )
+def known_set(col, search: str, fields: Callable) -> frozenset[str]:
+    return frozenset(w.hanzi for w in studied_words(col, search, fields) if counts_as_known(w))
 
 
 def is_known(word: str, known: Set[str]) -> bool:

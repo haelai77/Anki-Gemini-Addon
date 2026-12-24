@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import time
 from pathlib import Path
 
 FILE = Path(__file__).parent / "user_files" / "passages.json"  # Anki keeps user_files on update
@@ -28,4 +29,10 @@ class Passages:
         self.file.parent.mkdir(exist_ok=True)
         temporary = self.file.with_suffix(".tmp")
         temporary.write_text(json.dumps(self.data, ensure_ascii=False), encoding="utf-8")
-        temporary.replace(self.file)
+        for _ in range(5):
+            try:
+                temporary.replace(self.file)
+                return
+            except PermissionError:  # Windows: a virus scanner may have it open for a moment
+                time.sleep(0.05)
+        # Still in memory, so the next save includes it.

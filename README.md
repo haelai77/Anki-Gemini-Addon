@@ -4,7 +4,7 @@ Practise the word on your current Anki card by translating a short English text 
 Gemini writes the text and marks your answer. **Pinyin and meanings come from dictionaries, not
 from AI.**
 
-![A card on the left. On the right, the learner's Chinese is marked "Not quite: 3 things to fix", with moved, extra and missing words shown and explained.](docs/images/corrections.png)
+![Typing a Chinese answer, clicking Check, and reading the corrections](docs/images/practice.gif)
 
 *Pictures use sample cards and sample replies. In the moving ones, waiting times are shortened.*
 
@@ -16,13 +16,14 @@ from AI.**
   characters crossed out. Different wording is fine if it is correct.
 - **Works beside your reviews.** Texts can be written while you look at the question, so they are
   often ready when you show the answer.
+- **Works with your own cards.** It finds the Chinese word and its meaning by itself.
 - **Looks up any word.** Point at a Chinese word for its pinyin and meaning.
 - **Is open about doubt.** Orange pinyin means the reading is a guess.
 - **Uses your own Gemini key.** If one model runs out of free requests, the next takes over.
 
 ## See it
 
-![Typing a Chinese answer, clicking Check, and reading the corrections](docs/images/practice.gif)
+![A card on the left. On the right, the learner's Chinese is marked "Not quite: 3 things to fix", with moved, extra and missing words shown and explained.](docs/images/corrections.png)
 
 Click a heading to open it. New here? Start with the [quick guide](docs/QUICK_GUIDE.md).
 
@@ -79,7 +80,7 @@ yourself in the settings. [More about HSK levels](docs/USER_GUIDE.md#settings)
 <details>
 <summary><b>Settings</b></summary>
 
-![The settings page, with your HSK level, sentences, pinyin and writing in advance](docs/images/settings-general.png)
+![The settings page, with your HSK level, sentences, pinyin, writing in advance and the word to practise](docs/images/settings-general.png)
 
 </details>
 
@@ -92,9 +93,11 @@ yourself in the settings. [More about HSK levels](docs/USER_GUIDE.md#settings)
 
 ## Before you install
 
-- **Your cards need a field called `Hanzi`**, and ideally one called `Meaning`. To check, click
-  **Edit** below a card while you review. [You can use other
-  names](docs/USER_GUIDE.md#use-other-field-names).
+- **You need cards with a Chinese word on them.** How they are laid out doesn't matter. If the add-on
+  picks the wrong word, click **Wrong word?** and choose another. Cards with only a whole sentence
+  aren't used.
+- **You need a Chinese keyboard** to type your answers. [How to add
+  one](docs/USER_GUIDE.md#set-up)
 - **Simplified Chinese only.** Pinyin and meanings for Traditional characters can be wrong.
 - **Tested only on Windows 11 with Anki 26.11.** It may work on Mac, Linux and older versions, but
   nobody has checked.
@@ -139,6 +142,7 @@ python -m unittest discover tests    # run the tests (needs requests)
 | `main.py`, `panel.py`, `web/` | Anki hooks, the panel and the word popup |
 | `gemini.py`, `models.py` | Prompts, the choice of model, and free limits |
 | `pinyin_tools.py`, `dictionary.py` | Pinyin and meanings |
+| `fields.py` | Finding the Chinese and the meaning on a card |
 | `known_words.py`, `hsk_level.py` | The words you have studied, and your level |
 | `compare.py`, `passages.py` | What changed in a correction, and saved texts |
 

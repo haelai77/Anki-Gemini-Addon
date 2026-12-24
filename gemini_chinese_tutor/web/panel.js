@@ -3,18 +3,23 @@
 (() => {
   const $ = (id) => document.getElementById(id);
   const send = (name, value = null) => pycmd(`gct:${name}:` + JSON.stringify(value));
-  let s = null, page = "", passage = "", shown = "", checked = null, settingsOpen = false;
+  let s = null, page = "", passage = "", shown = "", checked = null, settingsOpen = false,
+    choosing = 0;  // the card whose word is being chosen
 
   document.body.innerHTML = `<div id="app" hidden>
     <div id="bar" role="progressbar" hidden><i></i></div>
-    <div id="note" class="soft"></div>
+    <div id="note"><div id="notetext" class="soft"></div>
+      <button id="notebutton"></button><button id="ischinese" class="link">This card is Chinese</button></div>
 
     <div id="setup">
       <h1 id="setuptitle"></h1>
       <p id="pitch">Gemini writes a short English text using the card's word. You translate it into
         Chinese and get corrections.</p>
-      <ol><li>Get a free key from Google<br><button id="studio">Open Google AI Studio</button></li>
-        <li><label for="key">Paste it here</label>
+      <p>For this you need your own Gemini key: a long code that works like a password. Google's free
+        plan is enough.</p>
+      <ol><li>Open Google's website and sign in<br><button id="studio">Open Google AI Studio</button></li>
+        <li>Click <b>Create API key</b> there, then copy the key</li>
+        <li><label for="key">Come back and paste it here</label>
           <input id="key" type="password" autocomplete="off" spellcheck="false"></li></ol>
       <div id="keyerror" class="error" role="alert"></div>
       <button id="savekey" class="primary"></button>
@@ -33,6 +38,7 @@
       <label class="setting"><span>Show pinyin</span><input type="checkbox" id="pinyin"></label>
       <label class="setting"><span>Write texts in advance<br><span class="soft">For the card you're on and the next one, hidden until you show the answer. Leaves the models with few free requests for marking</span></span>
         <input type="checkbox" id="auto"></label>
+      <div class="setting"><span>Word to practise<br><span class="soft" id="wordfrom"></span></span><button id="changeword">Change</button></div>
       <div class="setting"><span>Gemini key<br><span class="soft">Saved</span></span><button id="changekey">Change</button></div>
       <h2>Gemini models</h2>
       <p class="soft">Tick the ones to use. They are tried from top to bottom: if one is used up, too slow or not working, the next takes over.</p>
@@ -42,16 +48,31 @@
       <button id="resetorder">Use the recommended models</button>
     </div>
 
+    <div id="choose">
+      <h1>Which word do you want to practise?</h1>
+      <p class="soft" id="choosehint"></p>
+      <div id="words" role="radiogroup" aria-label="Word"></div>
+      <details id="othermeaning"><summary></summary>
+        <p class="soft">Helps Gemini use the word in the right sense. A change counts from the next text.</p>
+        <div id="meanings" role="radiogroup" aria-label="Meaning"></div></details>
+      <p class="soft" id="reach"></p>
+      <button id="saveword" class="primary">Use this word</button>
+      <div class="row"><button id="cancelword">Cancel</button><button id="autoword" class="link">Let the add-on choose</button></div>
+      <button id="stop" class="link"></button>
+      <div id="surestop"><p></p><div class="row"><button id="yesstop">Stop practising</button><button id="nostop">Keep practising</button></div></div>
+    </div>
+
     <div id="practice">
       <div class="top"><span class="soft" id="task"></span>
         <button id="gear" class="icon" title="Settings" aria-label="Settings">&#9881;</button></div>
+      <div id="which" class="soft">Practising <b></b> · <button id="wrongword" class="link">Wrong word?</button></div>
       <div id="exercise">
         <div id="english"></div>
-        <textarea id="answer" maxlength="1000" placeholder="输入中文…" aria-label="Your Chinese translation"></textarea>
+        <textarea id="answer" maxlength="1000" placeholder="Type in Chinese…" aria-label="Your Chinese translation"></textarea>
         <div id="checkerror"></div>
         <button id="check" class="primary"></button>
         <div id="eschint" class="soft">Esc returns to the card</div>
-        <button id="reveal" class="link" style="margin-top:8px">Show answer</button>
+        <button id="reveal" class="link" style="margin-top:8px">Show model answer</button>
         <div id="result" aria-live="polite"></div>
       </div>
       <div id="createerror"></div>
@@ -59,6 +80,7 @@
         <div class="soft">Usually takes 5 to 15 seconds. You can keep reviewing; it will be saved to this card.</div></div>
       <div id="foot" class="foot"><label class="name" id="levelname" for="level"></label><select id="level"></select>
         <button id="again">New text</button></div>
+      <div id="few" class="soft"></div>
       <button id="create" class="primary" style="margin-top:12px"></button>
     </div></div>`;
 
@@ -80,6 +102,19 @@
   on("pinyin", "change", (e) => send("set", ["show_pinyin", e.target.checked]));
   on("auto", "change", (e) => send("set", ["write_ahead", e.target.checked]));
   on("level", "change", (e) => send("set", ["difficulty", e.target.value]));
+  for (const id of ["wrongword", "changeword", "ischinese"]) on(id, "click", openChoose);
+  on("notebutton", "click", () => s.card.off ? send("stop", false) : openChoose());
+  on("saveword", "click", () => {
+    const word = picked("word"), meaning = picked("meaning");
+    // What you left alone stays as it was, so that automatic stays automatic.
+    done([word === start.word ? s.card.chosen[0] : word, meaning === start.meaning ? s.card.chosen[1] : meaning]);
+  });
+  on("autoword", "click", () => done([null, null]));
+  on("cancelword", "click", () => done());
+  on("stop", "click", () => askStop(true));
+  on("nostop", "click", () => askStop(false));
+  on("yesstop", "click", () => { settingsOpen = false; done(); send("stop", true); });
+  on("words", "change", () => { $("saveword").disabled = false; });
   on("create", "click", () => send("create"));
   on("again", "click", () => send("create"));
   on("reveal", "click", () => send("reveal"));
@@ -153,6 +188,56 @@
     $("modelnote").textContent = `Daily limits reset at ${s.resets}. This counts only what this add-on `
       + "sent, not other apps on the same Google project.";
     $("resetorder").hidden = !s.own_order;
+  }
+
+  // --- choosing which word on the card to practise ---
+
+  let start = {};
+  const picked = (name) => document.querySelector(`input[name=${name}]:checked`)?.value;
+
+  function done(choice) {
+    choosing = 0;
+    if (choice) send("fields", choice);
+    draw();
+  }
+
+  function askStop(asking) {
+    $("surestop").hidden = !asking;
+    $("stop").hidden = asking;
+    if (asking) $("nostop").focus();
+  }
+
+  function choices(name, rows) {
+    return rows.map(([field, text, used]) => {
+      const row = make("label", "choice"), dot = make("input"), words = make("span");
+      Object.assign(dot, { type: "radio", name, value: field, checked: used });
+      words.append(make("span", name === "word" ? "zh" : "", text), make("span", "soft", field && `from “${field}”`));
+      row.append(dot, words);
+      return row;
+    });
+  }
+
+  function openChoose() {
+    const c = s.card, one = c.words.length === 1;
+    choosing = c.id;
+    $("choosehint").textContent = one && s.word ? "This is the only Chinese word on this card."
+      : one ? "This is the only Chinese on this card." : "This is the Chinese on this card.";
+    $("words").replaceChildren(...choices("word", c.words));
+    const meaning = c.meanings.find(([, , used]) => used);
+    $("meanings").replaceChildren(...choices("meaning", [...c.meanings, ["", "No meaning on my cards", !meaning]]));
+    $("othermeaning").hidden = !c.meanings.length;
+    $("othermeaning").open = false;
+    $("othermeaning").firstChild.textContent = `Meaning: ${meaning ? meaning[1] : "none"}`;
+    $("reach").textContent = `This also changes your other cards made the same way (Anki calls them “${c.type}”), in every deck.`;
+    $("autoword").hidden = !c.yours;
+    $("stop").textContent = `Stop practising “${c.type}” cards`;
+    $("surestop").firstChild.textContent = `Stop for all “${c.type}” cards? That includes any Chinese ones, in every deck.`;
+    askStop(false);
+    start = { word: picked("word"), meaning: picked("meaning") };
+    if (one) $("words").querySelector("input").checked = true;
+    $("saveword").disabled = !picked("word");
+    draw();
+    ($("words").querySelector(":checked") || $("words").querySelector("input")).focus();
   }
 
   function drawError(box, where) {
@@ -246,13 +331,20 @@
   function draw() {
     $("app").hidden = false;
     gctHover.hide();
-    const now = s.view === "practice" && settingsOpen ? "settings" : s.view;
-    for (const id of ["note", "setup", "settings", "practice"]) $(id).hidden = id !== now;
+    if (!s.card || s.card.id !== choosing) choosing = 0;
+    const now = choosing ? "choose" : s.view === "practice" && settingsOpen ? "settings" : s.view;
+    for (const id of ["note", "setup", "settings", "choose", "practice"]) $(id).hidden = id !== now;
     if (now !== page) scrollTo(0, 0);
     page = now;
     document.body.classList.toggle("hide-pinyin", !s.settings.show_pinyin);
 
-    $("note").textContent = s.note;
+    $("notetext").textContent = s.note;
+    $("notebutton").hidden = !s.card || !(s.card.off || (!s.word && s.card.words.length && !s.card.other_language));
+    $("ischinese").hidden = !s.card || s.card.off || !!s.word || !s.card.words.length || !s.card.other_language;
+    $("notebutton").textContent = s.card && s.card.off ? "Turn on again" : "Choose the word";
+    $("which").querySelector("b").textContent = s.word;
+    $("which").hidden = !s.card;
+    $("wordfrom").textContent = `Chosen by ${s.card && s.card.chosen[0] ? "you" : "the add-on"}: ${s.word}`;
     $("bar").hidden = !s.work;
     $("bar").setAttribute("aria-label", s.work === "create" ? "Writing your text" : "Waiting for Google");
     $("setuptitle").textContent = s.has_key ? "Change your Gemini key" : "Practise your cards in context";
@@ -292,6 +384,8 @@
     $("english").textContent = s.english;
     $("level").replaceChildren(...s.levels.map(([id, name]) => new Option(name, id)));
     $("level").value = s.level;
+    $("few").hidden = s.level !== "known" || s.known >= 100 || s.work === "create";
+    $("few").textContent = `You've studied ${s.known} word${s.known === 1 ? "" : "s"} so far. “A few new words” will give better texts.`;
     $("wait").hidden = !creating;
     $("foot").hidden = creating;
     $("foot").style.borderTop = s.english ? "" : "0";

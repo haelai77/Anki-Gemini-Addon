@@ -9,8 +9,8 @@
     "write_ahead": true,
     "panel_open": true,
     "hover_on_cards": true,
-    "hanzi_field": "Hanzi",
-    "meaning_field": "Meaning",
+    "card_fields": {},
+    "cards_off": [],
     "known_words_search": "",
     "new_words_deck": "Chinese practice words"
 }

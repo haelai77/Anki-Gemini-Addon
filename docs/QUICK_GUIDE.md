@@ -7,9 +7,17 @@ Everything you need on one page. The [full guide](USER_GUIDE.md) has the details
 1. Download [the add-on](https://github.com/haelai77/Anki-Gemini-Addon/raw/main/gemini_chinese_tutor.ankiaddon).
 2. In Anki, choose **Tools → Add-ons → Install from file…**, pick the file, then restart Anki.
 3. Review a Chinese card and show its answer. The panel opens on the right.
-4. Follow the steps in the panel to get a Gemini key, and paste it in.
+4. Follow the steps in the panel to get a Gemini key. It is a long code that works like a password
+   and lets the add-on use Google's AI.
 
-Your cards need a field called `Hanzi`. [Use another name](USER_GUIDE.md#use-other-field-names)
+You need a Chinese keyboard to type your answers. On Windows 11, open **Settings → Time & language →
+Language & region → Add a language** and choose **Chinese (Simplified, China)**. Then press
+**Windows + Space** to switch to it, type pinyin and pick the characters.
+
+## Check the word
+
+The add-on finds the Chinese word on your card and shows it, as in **Practising 请**. If it picked the
+wrong one, click **Wrong word?** next to it and choose another.
 
 ## Practise
 
@@ -32,7 +40,8 @@ Point at any Chinese word to see its pinyin and meaning.
 
 ## Make it easier or harder
 
-Change the **Level** list in the panel. If you're not sure, keep **Words I know**.
+Change the **Level** list in the panel. If you have only just started learning, choose **A few new
+words**. Otherwise, keep **Words I know**.
 
 ## Learn a new word
 
@@ -44,6 +53,8 @@ words*.
 | Problem | Try this |
 | --- | --- |
 | No panel | Press **Ctrl+Shift+G** while you review |
+| Wrong word | Click **Wrong word?** and choose another |
+| **Couldn't tell which word to practise** | Click **Choose the word** |
 | Free limit reached | Wait a minute, or tick another model in the settings (the gear) |
 | Key not accepted | Copy the whole key again |
 

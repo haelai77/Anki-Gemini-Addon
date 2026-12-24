@@ -2,6 +2,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).parents[1]))
 from gemini_chinese_tutor.dictionary import look_up
@@ -47,6 +48,16 @@ class Saved(unittest.TestCase):
                 Passages(file).add(1, {"english": str(i), "chinese": "好"})
             kept = [p["english"] for p in Passages(file).all(1)]
         self.assertEqual(kept, ["2", "3", "4", "5", "6"])
+
+
+    def test_a_locked_file_does_not_lose_the_text(self):
+        with tempfile.TemporaryDirectory() as folder:
+            passages = Passages(Path(folder) / "user_files" / "p.json")
+            with mock.patch.object(Path, "replace", side_effect=PermissionError):
+                passages.add(1, {"english": "a", "chinese": "好"})
+            self.assertEqual(len(passages.all(1)), 1)
+            passages.add(1, {"english": "b", "chinese": "好"})
+            self.assertEqual(len(Passages(passages.file).all(1)), 2)
 
 
 class PlainCombinations(unittest.TestCase):

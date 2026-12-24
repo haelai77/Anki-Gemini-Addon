@@ -96,7 +96,7 @@ DAILY = "Today's free Gemini requests are used up."
 MINUTE = "Free limit reached for now. Try again in a minute."
 OFFLINE = "Couldn't reach Google. Check your internet connection."
 UNKNOWN = "unknown error"
-BAD_KEY = "Google didn't accept this key."
+BAD_KEY = "Google didn't accept this key. Copy the whole key again, or create a new one."
 
 
 @dataclass

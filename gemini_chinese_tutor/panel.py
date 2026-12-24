@@ -6,6 +6,7 @@ import html
 import json
 import threading
 import time
+from pathlib import Path
 
 from anki.errors import SearchError
 from aqt import mw
@@ -17,17 +18,29 @@ from aqt.webview import AnkiWebView
 from . import settings
 from .compare import changes, match_fixes, same_sentence
 from .dictionary import look_up, look_up_word
+from .fields import Fields, choose, for_note_type, options
 from .gemini import LEVELS, Gemini, GeminiError
 from .hsk_level import detect
 from .known_words import clean, known_set, new_spans, new_words
 from .models import FILE as USAGE_FILE
 from .models import BY_ID, Usage, next_reset, ordered
 from .passages import Passages
-from .pinyin_tools import HANZI, ruby_html, strip_model_pinyin
+from .pinyin_tools import ruby_html, strip_model_pinyin
 
 WEB = f"/_addons/{settings.ADDON}/web"
 VERDICTS = {"correct": "Correct", "minor_issues": "Nearly right", "incorrect": "Not quite"}
 NOTE_TYPE = "Chinese practice word"
+
+
+def _installed() -> int:
+    """When the add-on's files were installed; 0 while Anki is replacing them."""
+    try:
+        return (Path(__file__).parent / "web" / "panel.js").stat().st_mtime_ns
+    except OSError:
+        return 0
+
+
+RUNNING = _installed()
 
 
 def plain_html(text) -> str:
@@ -79,6 +92,8 @@ class Panel:
         self.level = self._saved_level()
         self.note_id = 0
         self.word = self.meaning = ""
+        self.found: dict[int, Fields] = {}  # the add-on's guess for each note type
+        self.fields: dict[int, Fields] = {}  # the same with your own choices
         self.locked = True
         self.reopen_card = 0  # card whose answer Anki is about to hide by refreshing
         self.writing: set[int] = set()  # notes that a text is being written for
@@ -107,16 +122,50 @@ class Panel:
         return level if level in LEVELS else "known"
 
     def config_edited(self) -> None:
-        """Other field names or another search change which words count as studied."""
+        """Other fields or another search change which words count as studied."""
         self.level = self._saved_level()
+        self._fields_changed()
+
+    def _fields(self, note_type_id: int) -> Fields:
+        note_type = mw.col.models.get(note_type_id)
+        names = tuple(f["name"] for f in note_type["flds"])
+        if note_type_id not in self.fields or self.fields[note_type_id].names != names:
+            if note_type_id not in self.found or self.found[note_type_id].names != names:
+                self.found[note_type_id] = for_note_type(mw.col, note_type)
+            self.fields[note_type_id] = (
+                Fields(names)
+                if self._is_off(note_type_id)
+                else choose(self.found[note_type_id], *self._choice(note_type_id))
+            )
+        return self.fields[note_type_id]
+
+    @staticmethod
+    def _choice(note_type_id: int) -> list:
+        """What you chose for this note type, as ``fields.choose`` takes it."""
+        choice = (settings.get("card_fields") or {}).get(str(note_type_id))
+        return choice if isinstance(choice, list) and len(choice) in (2, 3) else [None, None]
+
+    @staticmethod
+    def _is_off(note_type_id: int) -> bool:
+        return note_type_id in (settings.get("cards_off") or [])
+
+    def _fields_changed(self) -> None:
         self.refresh_known()
+        card = mw.reviewer.card
+        if card and card.nid == self.note_id:
+            word, self.meaning = self._word(card.note())
+            if word != self.word:
+                self.job += 1
+                self.word, self.prepared = word, 0
+                self._open_saved()
         self.render()
 
     def refresh_known(self) -> None:
+        # Look again at note types without Chinese, in case you have added some since.
+        self.found = {id_: fields for id_, fields in self.found.items() if fields.word}
+        self.fields.clear()
         try:
-            self.known = known_set(
-                mw.col, settings.get("known_words_search"), settings.get("hanzi_field")
-            )
+            self.known = known_set(mw.col, settings.get("known_words_search"), self._fields)
         except SearchError:  # a typing mistake in the config: keep the words from before
             tooltip(
                 "Anki can't read the search in “known_words_search”. Correct it in the "
@@ -148,12 +197,11 @@ class Panel:
 
     def _word(self, note) -> tuple[str, str]:
         """The note's Chinese word, empty if it has none, and its meaning."""
-        hanzi, meaning = settings.get("hanzi_field"), settings.get("meaning_field")
-        word = clean(note[hanzi]) if hanzi in note else ""
-        return (
-            word if HANZI.search(word) else "",
-            clean(note[meaning])[:200] if meaning in note else "",
-        )
+        return self._fields(note.mid).read(note.fields)
+
+    def _saved(self, note_id: int, word: str) -> list[dict]:
+        """The note's saved texts, without those written for another of its fields."""
+        return [p for p in self.passages.all(note_id) if p.get("word", word) == word]
 
     def _prepare_next(self, card) -> None:
         """Write the next card's text while you are still on this one."""
@@ -163,9 +211,9 @@ class Panel:
                 continue  # this card, or another card of the same word
             if note_id == self.prepared or note_id in self.writing:
                 return
-            if self.passages.all(note_id) or len(self.writing) >= MOST_AT_ONCE:
-                return
             word, meaning = self._word(mw.col.get_note(note_id))
+            if self._saved(note_id, word) or len(self.writing) >= MOST_AT_ONCE:
+                return
             if word:
                 self.prepared = note_id
                 self._write(note_id, word, meaning, ahead=True)
@@ -186,7 +234,7 @@ class Panel:
 
     def _open_saved(self) -> None:
         self._clear()
-        saved = self.passages.all(self.note_id)
+        saved = self._saved(self.note_id, self.word)
         if saved:
             self.passage = saved[-1]
 
@@ -260,6 +308,33 @@ class Panel:
         if name != "hsk_level" or setting:
             settings.put(name, setting)
         self.render()
+
+    def _on_fields(self, choice: list) -> None:
+        """[word, meaning]: field names, or None for automatic; no meaning is ""."""
+        if self.locked or not mw.reviewer.card:
+            return
+        note = mw.reviewer.card.note()
+        if len(choice) != 2 or any(name not in (None, "", *note.keys()) for name in choice):
+            return
+        before = self._choice(note.mid)
+        chosen = dict(settings.get("card_fields") or {})
+        chosen.pop(str(note.mid), None)
+        if choice != [None, None]:
+            # Choosing on a card that looks Japanese or Korean says that such cards count.
+            if len(before) == 3 or self._fields(note.mid).is_other_language(note.fields):
+                choice = [*choice, True]
+            chosen[str(note.mid)] = choice
+        settings.put("card_fields", chosen)
+        self._fields_changed()
+
+    def _on_stop(self, stop: bool) -> None:
+        """Stop practising this type of card, or start again."""
+        if self.locked or not mw.reviewer.card:
+            return
+        id_ = mw.reviewer.card.note().mid
+        others = [other for other in settings.get("cards_off") or [] if other != id_]
+        settings.put("cards_off", [*others, id_] if stop else others)
+        self._fields_changed()
 
     def _on_create(self, _) -> None:
         self._create(focus=True)
@@ -339,7 +414,7 @@ class Panel:
         if time.monotonic() - self.known_at > KNOWN_SECONDS:
             self.refresh_known()
         level, known, hsk, sentences = self.level, self.known, self.hsk(), settings.get("sentences")
-        avoid = [p["english"] for p in self.passages.all(note_id)]
+        avoid = [p["english"] for p in self._saved(note_id, word)]
 
         def work() -> dict:
             def write(rejected=()):
@@ -362,10 +437,12 @@ class Panel:
 
         def success(passage: dict) -> None:
             self.writing.discard(note_id)
-            self.passages.add(note_id, passage)
-            if note_id == self.note_id:
+            self.passages.add(note_id, {**passage, "word": word})
+            if note_id == self.note_id and word != self.word:
+                self.render()  # you chose another field meanwhile
+            elif note_id == self.note_id:
                 editing = self.editing_key
-                self._open(passage)
+                self._open(self.passages.all(note_id)[-1])
                 self.editing_key = editing
                 self.render()
                 if focus and not self.locked:
@@ -447,14 +524,22 @@ class Panel:
 
     def render(self) -> None:
         note = ""
+        card = self._card_words()
         if not self.word:
-            note = f"This card has no Chinese in its “{settings.get('hanzi_field')}” field."
+            note = "Nothing to practise on this card. Keep reviewing."
+            if card and card["off"]:
+                note = f"Practice is off for “{card['type']}” cards."
+            elif card and card["words"] and not card["other_language"]:
+                note = "Couldn't tell which word to practise on this card."
         elif self.locked and self.work == "create":
             note = "Writing a text for this card… You can keep reviewing."
         elif self.locked and self.passage:
             note = "Your text is ready. Show the answer to practise this word."
         elif self.locked:
             note = "Show the answer to practise this word."
+        if _installed() != RUNNING:  # the page is new but this code is still the old one
+            note = "The add-on has been updated. Restart Anki to use it."
+            card = None
         has_key = bool(settings.get("api_key"))
         view = "note" if note else "practice" if has_key and not self.editing_key else "setup"
         hsk = self.hsk()
@@ -472,6 +557,8 @@ class Panel:
             "view": view,
             "note": note,
             "word": self.word,
+            "card": card,
+            "known": len(self.known),
             "has_key": has_key,
             "key_error": self.key_error,
             "settings": {k: settings.get(k) for k in ("sentences", "show_pinyin", "write_ahead")},
@@ -494,6 +581,26 @@ class Panel:
             "new_words": words,
         }
         self.web.eval(f"gct.render({json.dumps(state)});")
+
+    def _card_words(self) -> dict | None:
+        """The words to choose from on this card. Nothing while its answer is hidden."""
+        card = mw.reviewer.card
+        if self.locked or not card:
+            return None
+        note = card.note()
+        chosen = self._choice(note.mid)
+        fields = self._fields(note.mid)
+        words, meanings = options(fields, note.fields)
+        return {
+            "id": note.id,
+            "type": note.note_type()["name"],
+            "words": words,
+            "meanings": [[name, text[:80], used] for name, text, used in meanings],
+            "off": self._is_off(note.mid),
+            "other_language": fields.is_other_language(note.fields),
+            "yours": chosen != [None, None],
+            "chosen": chosen,
+        }
 
     @staticmethod
     def _model_name(made: dict) -> str:

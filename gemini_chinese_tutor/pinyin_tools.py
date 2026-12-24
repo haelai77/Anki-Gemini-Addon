@@ -513,11 +513,13 @@ _SYLLABLE = re.compile(
 )
 
 
+def is_pinyin(word: str) -> bool:
+    """True if ``word`` could be pinyin, with or without tone marks."""
+    return bool(_SYLLABLE.fullmatch(re.sub("['’]", "", bare(word))))
+
+
 def _is_toned_pinyin(word: str) -> bool:
-    plain = bare(word)
-    return plain != unicodedata.normalize("NFC", word.lower()) and bool(
-        _SYLLABLE.fullmatch(re.sub("['’]", "", plain))
-    )
+    return bare(word) != unicodedata.normalize("NFC", word.lower()) and is_pinyin(word)
 
 
 _TONELESS = re.compile(r"([\u3400-\u9fff]+)\s*[(（]([a-zü'’ ]+)[)）]", re.IGNORECASE)

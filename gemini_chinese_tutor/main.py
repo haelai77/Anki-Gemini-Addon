@@ -9,7 +9,7 @@ from aqt.qt import QAction, QKeySequence, QTimer
 from aqt.reviewer import Reviewer
 
 from . import settings
-from .dictionary import entries
+from .dictionary import look_up_word
 from .panel import WEB, Panel
 
 panel: Panel | None = None
@@ -36,8 +36,13 @@ def setup() -> None:
     gui_hooks.state_shortcuts_will_change.append(_add_shortcut)
     gui_hooks.webview_will_set_content.append(_add_hover)
     gui_hooks.webview_did_receive_js_message.append(_card_message)
-    gui_hooks.profile_did_open.append(lambda: mw.taskman.run_in_background(entries))
+    gui_hooks.profile_did_open.append(lambda: mw.taskman.run_in_background(_load_dictionaries))
     gui_hooks.profile_will_close.append(_profile_closing)
+
+
+def _load_dictionaries() -> None:
+    """They take a second or two, so load them before the first card needs them."""
+    look_up_word("你好", "你好")
 
 
 def _ensure_panel() -> Panel:
