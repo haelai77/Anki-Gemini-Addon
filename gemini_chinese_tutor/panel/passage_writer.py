@@ -1,0 +1,144 @@
+"""Has texts written: when you ask for one, and ahead of time for this card and the next."""
+
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
+from aqt import mw
+
+from ..collection.vocabulary import Vocabulary
+from ..gemini.gemini_error import GeminiError
+
+if TYPE_CHECKING:
+    from .tutor_panel import TutorPanel
+
+MOST_AT_ONCE = 3  # texts being written, before the next card has to wait its turn
+
+
+class PassageWriter:
+    """Writes in the background. A text is saved even if you have moved on by then."""
+
+    def __init__(self, panel: TutorPanel) -> None:
+        self._panel = panel
+        self._being_written: set[int] = set()  # notes that a text is being written for
+        self._prepared = 0  # the last note written ahead, so a failure is not repeated
+
+    def is_writing(self, note_id: int) -> bool:
+        return note_id in self._being_written
+
+    def forget_prepared(self) -> None:
+        self._prepared = 0
+
+    def create(self) -> None:
+        """Write a text for this card because you asked for one."""
+        panel, session = self._panel, self._panel.session
+        if panel.work or not session.word or panel.locked:
+            return
+        panel.refresh_known()
+        session.error = None
+        self._write(session.note_id, session.word, session.meaning, focus=True)
+        panel.render()
+        panel.web.setFocus()
+
+    def write_ahead(self, card) -> None:
+        """Write this card's text, if it has none, and the next card's.
+
+        Started on the question side, so it is often ready with the answer. Until then
+        the panel shows only a note. After an error it waits for "Try again".
+        """
+        session = self._panel.session
+        if session.word and not (session.passage or self._panel.work or session.error):
+            self._write(session.note_id, session.word, session.meaning, ahead=True)
+        self._prepare_next(card)
+
+    def _prepare_next(self, card) -> None:
+        """Write the next card's text while you are still on this one."""
+        for queued in mw.col.sched.get_queued_cards(fetch_limit=3).cards:
+            note_id = queued.card.note_id
+            if note_id == card.nid:
+                continue  # this card, or another card of the same word
+            if note_id == self._prepared or self.is_writing(note_id):
+                return
+            word, meaning = self._panel.note_type_fields.read(mw.col.get_note(note_id))
+            has_text = self._panel.passage_store.for_word(note_id, word)
+            if has_text or len(self._being_written) >= MOST_AT_ONCE:
+                return
+            if word:
+                self._prepared = note_id
+                self._write(note_id, word, meaning, ahead=True)
+            return
+
+    def _write(
+        self, note_id: int, word: str, meaning: str, *, focus: bool = False, ahead: bool = False
+    ) -> None:
+        """``focus``: put the cursor in the answer box when it is ready."""
+        panel = self._panel
+        # Scanning the collection takes a moment: don't hold up every card for it.
+        if panel.learner.is_out_of_date:
+            panel.refresh_known()
+        work = self._prepare_request(note_id, word, meaning, ahead)
+
+        def success(passage: dict) -> None:
+            self._being_written.discard(note_id)
+            panel.passage_store.add(note_id, {**passage, "word": word})
+            session = panel.session
+            if note_id == session.note_id and word != session.word:
+                panel.render()  # you chose another field meanwhile
+            elif note_id == session.note_id:
+                panel.open_passage(panel.passage_store.all_for(note_id)[-1])
+                panel.session.editing_key = session.editing_key
+                panel.render()
+                if focus and not panel.locked:
+                    panel.web.eval("gct.focusAnswer()")
+
+        def failure(error: Exception) -> None:
+            self._being_written.discard(note_id)
+            if note_id == panel.session.note_id:
+                panel.show_failure("create", error)
+            if not isinstance(error, GeminiError):
+                raise error
+
+        self._being_written.add(note_id)
+        panel.background_tasks.run(work, success, failure)
+
+    def _prepare_request(self, note_id: int, word: str, meaning: str, ahead: bool):
+        """What to do in the background, with everything it needs read from Anki beforehand."""
+        panel = self._panel
+        settings, tutor, cleaner = panel.settings, panel.tutor, panel.cantonese.cleaner
+        difficulty, hsk, sentences = panel.difficulty, panel.learner.hsk, settings.get("sentences")
+        vocabulary: Vocabulary = panel.learner.vocabulary
+        avoid = [passage["english"] for passage in panel.passage_store.for_word(note_id, word)]
+        cantonese = settings.cantonese_on
+
+        def write(rejected=()) -> dict:
+            passage = tutor.write_passage(
+                word,
+                meaning,
+                sorted(vocabulary.words),
+                difficulty,
+                hsk,
+                sentences,
+                avoid,
+                rejected,
+                ahead,
+                cantonese,
+            )
+            if "cantonese" in passage:
+                passage["cantonese"] = cleaner.clean(passage["cantonese"])
+            return passage
+
+        def unknown_words(passage: dict) -> list[str]:
+            return vocabulary.with_words({word}).new_words(passage["chinese"])
+
+        def work() -> dict:
+            passage = write()
+            if difficulty == "known" and (rejected := unknown_words(passage)):
+                try:
+                    second = write(rejected)
+                except GeminiError:
+                    return passage  # still usable: the new words are marked
+                if len(unknown_words(second)) < len(rejected):
+                    return second
+            return passage
+
+        return work

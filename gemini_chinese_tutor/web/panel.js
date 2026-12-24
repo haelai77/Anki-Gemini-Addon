@@ -40,6 +40,8 @@
         <select id="cantonese"><option value="off">Off</option><option value="traditional">Traditional</option><option value="simplified">Simplified</option></select></label>
       <label class="setting"><span>Write texts in advance<br><span class="soft">For the card you're on and the next one, hidden until you show the answer. Leaves the models with few free requests for marking</span></span>
         <input type="checkbox" id="auto"></label>
+      <label class="setting"><span>Deck for new words<br><span class="soft">Where <b>Add</b> puts words you have no card for</span></span>
+        <select id="newdeck"></select></label>
       <div class="setting"><span>Word to practise<br><span class="soft" id="wordfrom"></span></span><button id="changeword">Change</button></div>
       <div class="setting"><span>Gemini key<br><span class="soft">Saved</span></span><button id="changekey">Change</button></div>
       <h2>Gemini models</h2>
@@ -103,6 +105,7 @@
   on("hsk", "change", (e) => send("set", ["hsk_level", Number(e.target.value)]));
   on("pinyin", "change", (e) => send("set", ["show_pinyin", e.target.checked]));
   on("cantonese", "change", (e) => send("set", ["cantonese", e.target.value]));
+  on("newdeck", "change", (e) => send("set", ["new_words_deck", e.target.value]));
   on("auto", "change", (e) => send("set", ["write_ahead", e.target.checked]));
   on("level", "change", (e) => send("set", ["difficulty", e.target.value]));
   for (const id of ["wrongword", "changeword", "ischinese"]) on(id, "click", openChoose);
@@ -131,7 +134,7 @@
   for (const event of ["input", "focus", "blur"]) on("answer", event, drawCheck);
   on("result", "click", (e) => {
     const b = e.target.closest("button[data-word]");
-    if (b) send("add", b.dataset.word);
+    if (b) send(b.dataset.act, [b.dataset.word, b.dataset.pinyin]);
   });
   document.addEventListener("keydown", (e) => {
     if (e.isComposing) return;
@@ -336,15 +339,41 @@
     const by = [s.writer && `Text by ${s.writer}`, f && f.marker && `marked by ${f.marker}`].filter(Boolean).join(", ");
     if (s.new_words.length) out.append(make("div", "head", "New words"));
     for (const w of s.new_words) {
-      const row = make("div", "word"), left = make("span"), b = make("button", "", w.added ? "Added" : "Add");
-      left.append(make("b", "", w.word), ` ${w.pinyin}`, make("br"), make("span", "soft", w.meaning || "Not in the dictionary"));
-      b.dataset.word = w.word;
-      b.disabled = w.added;
-      b.title = "Add this word to Anki";
-      row.append(left, b);
-      out.append(row);
+      const several = w.readings.length > 1;
+      if (several) {
+        const top = make("div", "several");
+        top.append(make("b", "", w.word), " ", make("span", "soft", "has several readings. The likeliest here is first."));
+        out.append(top);
+      }
+      for (const r of w.readings) out.append(reading(w.word, r, several));
     }
     if (by && (f || s.model_html)) out.append(make("p", "soft by", by[0].toUpperCase() + by.slice(1)));
+  }
+
+  // One reading of a new word, with its own meaning and what you can do with it.
+  function reading(word, r, several) {
+    const row = make("div", several ? "word one" : "word"), left = make("span"), mine = r.mine;
+    if (several) left.append(make("span", "py", r.pinyin));
+    else left.append(make("b", "", word), ` ${r.pinyin}`);
+    left.append(make("br"), make("span", "soft", r.meaning || "Not in the dictionary"));
+    if (mine) {
+      const state = { new: "not studied yet", suspended: "suspended in Anki", studied: "already studied" }[mine.state];
+      const line = make("div", "mine", `In your deck ${mine.deck}, ${state}`);
+      line.title = mine.path;
+      for (const t of mine.tags) line.append(" ", make("span", "tag", t));
+      left.append(line);
+    }
+    row.append(left);
+    if (!mine || mine.state === "new" || r.added) {
+      const b = make("button", "", r.added ? "Added" : !mine ? "Add" : mine.first ? "At the front" : "Move to front");
+      b.disabled = r.added || !!(mine && mine.first);
+      b.dataset.act = mine ? "front" : "add";
+      b.dataset.word = word;
+      b.dataset.pinyin = r.pinyin;
+      b.title = mine ? "Makes it one of the next new cards in that deck" : `Adds a card to ${s.settings.new_words_deck}`;
+      row.append(b);
+    }
+    return row;
   }
 
   function draw() {
@@ -383,6 +412,8 @@
     $("sentences").value = s.settings.sentences;
     if (now === "settings") drawModels();
     $("cantonese").value = s.settings.cantonese;
+    $("newdeck").replaceChildren(...s.decks.map((d) => new Option(d.replaceAll("::", " → "), d)));
+    $("newdeck").value = s.settings.new_words_deck;
     $("pinyinlabel").textContent = s.settings.cantonese === "off" ? "Show pinyin" : "Show pinyin and jyutping";
     $("pinyin").checked = s.settings.show_pinyin;
     $("auto").checked = s.settings.write_ahead;

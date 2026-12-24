@@ -6,6 +6,7 @@ except ImportError:  # the tests import single modules without Anki
     mw = None
 
 if mw is not None:
-    from . import main
+    from .addon import Addon
 
-    main.setup()
+    tutor_addon = Addon()
+    tutor_addon.start()

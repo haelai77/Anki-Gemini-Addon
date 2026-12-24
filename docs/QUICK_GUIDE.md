@@ -36,7 +36,7 @@ wrong one, click **Wrong word?** next to it and choose another.
 | **Orange pinyin** | The add-on isn't sure of this reading |
 | **Orange underline** | A word you haven't studied |
 
-Point at any Chinese word to see its pinyin and meaning.
+Point at any Chinese word to see its pinyin and meaning, even in the answer you're typing.
 
 ## Make it easier or harder
 
@@ -45,7 +45,7 @@ words**. Otherwise, keep **Words I know**.
 
 ## Learn a new word
 
-Click **Add** next to a word under **New words**. It makes a card in the deck *Chinese practice
+If you have no card for a word under **New words**, click **Add**. It makes a card in the deck *Chinese practice
 words*.
 
 ## If something goes wrong

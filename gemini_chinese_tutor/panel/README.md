@@ -1,0 +1,32 @@
+# panel
+
+The panel beside the card. It follows the reviewer, carries out your clicks and sends the page what to
+draw. Everything here needs Anki.
+
+| File | Class | Job |
+| --- | --- | --- |
+| `tutor_panel.py` | `TutorPanel` | Follows the reviewer and holds all the parts |
+| `panel_commands.py` | `PanelCommands` | Carries out clicks: the page's `gct:check:…` calls `_on_check` |
+| `panel_state.py` | `PanelState` | Collects everything the page draws |
+| `passage_writer.py` | `PassageWriter` | Has texts written: on request, and ahead of time for this card and the next |
+| `cantonese_version.py` | `CantoneseVersion` | The Cantonese version of the model answer |
+| `new_word_list.py` | `NewWordList` | The new words in a text, and the cards you have for them |
+| `background_tasks.py` | `BackgroundTasks` | Runs requests to Gemini while you carry on |
+| `panel_dock.py` | `PanelDock` | The window part that holds the panel |
+| `panel_web_view.py` | `PanelWebView` | The web page in it |
+
+## How a click is handled
+
+`panel.js` sends `gct:<name>:<json>`. `PanelCommands.handle` calls `_on_<name>`, which changes something
+and calls `TutorPanel.render`. That sends the whole of `PanelState.to_page` to `gct.render` in the page.
+
+## Connections
+
+This folder joins the others together: `mandarin`, `cantonese`, `gemini`, `collection`, `practice` and
+`settings`. Only `addon.py` uses it. Its page is in [`web`](../web/README.md).
+
+## Where to start
+
+- **A new button.** Send a command in `web/panel.js` and add an `_on_…` method in `panel_commands.py`.
+- **Something new to show.** Add it in `panel_state.py` and draw it in `web/panel.js`.
+- Work that waits for Google must go through `BackgroundTasks`, so that Anki doesn't freeze.

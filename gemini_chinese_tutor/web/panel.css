@@ -57,6 +57,11 @@ rt { font-size: 12.5px; line-height: 1.35; color: var(--pin); user-select: none;
 details { margin-top: 16px; } summary { cursor: pointer; color: var(--pin); }
 .word { display: flex; gap: 10px; justify-content: space-between; align-items: center; margin: 8px 0; }
 .word b { font-size: 18px; font-weight: 500; } .word button { flex: none; }
+.several { margin-top: 10px; } .several b { font-size: 18px; font-weight: 500; }
+.one { margin: 6px 0 10px; padding-left: 12px; border-left: 2px solid var(--line); }
+.py { font-size: 16px; color: var(--pin); } .several + .one .py { color: var(--mid); }
+.mine { font-size: 13.5px; margin-top: 3px; }
+.tag { border: 1px solid var(--line); border-radius: 9px; padding: 0 7px; font-size: 12px; white-space: nowrap; }
 .error { border: 1px solid var(--bad); border-radius: 7px; padding: 10px 12px; margin: 12px 0; }
 .error b { color: var(--bad); display: block; } .error button { margin-top: 8px !important; }
 .wait { border: 1px solid var(--line); border-radius: 7px; padding: 10px 12px; }
@@ -72,7 +77,7 @@ details { margin-top: 16px; } summary { cursor: pointer; color: var(--pin); }
 @keyframes spin { to { transform: rotate(360deg); } }
 .setting { display: flex; justify-content: space-between; align-items: center; gap: 12px;
   padding: 12px 0; border-bottom: 1px solid var(--line); }
-#app .setting select { flex: none; padding-right: 10px; }
+#app .setting select { flex: none; padding-right: 10px; max-width: 52%; }
 .setting input { width: 18px; height: 18px; flex: none; }
 h2 { font-size: 16px; margin: 22px 0 4px; font-weight: 600; }
 #models { list-style: none; padding: 0; margin: 0 0 12px; border-top: 1px solid var(--line); }

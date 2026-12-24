@@ -208,7 +208,8 @@ The last line tells you which Gemini models wrote the text and marked your answe
 <summary><b>How far to trust it</b></summary>
 
 - **Corrections** come from AI. It can miss a mistake or explain one badly.
-- **Pinyin and meanings** come from dictionaries, not from AI. Pinyin can still be wrong for
+- **Pinyin and meanings** come from dictionaries, not from AI. Where a character has several readings
+  and the rules can't tell, Gemini helps to choose one of them. Pinyin can still be wrong for
   characters with several readings.
 - **Cantonese answers** are written by AI, but the jyutping comes from dictionaries. It matched 98.5%
   of the syllables in a collection of recorded Hong Kong conversations, which was also used to
@@ -223,8 +224,8 @@ The last line tells you which Gemini models wrote the text and marked your answe
 <details>
 <summary><b>Point at a word for its pinyin and meaning</b></summary>
 
-Point at a Chinese word in the panel. It doesn't work in the box you type in, or on crossed-out
-characters.
+Point at a Chinese word in the panel. It also works on your own answer while you're still typing it,
+so you can check a word before you press **Check**. It doesn't work on crossed-out characters.
 
 ![A popup showing the pinyin and meaning of 晚饭](images/hover.png)
 
@@ -240,14 +241,28 @@ The last line says whether you have studied the word.
 <summary><b>Orange pinyin</b></summary>
 
 Some characters have several readings. Orange pinyin means the add-on isn't sure it chose the right
-one. Check it before you learn it. Under **New words**, the other reading is given too.
+one. Check it before you learn it. Under **New words**, each reading is listed with its own meaning,
+the likeliest first.
 
-![背 with orange pinyin, and "bèi (or bēi)" under New words](images/uncertain.png)
+![背 with orange pinyin. Under New words, bèi and bēi each have their own meaning](images/uncertain.png)
 
-Here the right reading is bèi, "to learn by heart". The popup shows guesses in orange too, with the
-other readings and their meanings:
+Here the right reading is bèi, "to learn by heart". The popup shows guesses in orange too, and gives
+each reading with its own meaning:
 
-![The popup for 背, with bèi in orange, its other reading and "Several readings are possible here"](images/hover-unsure.png)
+![The popup for 背: bèi, marked "Likeliest here", and bēi, each in orange with its own meaning](images/hover-unsure.png)
+
+- **Likeliest here** is the add-on's best guess for this sentence. If it's sure, it says **Used here**
+  and the pinyin isn't orange.
+- **Most common** is the reading that character usually has in Chinese words. It can differ from the one
+  used here. If no reading clearly wins, as with 长, nothing is marked.
+
+When Gemini writes a text, it also goes through a fixed list of about 65 characters like these, and
+says which of the dictionary's readings each one has there. If it agrees with the add-on, the pinyin
+is shown as normal. If not, you see Gemini's choice in orange.
+
+This helps a lot, but it isn't perfect. In a small test with 40 hard examples, the add-on alone got 29
+right, and with Gemini 3.1 or 3.5 Flash-Lite it got 38 and 36. A wrong reading can still appear
+without orange. Texts written before this was added don't have Gemini's choices.
 
 </details>
 
@@ -255,17 +270,33 @@ other readings and their meanings:
 <summary><b>Add a new word to Anki</b></summary>
 
 Words in the model answer that you haven't studied are listed under **New words**, once your answer
-is marked or you click **Show model answer**. Click **Add** to make a card for one.
+is marked or you click **Show model answer**.
+
+**If you already have a card for the word,** you see its deck and tags instead of **Add**, so you
+don't get it twice:
+
+![落 là under New words, with the line "In your deck HSK 6 (5400 Words), not studied yet" and a Move to front button](images/word-mine.png)
+
+**Move to front** makes it one of the next new cards in that deck. It changes nothing else, and
+**Ctrl+Z** undoes it. If the card you are on is new and in the same deck, the word goes just after it.
+If your deck shows new cards in random order, moving a card makes no difference.
+
+Cards count by reading. If you only have 落 as *luò*, "to fall", you can still add it as *là*, "to
+leave behind".
+
+The add-on looks in all your decks, but it can't match a card that only has traditional characters. For
+those it offers **Add** even if you have the word.
+
+**If you don't have one,** click **Add** to make a card.
 
 ![邀请 under New words, with its button now reading Added](images/word-added.png)
 
-The card goes in the deck *Chinese practice words*. It has the word, its pinyin and meaning, and
-the text you found it in. The word counts as new until you first review that card, so it can be
-offered again with other texts.
+The card goes in the deck *Chinese practice words*, or another one you choose in the settings under
+**Deck for new words**. It has the word, its pinyin and meaning, and the text you found it in. It gets
+no HSK tag, because the add-on has no HSK word list of its own.
 
-A word counts as studied once you have reviewed a card for it in any deck, so it won't be listed
-here. If a word is in one of your decks but you haven't reviewed it yet, it is listed, and **Add**
-makes a second card for it.
+A word counts as studied once you have reviewed a card for it in any deck. Then it isn't listed here,
+even if the text uses another of its readings.
 
 </details>
 
@@ -359,6 +390,14 @@ It usually sends one or two requests for each card that has no saved text yet, e
 practise it. To save your best models for marking, it uses those with 100 or more free requests a
 day, if you have any ticked. If you run out of free requests, turn it off. Hiding the panel with
 **Ctrl+Shift+G** stops it too.
+
+</details>
+
+<details>
+<summary><b>Deck for new words</b></summary>
+
+Where **Add** puts words you have no card for. It starts as *Chinese practice words*, which is made
+when you add the first one.
 
 </details>
 

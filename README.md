@@ -19,8 +19,10 @@ from AI.**
 - **Works beside your reviews.** Texts can be written while you look at the question, so they are
   often ready when you show the answer.
 - **Works with your own cards.** It finds the Chinese word and its meaning by itself.
-- **Looks up any word.** Point at a Chinese word for its pinyin and meaning.
+- **Looks up any word.** Point at a Chinese word for its pinyin and meaning, even in the answer you're typing.
 - **Shows Cantonese too, if you like.** Turn it on to see the model answer in Cantonese with jyutping.
+- **Knows your decks.** Meet a new word you already have a card for, and it shows you the deck
+  instead of adding a second card.
 - **Is open about doubt.** Orange pinyin means the reading is a guess.
 - **Uses your own Gemini key.** If one model runs out of free requests, the next takes over.
 
@@ -36,6 +38,24 @@ Under your corrections there may be a **Tip**: something useful to know that isn
 ![An answer marked "Nearly right: 1 thing to fix", with 会 changed to 要. Below it, outlined, is the tip: In everyday speech, people often say 买点水果 instead of 买一些水果 to sound more natural.](docs/images/tip.png)
 
 *The orange outline is only in this picture.*
+
+### How it knows which reading is right
+
+Many characters have more than one reading. 落 is *là* when you leave something behind, but usually
+*luò*, to fall. The add-on works out which one your sentence means, and the popup shows them all:
+
+![The popup for 落 in 我昨天把伞落在车上了: là, marked "Used here", and luò, marked "Most common", each with its own meaning](docs/images/readings.png)
+
+1. **The whole word.** In 落后 (to fall behind) it is always *luò*, so the dictionaries settle it.
+2. **The words around it.** Here the pattern is 把 + something you carry + 落在 + a place, so you left
+   your umbrella in the car: *là*.
+3. **Gemini, if it is still a guess.** 叶子落在地上 (the leaves fall to the ground) fits no rule. When
+   Gemini writes a text, it says which reading it means, but it can only choose from the ones in the
+   dictionary.
+
+If it still isn't certain, the pinyin is orange and the popup says **Likeliest here** instead of **Used
+here**. **Most common** is the reading a character usually has in Chinese words, whatever your sentence
+says.
 
 ### More pictures
 
@@ -145,9 +165,9 @@ To update, do the same with the new file. Your key, settings and saved texts are
 ## Can I trust the corrections?
 
 Mostly, but not completely. AI can miss a mistake or give a clumsy explanation, and the
-corrections have not been checked by a native speaker. Pinyin is looked up in two dictionaries and
-settled by grammar rules. That is more reliable than asking AI, but words with several readings can
-still be wrong. If you find one, please
+corrections have not been checked by a native speaker. Pinyin comes from
+[dictionaries and grammar rules](#how-it-knows-which-reading-is-right), but words with several readings
+can still be wrong. If you find one, please
 [open an issue](https://github.com/haelai77/Anki-Gemini-Addon/issues) with the whole sentence.
 
 ## More
@@ -156,20 +176,23 @@ still be wrong. If you find one, please
 <summary><b>For developers</b></summary>
 
 ```
-python build.py                      # rebuild the install file
-python -m unittest discover tests    # run the tests (needs requests)
+python build.py                         # rebuild the install file
+python -m unittest discover -s tests    # run the tests (needs requests)
 ```
 
-| File in `gemini_chinese_tutor/` | Job |
+| Folder in `gemini_chinese_tutor/` | Job |
 | --- | --- |
-| `main.py`, `panel.py`, `web/` | Anki hooks, the panel and the word popup |
-| `gemini.py`, `models.py` | Prompts, the choice of model, and free limits |
-| `pinyin_tools.py`, `dictionary.py` | Pinyin and meanings |
-| `fields.py` | Finding the Chinese and the meaning on a card |
-| `known_words.py`, `hsk_level.py` | The words you have studied, and your level |
-| `compare.py`, `passages.py` | What changed in a correction, and saved texts |
+| [`panel/`](gemini_chinese_tutor/panel/README.md), [`web/`](gemini_chinese_tutor/web/README.md) | The panel, its page and the word popup |
+| [`practice/`](gemini_chinese_tutor/practice/README.md) | Saved texts, your answer and its corrections |
+| [`collection/`](gemini_chinese_tutor/collection/README.md) | Your cards: the word on each, the words you know, your level, adding new words |
+| [`gemini/`](gemini_chinese_tutor/gemini/README.md) | Prompts, the choice of model, and free limits |
+| [`mandarin/`](gemini_chinese_tutor/mandarin/README.md), [`cantonese/`](gemini_chinese_tutor/cantonese/README.md) | Pinyin, jyutping and meanings |
+| [`settings/`](gemini_chinese_tutor/settings/README.md) | Your settings |
+| [`vendor/`](gemini_chinese_tutor/vendor/README.md) | Other people's packages and dictionaries |
 
-`tools/build_dictionary.py` refreshes the dictionary from a new CC-CEDICT download.
+`addon.py` starts it all. [How the add-on is built](docs/ARCHITECTURE.md) has diagrams of the parts and of
+what happens when you practise. The scripts in [`tools/`](tools/README.md) refresh the dictionaries, and
+[`tests/`](tests/README.md) explains the tests.
 
 </details>
 
