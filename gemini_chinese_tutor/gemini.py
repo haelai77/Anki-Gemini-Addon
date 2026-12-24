@@ -27,6 +27,15 @@ PASSAGE_SCHEMA = {
     "required": ["english", "chinese"],
 }
 
+# Only sent when you want Cantonese too.
+SYSTEM_CANTONESE = """
+The one exception is 'cantonese': write that in Cantonese with traditional characters only, such as
+書 and 買, never 书 or 买. Don't add jyutping: the app does."""
+
+CANTONESE = """the same text in Cantonese, the way people in Hong Kong really speak, in traditional
+characters. Use Cantonese words and grammar (係, 唔, 喺, 嘅, 佢, 哋, 咗, 緊, 嘢), not Mandarin wording read
+aloud in Cantonese. Keep the same meaning and the same number of sentences."""
+
 LEVELS = {
     "known": "Words I know",
     "stretch": "A few new words",
@@ -141,6 +150,7 @@ class Gemini:
         avoid: list[str] = (),
         rejected: list[str] = (),
         ahead: bool = False,
+        cantonese: bool = False,
     ) -> dict:
         """An English text to translate and its model Chinese answer.
 
@@ -166,14 +176,28 @@ class Gemini:
                 "\n\nYour last attempt used words that are not on the list. Do not use: "
                 + " ".join(rejected)
             )
-        found, model = self._ask(prompt, PASSAGE_SCHEMA, ahead)
+        schema = PASSAGE_SCHEMA
+        if cantonese:
+            prompt += f"\n\nAlso write 'cantonese': {CANTONESE}"
+            schema = _with_cantonese(schema)
+        found, model = self._ask(prompt, schema, ahead)
         if not (found.get("english") and found.get("chinese")):
             raise GeminiError("Gemini returned an empty text. Try again.")
         return {
             "english": str(found["english"]),
             "chinese": str(found["chinese"]),
             "model": model,
+            **({"cantonese": str(found["cantonese"])} if found.get("cantonese") else {}),
         }
+
+    def cantonese(self, english: str, chinese: str) -> str:
+        """The Cantonese version of a text that was written without one."""
+        prompt = f"English: {english}\nMandarin: {chinese}\n\nWrite 'cantonese': {CANTONESE}"
+        schema = _with_cantonese({"type": "object", "properties": {}, "required": []})
+        found, _ = self._ask(prompt, schema)
+        if not found.get("cantonese"):
+            raise GeminiError("Gemini returned an empty text. Try again.")
+        return str(found["cantonese"])
 
     def feedback(self, english: str, model_answer: str, answer: str, hsk: int) -> dict:
         prompt = (
@@ -227,6 +251,7 @@ class Gemini:
         return limit is None or limit >= PLENTY
 
     def _call(self, model: str, prompt: str, schema: dict) -> dict:
+        system = SYSTEM + (SYSTEM_CANTONESE if "cantonese" in schema["properties"] else "")
         generation: dict = {
             "responseMimeType": "application/json",
             "responseJsonSchema": schema,
@@ -239,7 +264,7 @@ class Gemini:
                 URL.format(model),
                 headers={"x-goog-api-key": self.api_key},
                 json={
-                    "systemInstruction": {"parts": [{"text": SYSTEM}]},
+                    "systemInstruction": {"parts": [{"text": system}]},
                     "contents": [{"role": "user", "parts": [{"text": prompt}]}],
                     "generationConfig": generation,
                 },
@@ -282,6 +307,14 @@ class Gemini:
         if not isinstance(parsed, dict):
             raise _TryNext("Gemini sent an unexpected answer. Try again.", 0)
         return parsed
+
+
+def _with_cantonese(schema: dict) -> dict:
+    return {
+        **schema,
+        "properties": {**schema["properties"], "cantonese": {"type": "string"}},
+        "required": [*schema["required"], "cantonese"],
+    }
 
 
 class _TryNext(Exception):

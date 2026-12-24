@@ -18,6 +18,7 @@ from AI.**
   often ready when you show the answer.
 - **Works with your own cards.** It finds the Chinese word and its meaning by itself.
 - **Looks up any word.** Point at a Chinese word for its pinyin and meaning.
+- **Shows Cantonese too, if you like.** Turn it on to see the model answer in Cantonese with jyutping.
 - **Is open about doubt.** Orange pinyin means the reading is a guess.
 - **Uses your own Gemini key.** If one model runs out of free requests, the next takes over.
 
@@ -67,6 +68,15 @@ yourself in the settings. [More about HSK levels](docs/USER_GUIDE.md#settings)
 <summary><b>See what to fix, and other ways to say it</b></summary>
 
 ![The same corrections, with the model answer and another natural way to say it below](docs/images/model-answer.png)
+
+</details>
+
+<details>
+<summary><b>The model answer in Cantonese</b></summary>
+
+![The model answer in Mandarin with pinyin, and below it in Cantonese with jyutping](docs/images/cantonese.png)
+
+Off by default. [How to turn it on](docs/USER_GUIDE.md#settings)
 
 </details>
 
@@ -156,7 +166,10 @@ python -m unittest discover tests    # run the tests (needs requests)
 The add-on's code is under the [Apache License 2.0](LICENSE). It includes
 [pypinyin](https://github.com/mozillazg/python-pinyin), pypinyin-dict and
 [jieba](https://github.com/fxsjy/jieba) (MIT), and dictionary files derived from
-[CC-CEDICT](https://www.mdbg.net/chinese/dictionary?page=cc-cedict) (CC BY-SA 4.0). Their notices
+[CC-CEDICT](https://www.mdbg.net/chinese/dictionary?page=cc-cedict) (CC BY-SA 4.0). For Cantonese it
+includes [ToJyutping](https://github.com/CanCLID/ToJyutping) (BSD) with word data from
+[rime-cantonese](https://github.com/rime/rime-cantonese) (CC BY 4.0), and a dictionary file derived
+from [CC-Canto](https://cantonese.org/) (CC BY-SA 3.0) and CC-CEDICT. Their notices
 are in `gemini_chinese_tutor/vendor/licenses`.
 
 </details>

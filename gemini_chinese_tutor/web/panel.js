@@ -35,7 +35,9 @@
         <select id="hsk"></select></label>
       <label class="setting"><span>Sentences in each text<br><span class="soft">Applies to the next one you create</span></span>
         <select id="sentences"></select></label>
-      <label class="setting"><span>Show pinyin</span><input type="checkbox" id="pinyin"></label>
+      <label class="setting"><span id="pinyinlabel"></span><input type="checkbox" id="pinyin"></label>
+      <label class="setting"><span>Cantonese answer<br><span class="soft">Shown under the Mandarin one, with jyutping</span></span>
+        <select id="cantonese"><option value="off">Off</option><option value="traditional">Traditional</option><option value="simplified">Simplified</option></select></label>
       <label class="setting"><span>Write texts in advance<br><span class="soft">For the card you're on and the next one, hidden until you show the answer. Leaves the models with few free requests for marking</span></span>
         <input type="checkbox" id="auto"></label>
       <div class="setting"><span>Word to practise<br><span class="soft" id="wordfrom"></span></span><button id="changeword">Change</button></div>
@@ -100,6 +102,7 @@
   on("back", "click", () => { settingsOpen = false; draw(); });
   on("hsk", "change", (e) => send("set", ["hsk_level", Number(e.target.value)]));
   on("pinyin", "change", (e) => send("set", ["show_pinyin", e.target.checked]));
+  on("cantonese", "change", (e) => send("set", ["cantonese", e.target.value]));
   on("auto", "change", (e) => send("set", ["write_ahead", e.target.checked]));
   on("level", "change", (e) => send("set", ["difficulty", e.target.value]));
   for (const id of ["wrongword", "changeword", "ischinese"]) on(id, "click", openChoose);
@@ -273,6 +276,20 @@
       : (failed ? "Try again" : s.feedback ? "Check again" : "Check") + "<kbd>Ctrl+Enter</kbd>";
   }
 
+  // The Cantonese model answer: its text, a waiting line or what went wrong.
+  function drawCantonese() {
+    const head = make("div", "head", "In Cantonese"), c = s.cantonese;
+    if (c.html) {
+      const text = make("div", "zh cantonese");
+      text.innerHTML = c.html;
+      return [head, text];
+    }
+    if (!c.error) return [head, make("div", "soft", "Writing it in Cantonese…")];
+    const b = make("button", "link", "Try again");
+    b.onclick = () => send("cantonese");
+    return [head, make("div", "soft", `Couldn't write it in Cantonese. ${c.error}`), b];
+  }
+
   function drawResult() {
     const out = $("result"), f = s.feedback;
     const open = passage === shown && !!out.querySelector("details[open]");
@@ -303,16 +320,18 @@
         out.append(t);
       }
     }
-    if (s.model_html) {
+    if (s.model_html || s.cantonese) {
       const body = make("div");
-      body.innerHTML = `<div class="zh big">${s.model_html}</div>` + (f && f.natural_html
-        ? `<div class="head">Another natural way to say it</div><div class="zh">${f.natural_html}</div>` : "");
+      if (s.model_html) body.innerHTML = `<div class="zh big">${s.model_html}</div>`;
+      if (s.cantonese) body.append(...drawCantonese());
+      else if (f && f.natural_html)
+        body.innerHTML += `<div class="head">Another natural way to say it</div><div class="zh">${f.natural_html}</div>`;
       if (f && f.verdict !== "correct" && !s.revealed) {
         const d = make("details");
         d.open = open || f.unexplained;
-        d.append(make("summary", "", "Model answer and other ways to say it"), body);
+        d.append(make("summary", "", s.cantonese ? "Model answer in Mandarin and Cantonese" : "Model answer and other ways to say it"), body);
         out.append(d);
-      } else out.append(make("div", "head", "Model answer"), body);
+      } else out.append(...(s.model_html ? [make("div", "head", "Model answer")] : []), body);
     }
     const by = [s.writer && `Text by ${s.writer}`, f && f.marker && `marked by ${f.marker}`].filter(Boolean).join(", ");
     if (s.new_words.length) out.append(make("div", "head", "New words"));
@@ -363,6 +382,8 @@
       : "No HSK tags or decks studied yet, so this is a guess";
     $("sentences").value = s.settings.sentences;
     if (now === "settings") drawModels();
+    $("cantonese").value = s.settings.cantonese;
+    $("pinyinlabel").textContent = s.settings.cantonese === "off" ? "Show pinyin" : "Show pinyin and jyutping";
     $("pinyin").checked = s.settings.show_pinyin;
     $("auto").checked = s.settings.write_ahead;
 

@@ -466,13 +466,17 @@ def _has_radicals(text: str) -> bool:
 
 
 def ruby_html(
-    text: str, dropped: dict[int, str] | None = None, **marks: list[tuple[int, int]]
+    text: str,
+    dropped: dict[int, str] | None = None,
+    read=None,
+    **marks: list[tuple[int, int]],
 ) -> str:
     """HTML with pinyin above each character.
 
     Guessed readings get class "unsure". ``marks`` maps a class name to the (start, end)
     spans that should have it: ``ruby_html(text, new=[(0, 2)])``. ``dropped`` maps a place in
-    the text to characters to show there crossed out; they don't affect the pinyin.
+    the text to characters to show there crossed out; they don't affect the pinyin. ``read``
+    gives the readings, instead of ``annotate``.
     """
     parts = []
     # Each character gets its own line through it: one long line would miss most of them.
@@ -484,7 +488,7 @@ def ruby_html(
         name: {i for start, end in spans for i in range(start, end)}
         for name, spans in marks.items()
     }
-    for i, s in enumerate(annotate(text)):
+    for i, s in enumerate((read or annotate)(text)):
         parts.append(crossed.get(i, ""))
         if not s.pinyin:
             parts.append(html.escape(s.char).replace("\n", "<br>"))

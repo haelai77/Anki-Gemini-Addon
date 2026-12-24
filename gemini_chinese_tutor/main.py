@@ -8,7 +8,7 @@ from aqt import gui_hooks, mw
 from aqt.qt import QAction, QKeySequence, QTimer
 from aqt.reviewer import Reviewer
 
-from . import settings
+from . import cantonese, settings
 from .dictionary import look_up_word
 from .panel import WEB, Panel
 
@@ -43,6 +43,8 @@ def setup() -> None:
 def _load_dictionaries() -> None:
     """They take a second or two, so load them before the first card needs them."""
     look_up_word("你好", "你好")
+    if settings.get("cantonese") in ("traditional", "simplified"):
+        cantonese.load()
 
 
 def _ensure_panel() -> Panel:

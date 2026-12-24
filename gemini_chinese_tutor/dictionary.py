@@ -63,8 +63,8 @@ def _describe(syllables: list[Syllable], start: int, end: int) -> dict:
         "length": end - start,
         "pinyin": reading,
         "sure": all(s.sure for s in here),
-        "meaning": _short(best[1]) if best else "",
-        "others": [{"pinyin": p, "meaning": _short(m, 60)} for p, m in others[:3]],
+        "meaning": short(best[1]) if best else "",
+        "others": [{"pinyin": p, "meaning": short(m, 60)} for p, m in others[:3]],
     }
 
 
@@ -89,7 +89,7 @@ def _plain(pinyin: str) -> str:
     return re.sub(r"[^a-zü]", "", bare(pinyin))
 
 
-def _short(meaning: str, limit: int = MAX_MEANING) -> str:
+def short(meaning: str, limit: int = MAX_MEANING) -> str:
     if len(meaning) <= limit:
         return meaning
     return meaning[:limit].rsplit(";", 1)[0].rstrip() + "; …"

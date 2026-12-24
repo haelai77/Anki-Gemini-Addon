@@ -6,6 +6,7 @@
     "model_order": [],
     "difficulty": "known",
     "show_pinyin": true,
+    "cantonese": "off",
     "write_ahead": true,
     "panel_open": true,
     "hover_on_cards": true,

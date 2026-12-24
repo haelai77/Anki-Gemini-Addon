@@ -93,7 +93,7 @@
     line(tip, "m", info.meaning || "Not in the dictionary");
     for (const o of info.others) line(tip, "s", `Also ${o.pinyin}: ${o.meaning}`);
     if (!info.sure) line(tip, "s", "Several readings are possible here");
-    line(tip, "s", info.known ? "You have studied this" : "New to you");
+    if ("known" in info) line(tip, "s", info.known ? "You have studied this" : "New to you");
     document.body.appendChild(tip);
     const r = range.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight;
     tip.style.left = Math.max(6, Math.min(r.left, innerWidth - w - 6)) + "px";
@@ -108,10 +108,11 @@
     const { chars, index } = sentence(hit.node, hit.at);
     if (index < 0) return hide();
     const text = chars.map((c) => c[2]).join("");
-    const key = text + index;
+    const cantonese = !!hit.node.parentElement.closest(".cantonese");
+    const key = text + index + cantonese;
     if (key === shown) return;
     const mine = ++request;
-    pycmd("gct:look:" + JSON.stringify({ text, index }), (info) => {
+    pycmd("gct:look:" + JSON.stringify({ text, index, cantonese }), (info) => {
       if (mine !== request) return;
       if (!info) return hide();
       show(info, chars);

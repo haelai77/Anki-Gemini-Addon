@@ -15,7 +15,7 @@ from aqt.qt import QDockWidget, Qt
 from aqt.utils import openLink, tooltip
 from aqt.webview import AnkiWebView
 
-from . import settings
+from . import cantonese, settings
 from .compare import changes, match_fixes, same_sentence
 from .dictionary import look_up, look_up_word
 from .fields import Fields, choose, for_note_type, options
@@ -97,6 +97,7 @@ class Panel:
         self.locked = True
         self.reopen_card = 0  # card whose answer Anki is about to hide by refreshing
         self.writing: set[int] = set()  # notes that a text is being written for
+        self.translating: list[dict] = []  # texts whose Cantonese version is being written
         self.prepared = 0  # the last note written ahead, so a failure is not repeated
         self.job = 0  # results of older jobs are ignored
         self._clear()
@@ -227,6 +228,7 @@ class Panel:
         self.waiting = ""  # "check" or "key" while waiting for Google
         self.editing_key = False
         self.key_error = ""
+        self.cantonese_error = ""
 
     def _open(self, passage: dict) -> None:
         self._clear()
@@ -247,7 +249,15 @@ class Panel:
         return getattr(self, f"_on_{name}")(json.loads(value))
 
     def _on_look(self, value: dict) -> dict | None:
+        if value.get("cantonese"):
+            return self._look_up_cantonese(str(value["text"]), int(value["index"]))
         return self.look_up(value)
+
+    def _look_up_cantonese(self, shown: str, index: int) -> dict | None:
+        """The page may show simplified characters, but the dictionary needs the original."""
+        text, simple = (self.passage or {}).get("cantonese", ""), self._simple()
+        at = cantonese.show(text, simple).find(shown)
+        return cantonese.look_up(text[at : at + len(shown)], index, simple) if at >= 0 else None
 
     def look_up(self, value: dict) -> dict | None:
         info = look_up(str(value["text"]), int(value["index"]))
@@ -301,12 +311,15 @@ class Panel:
         name, setting = value
         if name == "difficulty" and setting in LEVELS:
             self.level = setting
-        elif name not in ("hsk_level", "sentences", "show_pinyin", "write_ahead"):
+        elif name not in ("hsk_level", "sentences", "show_pinyin", "write_ahead", "cantonese"):
             return
         if name == "hsk_level":
             settings.put("hsk_auto", not setting)  # 0 means automatic
         if name != "hsk_level" or setting:
             settings.put(name, setting)
+        if name == "cantonese":
+            threading.Thread(target=cantonese.load, daemon=True).start()
+            self._add_cantonese()
         self.render()
 
     def _on_fields(self, choice: list) -> None:
@@ -341,6 +354,11 @@ class Panel:
 
     def _on_reveal(self, _) -> None:
         self.revealed = True
+        self._add_cantonese()
+        self.render()
+
+    def _on_cantonese(self, _) -> None:
+        self._add_cantonese()
         self.render()
 
     def _on_check(self, answer: str) -> None:
@@ -350,12 +368,14 @@ class Panel:
         if same_sentence(answer, strip_model_pinyin(passage["chinese"])):
             # The model answer itself: no need to spend a request on it.
             self.error, self.feedback = None, self._feedback(answer, {"verdict": "correct"})
+            self._add_cantonese()
             self.render()
             self.web.eval("gct.showVerdict()")
             return
 
         def done(feedback: dict) -> None:
             self.feedback = self._feedback(answer, feedback)
+            self._add_cantonese()
 
         self._run(
             "check",
@@ -393,6 +413,64 @@ class Panel:
         come_back()
         add_note(parent=mw, note=note, target_deck_id=deck).success(done).run_in_background()
 
+    # --- Cantonese ---------------------------------------------------------------
+
+    @staticmethod
+    def _cantonese_on() -> bool:
+        return settings.get("cantonese") in ("traditional", "simplified")
+
+    @staticmethod
+    def _simple() -> bool:
+        return settings.get("cantonese") == "simplified"
+
+    def _add_cantonese(self) -> None:
+        """Write the Cantonese version of a text from before you turned Cantonese on."""
+        passage = self.passage
+        shown = passage and (self.revealed or self.feedback)
+        if not shown or not self._cantonese_on() or passage.get("cantonese"):
+            return
+        if any(p is passage for p in self.translating):
+            return
+
+        def finished() -> None:
+            self.translating = [p for p in self.translating if p is not passage]
+
+        def success(text: str) -> None:
+            finished()
+            passage["cantonese"] = text
+            self.passages.save()
+            if passage is self.passage:
+                self.render()
+
+        def failure(error: Exception) -> None:
+            finished()
+            if passage is self.passage:
+                expected = isinstance(error, GeminiError)
+                self.cantonese_error = str(error) if expected else "Something went wrong."
+                self.render()
+            if not isinstance(error, GeminiError):
+                raise error
+
+        self.cantonese_error = ""
+        self.translating.append(passage)
+        self._in_background(
+            lambda: cantonese.clean(
+                self.gemini.cantonese(passage["english"], passage["chinese"])
+            ),
+            success,
+            failure,
+        )
+
+    def _cantonese_state(self) -> dict | None:
+        """What to show under the model answer, or None if Cantonese is off."""
+        if not self._cantonese_on() or not self.passage or not (self.revealed or self.feedback):
+            return None
+        text = self.passage.get("cantonese", "")
+        return {
+            "html": cantonese.html(text, self._simple()) if text else "",
+            "error": self.cantonese_error,
+        }
+
     # --- Gemini ------------------------------------------------------------------
 
     def _create(self, focus: bool) -> None:
@@ -415,12 +493,16 @@ class Panel:
             self.refresh_known()
         level, known, hsk, sentences = self.level, self.known, self.hsk(), settings.get("sentences")
         avoid = [p["english"] for p in self._saved(note_id, word)]
+        too = self._cantonese_on()
 
         def work() -> dict:
             def write(rejected=()):
-                return self.gemini.passage(
-                    word, meaning, sorted(known), level, hsk, sentences, avoid, rejected, ahead
+                passage = self.gemini.passage(
+                    word, meaning, sorted(known), level, hsk, sentences, avoid, rejected, ahead, too
                 )
+                if "cantonese" in passage:
+                    passage["cantonese"] = cantonese.clean(passage["cantonese"])
+                return passage
 
             def extra(passage):
                 return new_words(passage["chinese"], known | {word})
@@ -561,7 +643,8 @@ class Panel:
             "known": len(self.known),
             "has_key": has_key,
             "key_error": self.key_error,
-            "settings": {k: settings.get(k) for k in ("sentences", "show_pinyin", "write_ahead")},
+            "settings": {k: settings.get(k) for k in ("sentences", "show_pinyin", "write_ahead")}
+            | {"cantonese": settings.get("cantonese") if self._cantonese_on() else "off"},
             "models": self._models(),
             "own_order": bool(settings.get("model_order")),
             "resets": next_reset().strftime("%H:%M"),
@@ -578,6 +661,7 @@ class Panel:
             "revealed": self.revealed,
             "feedback": self.feedback,
             "model_html": ruby_html(model, new=spans) if show_model else "",
+            "cantonese": self._cantonese_state(),
             "new_words": words,
         }
         self.web.eval(f"gct.render({json.dumps(state)});")

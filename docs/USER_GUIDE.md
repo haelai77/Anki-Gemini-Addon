@@ -196,7 +196,7 @@ To try again, edit your answer and click **Check again**.
 <summary><b>The model answer and other ways to say it</b></summary>
 
 After a correction, click **Model answer and other ways to say it**. The model answer is one good
-translation, not the only one.
+translation, not the only one. You can also see it [in Cantonese](#settings).
 
 ![The model answer and another natural way to say it, opened below the corrections](images/model-answer.png)
 
@@ -210,6 +210,9 @@ The last line tells you which Gemini models wrote the text and marked your answe
 - **Corrections** come from AI. It can miss a mistake or explain one badly.
 - **Pinyin and meanings** come from dictionaries, not from AI. Pinyin can still be wrong for
   characters with several readings.
+- **Cantonese answers** are written by AI, but the jyutping comes from dictionaries. It matched 98.5%
+  of the syllables in a collection of recorded Hong Kong conversations, which was also used to
+  improve it. Many words have more than one accepted reading.
 - **Tone changes** in speech aren't shown. 一 is always yī and 不 is always bù, although 一个 is said
   *yí gè*.
 
@@ -326,7 +329,23 @@ Choose 1 to 6. Texts already written, often including the next card's, keep thei
 <details>
 <summary><b>Show pinyin</b></summary>
 
-Untick it to hide the pinyin above Chinese sentences. You can still point at a word to see it.
+Untick it to hide the pinyin above Chinese sentences. You can still point at a word to see it. With
+Cantonese on, this hides the jyutping too.
+
+</details>
+
+<details>
+<summary><b>Cantonese answer</b></summary>
+
+Shows the model answer in Cantonese, with jyutping, under the Mandarin one. It takes the place of
+the second Mandarin answer. Choose **Traditional** or **Simplified** characters, or **Off**.
+
+![The model answer in Mandarin with pinyin, and below it in Cantonese with jyutping](images/cantonese.png)
+
+- You still type your answer in Mandarin, and only Mandarin is marked.
+- Point at a Cantonese word for its jyutping and meaning.
+- New texts come with their Cantonese version. For a text you already had, it is written when you
+  open the answer, which uses one more request.
 
 </details>
 

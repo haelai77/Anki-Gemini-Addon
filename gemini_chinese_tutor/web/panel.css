@@ -43,6 +43,7 @@ ruby { display: inline-flex; flex-direction: column-reverse; align-items: center
   vertical-align: bottom; margin-top: 5px; }
 .keep { white-space: nowrap; }
 rt { font-size: 12.5px; line-height: 1.35; color: var(--pin); user-select: none; padding: 0 2px; }
+.cantonese ruby { min-width: 38px; } .cantonese rt { font-size: 12px; }
 .unsure rt { color: var(--mid); }
 .hide-pinyin rt { display: none; } .hide-pinyin ruby { min-width: 0; }
 /* A slash, not a line across: 了 with a line across it looks like 子. */
