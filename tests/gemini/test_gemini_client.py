@@ -66,7 +66,7 @@ class Client(unittest.TestCase):
         self.assertNotIn("thinkingConfig", post.call_args.kwargs["json"]["generationConfig"])
 
     def test_sentences(self):
-        for n, words in ((1, "exactly 1 sentence for"), (4, "exactly 4 sentences for")):
+        for n, words in ((1, "exactly 1 sentence that"), (4, "exactly 4 sentences that")):
             with mock.patch.object(requests, "post", return_value=reply(body=PASSAGE)) as post:
                 Tutor(self.client).write_passage("你好", "hello", ["你好"], "known", 1, n)
             sent = post.call_args.kwargs["json"]["contents"][0]["parts"][0]["text"]

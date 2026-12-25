@@ -14,7 +14,14 @@ GLUE = set("的了吗呢吧啊得地着过们个是在和也不没有我你他�
 # 上 and 下 are left out because of words like 马上.
 VERB_ENDINGS = set("给去来到完")
 # Everyday short forms of longer words.
-SHORT_FOR = {"帮": ("帮忙", "帮助"), "忘": ("忘记",), "周": ("星期",)}
+SHORT_FOR = {
+    "帮": ("帮忙", "帮助"),
+    "忘": ("忘记",),
+    "周": ("星期",),
+    "一点": ("一点儿",),
+    "一会": ("一会儿",),
+    "玩": ("玩儿",),
+}
 
 
 class Vocabulary:

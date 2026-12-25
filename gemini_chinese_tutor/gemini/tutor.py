@@ -29,15 +29,17 @@ class Tutor:
         rejected: list[str] = (),
         ahead: bool = False,
         cantonese: bool = False,
+        southern: bool = False,
     ) -> dict:
         """An English text to translate and its model Chinese answer.
 
         ``known`` are the words you have studied and ``avoid`` the texts you have had.
         ``rejected`` are words of an earlier attempt that you don't know. ``ahead``: nobody asked
         for it yet, so spare the models with few free requests. ``cantonese`` adds that version.
+        ``southern``: use the words of southern China.
         """
         prompt = prompts.passage_prompt(
-            word, meaning, known, difficulty, hsk, sentences, avoid, rejected, cantonese
+            word, meaning, known, difficulty, hsk, sentences, avoid, rejected, cantonese, southern
         )
         schema = prompts.PASSAGE_SCHEMA
         if cantonese:
@@ -64,9 +66,11 @@ class Tutor:
             raise GeminiError(EMPTY)
         return str(reply["cantonese"])
 
-    def check_answer(self, english: str, model_answer: str, answer: str, hsk: int) -> dict:
+    def check_answer(
+        self, english: str, model_answer: str, answer: str, hsk: int, southern: bool = False
+    ) -> dict:
         """Corrections, as Gemini gives them. ``Feedback`` makes them ready to show."""
-        prompt = prompts.feedback_prompt(english, model_answer, answer, hsk)
+        prompt = prompts.feedback_prompt(english, model_answer, answer, hsk, southern)
         reply, model = self._ask(prompt, prompts.FEEDBACK_SCHEMA)
         return {**reply, "model": model}
 

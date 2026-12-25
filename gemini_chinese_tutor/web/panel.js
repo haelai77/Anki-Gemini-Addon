@@ -36,6 +36,8 @@
       <label class="setting"><span>Sentences in each text<br><span class="soft">Applies to the next one you create</span></span>
         <select id="sentences"></select></label>
       <label class="setting"><span id="pinyinlabel"></span><input type="checkbox" id="pinyin"></label>
+      <label class="setting"><span>Southern Mandarin<br><span class="soft">Prefers the everyday wording of southern China over northern wording, for example 番茄 rather than 西红柿. Applies to the next text you create</span></span>
+        <input type="checkbox" id="southern"></label>
       <label class="setting"><span>Cantonese answer<br><span class="soft">Shown under the Mandarin one, with jyutping</span></span>
         <select id="cantonese"><option value="off">Off</option><option value="traditional">Traditional</option><option value="simplified">Simplified</option></select></label>
       <label class="setting"><span>Write texts in advance<br><span class="soft">For the card you're on and the next one, hidden until you show the answer. Leaves the models with few free requests for marking</span></span>
@@ -104,6 +106,7 @@
   on("back", "click", () => { settingsOpen = false; draw(); });
   on("hsk", "change", (e) => send("set", ["hsk_level", Number(e.target.value)]));
   on("pinyin", "change", (e) => send("set", ["show_pinyin", e.target.checked]));
+  on("southern", "change", (e) => send("set", ["southern", e.target.checked]));
   on("cantonese", "change", (e) => send("set", ["cantonese", e.target.value]));
   on("newdeck", "change", (e) => send("set", ["new_words_deck", e.target.value]));
   on("auto", "change", (e) => send("set", ["write_ahead", e.target.checked]));
@@ -411,6 +414,7 @@
       : "No HSK tags or decks studied yet, so this is a guess";
     $("sentences").value = s.settings.sentences;
     if (now === "settings") drawModels();
+    $("southern").checked = s.settings.southern;
     $("cantonese").value = s.settings.cantonese;
     $("newdeck").replaceChildren(...s.decks.map((d) => new Option(d.replaceAll("::", " → "), d)));
     $("newdeck").value = s.settings.new_words_deck;

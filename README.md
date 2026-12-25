@@ -4,9 +4,33 @@ Practise the word on your current Anki card by translating a short English text 
 Gemini writes the text and marks your answer. **Pinyin and meanings come from dictionaries, not
 from AI.**
 
+## Install
+
+You need cards with a Chinese word on them, a Chinese keyboard and your own free Gemini key.
+[Check the limits and Google's terms first](#before-you-install).
+
+1. **Download** [`gemini_chinese_tutor.ankiaddon`](https://github.com/haelai77/Anki-Gemini-Addon/raw/main/gemini_chinese_tutor.ankiaddon).
+2. In Anki, choose **Tools → Add-ons → Install from file…** and pick the file.
+3. **Restart Anki**, start reviewing a Chinese deck and show an answer. The panel opens on the right.
+4. Follow the steps in the panel to add your Gemini key.
+
+To update, do the same with the new file. Your key, settings and saved texts are kept.
+
+## Quick start
+
+1. **Show a card's answer.** If there is no text yet, click **Practise**.
+2. **Translate the English into Chinese** and click **Check**.
+3. **Read what to fix**, then click **New text** for another one.
+
+If it picked the wrong word, click **Wrong word?** and choose another. If you see no panel, press
+**Ctrl+Shift+G** while you review.
+
 ![Typing a Chinese answer, clicking Check, and reading the corrections](docs/images/practice.gif)
 
 *Pictures use sample cards and sample replies. In the moving ones, waiting times are shortened.*
+
+**More help:** [Quick guide](docs/QUICK_GUIDE.md) (one page) · [Full guide](docs/USER_GUIDE.md) (every setting,
+and fixes for problems) · [Privacy](docs/PRIVACY.md) (what is sent to Google)
 
 ## What it does
 
@@ -20,6 +44,8 @@ from AI.**
   often ready when you show the answer.
 - **Works with your own cards.** It finds the Chinese word and its meaning by itself.
 - **Looks up any word.** Point at a Chinese word for its pinyin and meaning, even in the answer you're typing.
+- **Speaks southern Mandarin, if you prefer.** Turn it on for the everyday wording of southern
+  China, for example 番茄 rather than 西红柿.
 - **Shows Cantonese too, if you like.** Turn it on to see the model answer in Cantonese with jyutping.
 - **Knows your decks.** Meet a new word you already have a card for, and it shows you the deck
   instead of adding a second card.
@@ -148,19 +174,6 @@ Off by default. [How to turn it on](docs/USER_GUIDE.md#settings)
   [Google's terms](https://ai.google.dev/gemini-api/terms). Among other things, they require you to
   be 18 or over, say the API is not for consumer use, and restrict free use of apps in the UK, EEA
   and Switzerland. It isn't clear how they apply when you bring your own key.
-
-## Install
-
-1. Download [`gemini_chinese_tutor.ankiaddon`](https://github.com/haelai77/Anki-Gemini-Addon/raw/main/gemini_chinese_tutor.ankiaddon).
-2. In Anki, choose **Tools → Add-ons → Install from file…** and pick the file.
-3. Restart Anki, start reviewing a Chinese deck and show an answer. The panel opens on the right.
-4. Follow the steps in the panel to add your Gemini key.
-
-To update, do the same with the new file. Your key, settings and saved texts are kept.
-
-- **[Quick guide](docs/QUICK_GUIDE.md)**: one page with everything you need to start.
-- **[Full guide](docs/USER_GUIDE.md)**: every setting, and help with problems.
-- **[Privacy](docs/PRIVACY.md)**: what is sent to Google.
 
 ## Can I trust the corrections?
 

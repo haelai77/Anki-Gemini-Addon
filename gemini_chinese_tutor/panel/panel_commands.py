@@ -20,7 +20,15 @@ if TYPE_CHECKING:
     from .tutor_panel import TutorPanel
 
 # What the settings page may change, besides the difficulty.
-SETTINGS = ("hsk_level", "sentences", "show_pinyin", "write_ahead", "cantonese", "new_words_deck")
+SETTINGS = (
+    "hsk_level",
+    "sentences",
+    "show_pinyin",
+    "write_ahead",
+    "cantonese",
+    "southern",
+    "new_words_deck",
+)
 
 
 class PanelCommands:
@@ -109,6 +117,7 @@ class PanelCommands:
         if not passage or not answer or panel.work:
             return
         hsk, mandarin = panel.learner.hsk, panel.mandarin
+        southern = bool(self._settings.get("southern"))
         if AnswerComparer.same_sentence(answer, mandarin.cleaner.clean(passage["chinese"])):
             # The model answer itself: no need to spend a request on it.
             panel.session.error = None
@@ -119,7 +128,9 @@ class PanelCommands:
             return
 
         def check() -> dict:
-            return panel.tutor.check_answer(passage["english"], passage["chinese"], answer, hsk)
+            return panel.tutor.check_answer(
+                passage["english"], passage["chinese"], answer, hsk, southern
+            )
 
         def done(reply: dict) -> None:
             panel.session.feedback = Feedback(answer, reply, passage, mandarin)

@@ -7,6 +7,7 @@ Most of these can also be changed with the gear in the panel, or by using it.
 - **model_order**: Gemini models as `["model-id", true]` pairs, tried in order; `false` turns one off. Empty means the recommended models and order. You can add a model by its id.
 - **difficulty**: `known`, `stretch`, `next` or `beyond`.
 - **write_ahead**: write texts by itself, for the card you are on and the next one.
+- **southern**: prefer the everyday wording of southern China over northern wording, for example 番茄 rather than 西红柿.
 - **cantonese**: also show the model answer in Cantonese with jyutping: `off`, `traditional` or `simplified` (characters).
 - **show_pinyin**, **panel_open**: panel settings.
 - **hover_on_cards**: dictionary hover on your cards after the answer is shown.

@@ -30,6 +30,11 @@ class PlainCombinations(unittest.TestCase):
         for word in ("马上", "忙", "记"):
             self.assertFalse(is_known(word, known), word)
 
+    def test_without_the_northern_ending(self):
+        known = {"一点儿", "一会儿", "玩儿"}
+        for word in ("一点", "一会", "玩"):
+            self.assertTrue(is_known(word, known), word)
+
     def test_words_split_in_the_wrong_place(self):
         self.assertEqual(new_words("我买了一个新手机", {"我", "买", "新", "手机"}), [])
         self.assertEqual(new_words("他是新手", {"他", "新", "手机"}), ["新手"])

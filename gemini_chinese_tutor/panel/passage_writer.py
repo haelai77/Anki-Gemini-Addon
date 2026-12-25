@@ -8,6 +8,7 @@ from aqt import mw
 
 from ..collection.vocabulary import Vocabulary
 from ..gemini.gemini_error import GeminiError
+from ..gemini.prompts import SOUTHERN_WORDS
 
 if TYPE_CHECKING:
     from .tutor_panel import TutorPanel
@@ -108,7 +109,12 @@ class PassageWriter:
         difficulty, hsk, sentences = panel.difficulty, panel.learner.hsk, settings.get("sentences")
         vocabulary: Vocabulary = panel.learner.vocabulary
         avoid = [passage["english"] for passage in panel.passage_store.for_word(note_id, word)]
-        cantonese = settings.cantonese_on
+        cantonese, southern = settings.cantonese_on, bool(settings.get("southern"))
+        allowed = {word}
+        if southern:  # knowing 西红柿 is enough for a text with 番茄
+            allowed |= {
+                south for south, north in SOUTHERN_WORDS.items() if vocabulary.is_known(north)
+            }
 
         def write(rejected=()) -> dict:
             passage = tutor.write_passage(
@@ -122,13 +128,14 @@ class PassageWriter:
                 rejected,
                 ahead,
                 cantonese,
+                southern,
             )
             if "cantonese" in passage:
                 passage["cantonese"] = cleaner.clean(passage["cantonese"])
             return passage
 
         def unknown_words(passage: dict) -> list[str]:
-            return vocabulary.with_words({word}).new_words(passage["chinese"])
+            return vocabulary.with_words(allowed).new_words(passage["chinese"])
 
         def work() -> dict:
             passage = write()

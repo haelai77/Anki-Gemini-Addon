@@ -366,6 +366,29 @@ Cantonese on, this hides the jyutping too.
 </details>
 
 <details>
+<summary><b>Southern Mandarin</b></summary>
+
+Tick it to have Gemini prefer the everyday wording of southern China, above all Guangdong, over northern
+wording. It is still standard Mandarin, not Cantonese, and it is off by default. These are only examples:
+
+| Off | On |
+| --- | --- |
+| 西红柿 | 番茄 |
+| 自行车 | 单车 |
+| 出租车 | 的士 |
+| 洗澡 | 冲凉 |
+| 哪儿, 一点儿 | 哪里, 一点 |
+
+- It changes the model answers of new texts, and what the feedback suggests as more natural. Click
+  **New text** to replace a text you already have.
+- Both kinds of word count as correct in your answers, whether it is on or off.
+- If the word on your card is a northern one, such as 西红柿, the text still uses it.
+- With **Words I know**, a southern word can appear if you have studied the northern one. It is marked
+  as new until you have studied it too.
+
+</details>
+
+<details>
 <summary><b>Cantonese answer</b></summary>
 
 Shows the model answer in Cantonese, with jyutping, under the Mandarin one. It takes the place of

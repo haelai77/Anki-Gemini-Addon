@@ -55,6 +55,7 @@ class PanelState:
                 "sentences": settings.get("sentences"),
                 "show_pinyin": settings.get("show_pinyin"),
                 "write_ahead": settings.get("write_ahead"),
+                "southern": bool(settings.get("southern")),
                 "cantonese": settings.get("cantonese") if settings.cantonese_on else "off",
                 "new_words_deck": settings.get("new_words_deck"),
             },
