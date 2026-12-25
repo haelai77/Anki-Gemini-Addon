@@ -18,11 +18,16 @@ Click a heading with a triangle to open it. Screenshots use sample cards and sam
 <details>
 <summary><b>Install or update the add-on</b></summary>
 
-1. Download [`gemini_chinese_tutor.ankiaddon`](https://github.com/haelai77/Anki-Gemini-Addon/raw/main/gemini_chinese_tutor.ankiaddon).
-2. In Anki, choose **Tools → Add-ons → Install from file…** and pick the file.
+1. In Anki, choose **Tools → Add-ons → Get Add-ons…**
+2. Paste `1820625748`, the code from [the add-on's page on AnkiWeb](https://ankiweb.net/shared/info/1820625748), and click **OK**.
 3. Restart Anki.
 
-To update, do the same with the new file. Your key, settings and saved texts are kept.
+Anki checks for new versions about once a day and offers to install them. To check now, click **Check
+for Updates** in the **Add-ons** window. Your key, settings and saved texts are kept.
+
+**From a file.** You can also download [`gemini_chinese_tutor.ankiaddon`](https://github.com/haelai77/Anki-Gemini-Addon/raw/main/gemini_chinese_tutor.ankiaddon)
+and choose **Install from file…** instead. That copy gets no updates: to update it, do the same with the
+new file. Don't install both, or Anki has two copies of the add-on.
 
 </details>
 

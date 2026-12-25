@@ -4,8 +4,8 @@ Everything you need on one page. The [full guide](USER_GUIDE.md) has the details
 
 ## Set up once
 
-1. Download [the add-on](https://github.com/haelai77/Anki-Gemini-Addon/raw/main/gemini_chinese_tutor.ankiaddon).
-2. In Anki, choose **Tools → Add-ons → Install from file…**, pick the file, then restart Anki.
+1. In Anki, choose **Tools → Add-ons → Get Add-ons…**
+2. Paste `1820625748`, the code from [the add-on's page](https://ankiweb.net/shared/info/1820625748), click **OK**, then restart Anki.
 3. Review a Chinese card and show its answer. The panel opens on the right.
 4. Follow the steps in the panel to get a Gemini key. It is a long code that works like a password
    and lets the add-on use Google's AI.

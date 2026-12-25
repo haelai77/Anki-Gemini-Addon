@@ -9,12 +9,26 @@ from AI.**
 You need cards with a Chinese word on them, a Chinese keyboard and your own free Gemini key.
 [Check the limits and Google's terms first](#before-you-install).
 
-1. **Download** [`gemini_chinese_tutor.ankiaddon`](https://github.com/haelai77/Anki-Gemini-Addon/raw/main/gemini_chinese_tutor.ankiaddon).
-2. In Anki, choose **Tools → Add-ons → Install from file…** and pick the file.
+**Get it from its [AnkiWeb page](https://ankiweb.net/shared/info/1820625748) to receive updates automatically.**
+
+1. In Anki, choose **Tools → Add-ons → Get Add-ons…**
+2. Paste this code and click **OK**: `1820625748`
 3. **Restart Anki**, start reviewing a Chinese deck and show an answer. The panel opens on the right.
 4. Follow the steps in the panel to add your Gemini key.
 
-To update, do the same with the new file. Your key, settings and saved texts are kept.
+Anki checks for new versions about once a day and offers to install them. Your key, settings and saved
+texts are kept.
+
+<details>
+<summary><b>Install from a file instead</b></summary>
+
+Download [`gemini_chinese_tutor.ankiaddon`](https://github.com/haelai77/Anki-Gemini-Addon/raw/main/gemini_chinese_tutor.ankiaddon),
+then choose **Tools → Add-ons → Install from file…** and pick it. A copy installed this way gets no
+updates: to update it, do the same with the new file. Your key, settings and saved texts are kept.
+
+Use one way or the other. With both, Anki has two copies of the add-on.
+
+</details>
 
 ## Quick start
 
