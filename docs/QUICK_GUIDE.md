@@ -21,7 +21,7 @@ wrong one, click **Wrong word?** next to it and choose another.
 
 ## Practise
 
-![Typing a Chinese answer, clicking Check, and reading the corrections](images/practice.gif)
+![Typing a Chinese answer, clicking Check, reading the corrections, and pointing at words for their pinyin and meaning](images/practice.gif)
 
 1. Show a card's answer. If there is no text yet, click **Practise**.
 2. Translate the English into Chinese and click **Check**.

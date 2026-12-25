@@ -87,7 +87,7 @@ review.
 
 Here is the whole thing, with the waiting time shortened:
 
-![Typing a Chinese answer, clicking Check, and reading the corrections](images/practice.gif)
+![Typing a Chinese answer, clicking Check, reading the corrections, and pointing at words for their pinyin and meaning](images/practice.gif)
 
 If you're stuck, **Show model answer** gives you the model answer without marking:
 

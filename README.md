@@ -1,5 +1,8 @@
 # Chinese practice with Gemini, for Anki
 
+**More help:** [Quick guide](docs/QUICK_GUIDE.md) (one page) · [Full guide](docs/USER_GUIDE.md) (every setting,
+and fixes for problems) · [Privacy](docs/PRIVACY.md) (what is sent to Google)
+
 Practise the word on your current Anki card by translating a short English text into Chinese.
 Gemini writes the text and marks your answer. **Pinyin and meanings come from dictionaries, not
 from AI.**
@@ -39,12 +42,9 @@ Use one way or the other. With both, Anki has two copies of the add-on.
 If it picked the wrong word, click **Wrong word?** and choose another. If you see no panel, press
 **Ctrl+Shift+G** while you review.
 
-![Typing a Chinese answer, clicking Check, and reading the corrections](docs/images/practice.gif)
+<img src="docs/images/practice.gif" width="49%" alt="Typing a Chinese answer, clicking Check, reading the corrections, and pointing at words for their pinyin and meaning"> <img src="docs/images/options.gif" width="49%" alt="Turning on southern Mandarin and a Cantonese answer in the settings, then reading the Cantonese with jyutping">
 
 *Pictures use sample cards and sample replies. In the moving ones, waiting times are shortened.*
-
-**More help:** [Quick guide](docs/QUICK_GUIDE.md) (one page) · [Full guide](docs/USER_GUIDE.md) (every setting,
-and fixes for problems) · [Privacy](docs/PRIVACY.md) (what is sent to Google)
 
 ## What it does
 
