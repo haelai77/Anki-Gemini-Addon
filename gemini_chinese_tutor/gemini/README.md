@@ -4,7 +4,7 @@ Everything that is sent to Google's Gemini, and what comes back. Nothing here ne
 
 | File | Class | Job |
 | --- | --- | --- |
-| `tutor.py` | `Tutor` | The three things Gemini is asked: write a text, check an answer, translate to Cantonese |
+| `tutor.py` | `Tutor` | The three things Gemini is asked: write a text, check an answer (in Mandarin or Cantonese), translate to Cantonese |
 | `prompts.py` | none, only texts | The wording of every request, the shape of the replies and the difficulties |
 | `gemini_client.py` | `GeminiClient` | Sends a request. If a model is busy or used up, tries the next |
 | `gemini_model.py` | `GeminiModel` | The models, their free limits and their order |

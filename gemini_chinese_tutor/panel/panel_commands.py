@@ -10,11 +10,11 @@ from typing import TYPE_CHECKING
 from aqt import mw
 from aqt.utils import openLink, tooltip
 
+from ..cantonese.cantonese_detector import CantoneseDetector
 from ..gemini.gemini_client import GeminiClient
 from ..gemini.gemini_error import GeminiError
 from ..gemini.prompts import DIFFICULTIES
-from ..practice.answer_comparer import AnswerComparer
-from ..practice.feedback import Feedback
+from ..speech.voice_files import ABOUT_THE_VOICE
 
 if TYPE_CHECKING:
     from .tutor_panel import TutorPanel
@@ -24,9 +24,14 @@ SETTINGS = (
     "hsk_level",
     "sentences",
     "show_pinyin",
+    "show_model_pinyin",
+    "show_jyutping",
     "write_ahead",
     "cantonese",
     "southern",
+    "read_aloud",
+    "read_aloud_speed",
+    "keep_audio",
     "new_words_deck",
 )
 
@@ -49,8 +54,9 @@ class PanelCommands:
 
     def _on_look(self, value: dict) -> dict | None:
         panel = self._panel
-        if value.get("cantonese"):
-            return panel.cantonese_version.look_up(str(value["text"]), int(value["index"]))
+        text = str(value["text"])
+        if value.get("cantonese") or CantoneseDetector.is_cantonese(text):
+            return panel.cantonese_version.look_up(text, int(value["index"]))
         # The readings only count where the text has the same phrase.
         return panel.look_up(value, panel.session.readings)
 
@@ -102,8 +108,53 @@ class PanelCommands:
     def _on_create(self, _) -> None:
         self._panel.passage_writer.create()
 
+    def _on_typed(self, value: list) -> None:
+        """Keep what is in the answer box, so that it is still there when you come back."""
+        panel = self._panel
+        passage_key, answer = value
+        if passage_key == panel.state.passage_key:  # not one that you have just left
+            panel.session.answer, panel.session.has_earlier = answer, False
+            panel.keep_work()
+            panel.read_aloud.prepare()
+
+    def _on_earlier(self, _) -> None:
+        """Show your earlier answer, and its corrections."""
+        panel = self._panel
+        if panel.session.has_earlier:
+            panel.session.show_work(panel.mandarin, panel.cantonese)
+            panel.keep_work()
+            panel.cantonese_version.add_if_missing()
+            panel.render()
+
+    def _on_restart(self, _) -> None:
+        """Try the same text again from an empty box."""
+        panel, session = self._panel, self._panel.session
+        if panel.work or not session.is_started:
+            return
+        panel.keep_work()
+        panel.retries.cancel(session)
+        panel.session = session.afresh()
+        panel.render()
+
+    def _on_turn(self, step: int) -> None:
+        """Go to the text before (-1) or after (1) this one."""
+        panel, session = self._panel, self._panel.session
+        if panel.work:
+            return
+        saved = panel.passage_store.for_word(session.note_id, session.word)
+        here = next((i for i, passage in enumerate(saved) if passage is session.passage), None)
+        if here is not None and 0 <= here + step < len(saved):
+            panel.open_passage(saved[here + step])
+            panel.render()
+
+    def _on_hint(self, _) -> None:
+        self._panel.session.hints += 1
+        self._panel.keep_work()
+        self._panel.render()
+
     def _on_reveal(self, _) -> None:
         self._panel.session.revealed = True
+        self._panel.keep_work()
         self._panel.cantonese_version.add_if_missing()
         self._panel.render()
 
@@ -116,27 +167,48 @@ class PanelCommands:
         panel, passage = self._panel, self._panel.session.passage
         if not passage or not answer or panel.work:
             return
-        hsk, mandarin = panel.learner.hsk, panel.mandarin
-        southern = bool(self._settings.get("southern"))
-        if AnswerComparer.same_sentence(answer, mandarin.cleaner.clean(passage["chinese"])):
-            # The model answer itself: no need to spend a request on it.
-            panel.session.error = None
-            panel.session.feedback = Feedback(answer, {"verdict": "correct"}, passage, mandarin)
-            panel.cantonese_version.add_if_missing()
-            panel.render()
-            panel.web.eval("gct.showVerdict()")
-            return
+        panel.session.answer, panel.session.has_earlier = answer, False
+        panel.keep_work()
+        panel.retries.cancel(panel.session)
+        panel.answer_checker.check(passage, answer)
 
-        def check() -> dict:
-            return panel.tutor.check_answer(
-                passage["english"], passage["chinese"], answer, hsk, southern
+    def _on_retry(self, wanted: bool) -> None:
+        """Send the refused request again when Google allows it, or don't after all."""
+        panel = self._panel
+        if wanted:
+            panel.retries.start()
+        else:
+            panel.retries.cancel(panel.session)
+        panel.render()
+
+    # --- reading aloud -----------------------------------------------------------
+
+    def _on_speak(self, value: list) -> None:
+        name, click = value
+        self._panel.read_aloud.speak(name, click)
+
+    def _on_hush(self, _) -> None:
+        self._panel.read_aloud.stop()
+
+    def _on_voice(self, wanted: str) -> None:
+        """What to do with the voice, or with the recordings it has made."""
+        read_aloud = self._panel.read_aloud
+        if wanted == "download":
+            read_aloud.download()
+        elif wanted == "cancel":
+            read_aloud.cancel_download()
+        elif wanted == "delete":
+            read_aloud.delete()
+        elif wanted == "forget":
+            read_aloud.forget_audio()
+        elif wanted == "hide":
+            self._on_set(["read_aloud", False])
+            tooltip(
+                "Play buttons hidden. To get them back, tick “Read aloud” in the panel's settings.",
+                period=6000,
             )
-
-        def done(reply: dict) -> None:
-            panel.session.feedback = Feedback(answer, reply, passage, mandarin)
-            panel.cantonese_version.add_if_missing()
-
-        self._wait_for("check", check, done, after="gct.showVerdict()")
+        elif wanted == "about":
+            openLink(ABOUT_THE_VOICE)
 
     # --- which word to practise --------------------------------------------------
 
@@ -176,6 +248,8 @@ class PanelCommands:
             self._settings.put(name, setting)
         if name == "write_ahead" and setting:
             panel.passage_writer.start_now()
+        if name == "southern":
+            panel.use_chosen_words(panel.session.passage)
         if name == "cantonese":
             threading.Thread(target=panel.cantonese.load, daemon=True).start()
             panel.cantonese_version.add_if_missing()
@@ -206,35 +280,25 @@ class PanelCommands:
             self._settings.put("api_key", key)
             panel.session.editing_key, panel.session.key_error = False, ""
 
-        self._wait_for("key", GeminiClient(key, []).check_key, done)
+        self._check_key(GeminiClient(key, []), done)
 
-    # --- waiting for Google ------------------------------------------------------
-
-    def _wait_for(self, kind: str, work: Callable, done: Callable, after: str = "") -> None:
-        """Check a key or an answer. The result is dropped if the card changed meanwhile.
-
-        ``after`` is JavaScript to run once the result is on the page.
-        """
-        panel = self._panel
-        panel.job += 1
-        job = panel.job
+    def _check_key(self, client: GeminiClient, done: Callable) -> None:
+        """The result is dropped if the card changed meanwhile."""
+        panel, session = self._panel, self._panel.session
 
         def success(result) -> None:
-            if job == panel.job:
-                panel.session.waiting = ""
+            if session is panel.session:
+                session.checking_key = False
                 done(result)
                 panel.render()
-                if after:
-                    panel.web.eval(after)
 
         def failure(error: Exception) -> None:
-            if job == panel.job:
-                panel.session.waiting = ""
-                panel.show_failure(kind, error)
+            if session is panel.session:
+                session.checking_key = False
+                panel.show_failure("key", error)
             if not isinstance(error, GeminiError):
                 raise error
 
-        session = panel.session
-        session.waiting, session.error, session.key_error = kind, None, ""
+        session.checking_key, session.error, session.key_error = True, None, ""
         panel.render()
-        panel.background_tasks.run(work, success, failure)
+        panel.background_tasks.run(client.check_key, success, failure)

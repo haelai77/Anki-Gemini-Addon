@@ -8,6 +8,9 @@ What runs in the web pages: the panel, and the popup for Chinese words.
 | `panel.css` | How the panel looks |
 | `hover.js` | The popup when you point at a Chinese word, on your cards, in the panel and in the box you type in |
 
+Reading aloud is separate from the state: Python calls `gct.sound` with the words of a text, then once
+with each sentence, when its characters start and how loud they are. `gct.voice` tells how the download is going.
+
 ## Connections
 
 `panel/panel_state.py` makes the state that `panel.js` draws, and `panel/panel_commands.py` answers its

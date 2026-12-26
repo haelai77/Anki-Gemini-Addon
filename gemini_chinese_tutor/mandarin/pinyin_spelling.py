@@ -51,6 +51,14 @@ class PinyinSpelling:
         return _NUMBERED.sub(lambda match: _marked(match[1], match[2]), text)
 
     @staticmethod
+    def numbered(syllable: str) -> str:
+        """hǎo becomes hao3. A light tone is 5."""
+        syllable = syllable.lower()
+        found = re.search(f"[{_TONE_MARKS}]", unicodedata.normalize("NFD", syllable))
+        numbers = {mark: number for number, mark in _MARK_FOR_NUMBER.items()}
+        return PinyinSpelling.without_tones(syllable) + (numbers[found[0]] if found else "5")
+
+    @staticmethod
     def is_same_reading(written: str, reading: str) -> bool:
         """True if they differ at most in light tones. ``written`` has been ``joined``."""
         without_tones = PinyinSpelling.without_tones

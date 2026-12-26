@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import time
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -11,6 +12,7 @@ from ..gemini.gemini_model import GeminiModel
 from ..gemini.model_usage import ModelUsage
 from ..gemini.prompts import DIFFICULTIES
 from ..practice.answer_comparer import AnswerComparer
+from ..practice.hints import Hints
 
 if TYPE_CHECKING:
     from .tutor_panel import TutorPanel
@@ -46,6 +48,7 @@ class PanelState:
         if session.editing_key and not updated:
             view = "setup"
         passage = session.passage or {"english": "", "chinese": ""}
+        hints = self._hints()
         return {
             "view": view,
             "note": note,
@@ -58,11 +61,14 @@ class PanelState:
             "settings": {
                 "sentences": settings.get("sentences"),
                 "show_pinyin": settings.get("show_pinyin"),
+                "show_model_pinyin": settings.get("show_model_pinyin"),
+                "show_jyutping": settings.get("show_jyutping"),
                 "write_ahead": settings.get("write_ahead"),
                 "southern": bool(settings.get("southern")),
                 "cantonese": settings.get("cantonese") if settings.cantonese_on else "off",
                 "new_words_deck": settings.get("new_words_deck"),
             },
+            "voice": panel.read_aloud.to_page(),
             "decks": panel.new_word_cards.decks(),
             "models": self._models(),
             "own_order": bool(settings.get("model_order")),
@@ -75,15 +81,42 @@ class PanelState:
             "level": panel.difficulty,
             "work": panel.work,
             "paused": panel.passage_writer.is_paused,
-            "error": session.error,
-            "passage": f"{session.note_id}|{passage['english']}",
+            "error": self._error(),
+            "passage": self.passage_key,
             "english": passage["english"],
+            "place": self._place(),
+            "answer": session.answer,
+            "has_earlier": session.has_earlier,
+            "hints": hints[: session.hints],
+            "more_hints": len(hints) > session.hints,
             "revealed": session.revealed,
             "feedback": session.feedback.to_page() if session.feedback else None,
             "model_html": self._model_answer_html(),
             "cantonese": panel.cantonese_version.to_page(),
             "new_words": self._new_words(),
         }
+
+    @property
+    def passage_key(self) -> str:
+        """Tells the page when it is showing another text."""
+        session = self._panel.session
+        return f"{session.note_id}|{session.passage['english'] if session.passage else ''}"
+
+    def _error(self) -> dict | None:
+        """The page counts down by itself, so it needs the time that is left."""
+        error = self._panel.session.error
+        if not error or error["fix"] != "minute":
+            return error
+        return {**error, "left": max(error["until"] - time.time(), 0)}
+
+    def _place(self) -> list[int]:
+        """Which of this word's saved texts is shown, counted from 1, and how many there are."""
+        session = self._panel.session
+        saved = self._panel.passage_store.for_word(session.note_id, session.word)
+        return [
+            next((i for i, passage in enumerate(saved, 1) if passage is session.passage), 0),
+            len(saved),
+        ]
 
     def _note(self, card: dict | None) -> str:
         """What to say instead of the exercise, if there is nothing to do yet."""
@@ -144,6 +177,15 @@ class PanelState:
             (difficulty, f"{label} (HSK {next_level})" if difficulty == "next" else label)
             for difficulty, label in DIFFICULTIES.items()
         ]
+
+    def _hints(self) -> list[dict]:
+        """Every hint for the text, until the model answer makes them pointless."""
+        panel, session = self._panel, self._panel.session
+        if panel.locked or not session.passage or session.shows_model_answer:
+            return []
+        answer = panel.mandarin.cleaner.clean(session.passage["chinese"])
+        new = panel.vocabulary_here.new_spans(answer)
+        return Hints(panel.mandarin, answer, session.readings).steps(session.word, new)
 
     def _model_answer_html(self) -> str:
         """The model answer with new words marked. Not needed if your answer is the same."""

@@ -21,10 +21,23 @@ class CantoneseVersion:
         self._settings = settings
         self._being_translated: list[dict] = []  # texts whose version is being written
 
+    @property
+    def _is_wanted(self) -> bool:
+        """You turned it on, or answered in Cantonese."""
+        feedback = self._panel.session.feedback
+        return self._settings.cantonese_on or bool(feedback and feedback.is_cantonese)
+
+    @property
+    def _is_simplified(self) -> bool:
+        if self._settings.cantonese_on:
+            return self._settings.cantonese_simplified
+        feedback = self._panel.session.feedback
+        return bool(feedback and feedback.is_simplified)  # the characters you typed
+
     def add_if_missing(self) -> None:
-        """Write the Cantonese version of a text from before you turned Cantonese on."""
+        """Write the Cantonese version of a text that has none."""
         panel, passage = self._panel, self._panel.session.passage
-        if not panel.session.shows_model_answer or not self._settings.cantonese_on:
+        if not panel.session.shows_model_answer or not self._is_wanted:
             return
         if passage.get("cantonese") or any(other is passage for other in self._being_translated):
             return
@@ -59,22 +72,23 @@ class CantoneseVersion:
         panel.background_tasks.run(translate, success, failure)
 
     def to_page(self) -> dict | None:
-        """What to show under the model answer, or None if Cantonese is off."""
+        """What to show under the model answer, or None if there is no need for it."""
         session = self._panel.session
-        if not self._settings.cantonese_on or not session.shows_model_answer:
+        if not self._is_wanted or not session.shows_model_answer:
             return None
         text = session.passage.get("cantonese", "")
-        simplified = self._settings.cantonese_simplified
         return {
-            "html": self._cantonese.ruby_html(text, simplified) if text else "",
+            "html": self._cantonese.ruby_html(text, self._is_simplified) if text else "",
             "error": session.cantonese_error,
         }
 
     def look_up(self, shown: str, index: int) -> dict | None:
-        """The page may show simplified characters, but the dictionary needs the original."""
+        """The page may show simplified characters, but the dictionary needs the original. For
+        your own answer and what is said about it, there is none to look in."""
         text = (self._panel.session.passage or {}).get("cantonese", "")
-        simplified = self._settings.cantonese_simplified
+        simplified = self._is_simplified
         start = self._cantonese.shown(text, simplified).find(shown)
         if start < 0:
-            return None
+            text, start = self._cantonese.dictionary.traditional(shown), 0
+            simplified = text != shown
         return self._cantonese.lookup.look_up(text[start : start + len(shown)], index, simplified)

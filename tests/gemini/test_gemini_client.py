@@ -72,6 +72,28 @@ class Client(unittest.TestCase):
             sent = post.call_args.kwargs["json"]["contents"][0]["parts"][0]["text"]
             self.assertIn(words, sent)
 
+    def test_says_how_long_until_the_first_model_has_room(self):
+        soon = reply(429, error='{"@type": "RetryInfo", "retryDelay": "20s"}')
+        with self.assertRaises(GeminiError) as caught:
+            self.ask(reply(429), soon)
+        self.assertEqual(caught.exception.kind, "minute")
+        self.assertAlmostEqual(caught.exception.wait, 21, delta=1)
+        with self.assertRaises(GeminiError) as caught:  # still too early: Google isn't asked
+            self.ask()
+        self.assertEqual(caught.exception.kind, "minute")
+
+    def test_no_waiting_time_when_another_model_was_only_overloaded(self):
+        with self.assertRaisesRegex(GeminiError, "overloaded") as caught:
+            self.ask(reply(429), reply(503))
+        self.assertEqual((caught.exception.kind, caught.exception.wait), ("", 0))
+
+    def test_a_text_nobody_asked_for_leaves_the_spared_models_free(self):
+        self.client.models = ["gemini-3-flash-preview", "gemini-3.1-flash-lite"]
+        with mock.patch.object(requests, "post", side_effect=[reply(429)]):
+            with self.assertRaises(GeminiError) as caught:
+                self.client.ask("", "", {}, ahead=True)
+        self.assertEqual(caught.exception.wait, 0)  # asking yourself works at once
+
     def test_all_models_exhausted(self):
         with self.assertRaisesRegex(GeminiError, "in a minute"):
             self.ask(reply(429), reply(429))

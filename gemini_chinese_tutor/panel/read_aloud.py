@@ -1,0 +1,271 @@
+"""Reads the Chinese in the panel aloud."""
+
+from __future__ import annotations
+
+import base64
+import json
+import math
+import threading
+from collections import OrderedDict
+from collections.abc import Callable
+from pathlib import Path
+from typing import TYPE_CHECKING
+
+from aqt import mw
+
+from ..speech.saved_recordings import LIMIT, SavedRecordings
+from ..speech.speech_engine import SpeechEngine
+from ..speech.speech_error import SpeechError
+from ..speech.spoken_text import Sentence, Speech, SpokenText
+from ..speech.voice_files import Cancelled, VoiceFiles
+
+if TYPE_CHECKING:
+    from .tutor_panel import TutorPanel
+
+SPEEDS = (1, 0.75, 0.5)  # the page plays its recordings at these
+VOICE_SPEED = 0.9  # what 1 means: the voice talks a little fast for a learner
+KEEP = 60  # recordings in memory, so that hearing one again takes no time
+CLOSE_AFTER = 300  # seconds of silence, because the voice needs some 300 MB of memory
+
+
+class ReadAloud:
+    """Has the voice downloaded when you ask for it, and speaks in the background."""
+
+    def __init__(self, panel: TutorPanel) -> None:
+        self._panel = panel
+        self._files = VoiceFiles(Path(mw.pm.base) / "gemini_chinese_tutor_voice")
+        self._text = SpokenText(panel.mandarin)
+        self._engine: SpeechEngine | None = None
+        self._busy = threading.Lock()  # held by whoever uses the engine
+        self._recordings: OrderedDict[tuple, dict] = OrderedDict()
+        self._saved = SavedRecordings(Path(mw.pm.base) / "gemini_chinese_tutor_audio")
+        self._keeps_audio = False  # the setting, as it was when the work began
+        self._wanted = 0  # the click that is being answered; 0 after you stop it
+        self._percent: int | None = None  # while the voice is being downloaded
+        self._error = ""
+        self._saying = 0  # the click whose sound is being made
+        self._ahead: list[Sentence] = []  # what to have ready before you click
+        self._ahead_for: tuple | None = None  # the text and marks that it is for
+        self._timer: threading.Timer | None = None
+
+    def to_page(self) -> dict:
+        settings = self._panel.settings
+        speed = settings.get("read_aloud_speed")
+        possible = self._files.can_run_here
+        return {
+            "on": possible and bool(settings.get("read_aloud")),
+            "speed": speed if speed in SPEEDS else 1,
+            "speeds": SPEEDS,
+            "possible": possible,
+            "ready": self._files.are_ready,
+            "percent": self._percent,
+            "size": round(self._files.size / 1e6),
+            "space": round(self._files.space / 1e6),
+            "error": self._error,
+            "keep": bool(settings.get("keep_audio")),
+            "saved": math.ceil(self._saved.size / 1e6),
+            "most": round(LIMIT / 1e6),
+        }
+
+    # --- speaking ----------------------------------------------------------------
+
+    def speak(self, name: str, click: int) -> None:
+        """Say the text called ``name``. The page gets the words first, to know which character is
+        where on its bar, and then the sound a sentence at a time."""
+        self._wanted = self._saying = click
+        self._keeps_audio = bool(self._panel.settings.get("keep_audio"))
+        speech = self._speech(name) if self._panel.session.shows_model_answer else Speech()
+        if not speech.sentences:
+            self._saying = 0
+            self._send(click, {"error": "There is nothing to read here."})
+            return
+        words = [[word.text, word.places] for word in speech.words]
+        self._send(click, {"words": words})
+        self._start(lambda: self._say(speech.sentences, click))
+
+    def stop(self) -> None:
+        self._wanted = 0
+
+    def prepare(self) -> None:
+        """Make the sound before you click, from the moment you start on a text: the model answer
+        while you write yours, and your corrected answer once it is marked."""
+        session, page = self._panel.session, self.to_page()
+        if not (session.is_started and page["on"] and page["ready"]):
+            self._forget_ahead()
+            return
+        ahead_for = (session.passage, session.feedback)
+        if self._ahead_for and all(a is b for a, b in zip(ahead_for, self._ahead_for)):
+            return
+        self._ahead_for = ahead_for
+        self._keeps_audio = page["keep"]
+        names = ("marked", "model", "natural") if session.feedback else ("model",)
+        self._ahead = ahead = [part for name in names for part in self._speech(name).sentences]
+        self._start(lambda: self._make_ahead(ahead))
+
+    def _forget_ahead(self) -> None:
+        self._ahead, self._ahead_for = [], None
+
+    def close(self) -> None:
+        self.stop()
+        self._forget_ahead()
+        self._percent = None
+        if self._timer:
+            self._timer.cancel()
+        self._start(self._unload)
+
+    def _speech(self, name: str) -> Speech:
+        panel, session = self._panel, self._panel.session
+        if name == "model":
+            answer = panel.mandarin.cleaner.clean(session.passage["chinese"])
+            return self._text.of_text(answer, session.readings)
+        return self._text.of_text(*session.feedback.to_say(name)) if session.feedback else Speech()
+
+    def _say(self, sentences: list[Sentence], click: int) -> None:
+        self._make(sentences, click)
+        if self._saying == click:  # you haven't clicked another
+            self._saying = 0
+            self._make_ahead(self._ahead)
+
+    def _make_ahead(self, sentences: list[Sentence]) -> None:
+        """Record these, one at a time so that a click never waits for more than one."""
+        for sentence in sentences:
+            with self._busy:
+                if self._saying or self._ahead is not sentences:
+                    return  # ``_say`` goes on with it, or you have left the text
+                try:
+                    self._record(sentence)
+                except SpeechError:
+                    return  # you will see it when you click
+                self._close_later()
+
+    def _make(self, sentences: list[Sentence], click: int) -> None:
+        with self._busy:
+            for number, sentence in enumerate(sentences, 1):
+                if self._wanted != click:
+                    return
+                try:
+                    sound = self._record(sentence)
+                except SpeechError as error:
+                    self._send(click, {"error": str(error)})
+                    return
+                self._send(click, {**sound, "last": number == len(sentences)})
+            self._close_later()
+
+    def _record(self, sentence: Sentence) -> dict:
+        """The sound of a sentence, and when each of its characters starts and how loud it is."""
+        key = tuple(sentence.sounds)
+        if key not in self._recordings:
+            wav, about = self._saved_or_new(sentence)
+            url = "data:audio/wav;base64," + base64.b64encode(wav).decode()
+            self._recordings[key] = {"url": url, **about}
+            if len(self._recordings) > KEEP:
+                self._recordings.popitem(last=False)
+        self._recordings.move_to_end(key)
+        return self._recordings[key]
+
+    def _saved_or_new(self, sentence: Sentence) -> tuple[bytes, dict]:
+        key = (VOICE_SPEED, sentence.sounds, sentence.characters)
+        if self._keeps_audio and (saved := self._saved.load(key)):
+            return saved
+        self._ensure_engine()
+        recording = self._engine.speak(sentence.sounds, VOICE_SPEED)
+        about = {
+            "times": [round(recording.starts[place], 3) for place in sentence.characters],
+            "shape": recording.shape(sentence.characters),
+        }
+        if self._keeps_audio:
+            self._saved.save(key, recording.wav, about)
+        return recording.wav, about
+
+    def forget_audio(self) -> None:
+        """You don't want recordings on your disk any more."""
+        self._panel.settings.put("keep_audio", False)
+        self._keeps_audio = False
+
+        def clear() -> None:
+            with self._busy:
+                self._saved.clear()
+            self._on_main(self._show_state)
+
+        self._start(clear)
+
+    def _ensure_engine(self) -> None:
+        if not self._engine:
+            self._engine = SpeechEngine(self._files)
+
+    def _unload(self) -> None:
+        with self._busy:
+            if self._engine:
+                self._engine.close()
+                self._engine = None
+
+    def _close_later(self) -> None:
+        if self._timer:
+            self._timer.cancel()
+        self._timer = threading.Timer(CLOSE_AFTER, self._unload)
+        self._timer.daemon = True
+        self._timer.start()
+
+    # --- the download ------------------------------------------------------------
+
+    def download(self) -> None:
+        if self._percent is not None or self._files.are_ready:
+            return
+        self._percent, self._error = 0, ""
+        self._show_state()
+        self._start(self._download)
+
+    def cancel_download(self) -> None:
+        self._percent = None
+        self._show_state()
+
+    def delete(self) -> None:
+        self.stop()
+        self._forget_ahead()
+
+        def delete() -> None:
+            self._unload()
+            self._files.delete()
+            self._saved.clear()
+            self._on_main(self._show_state)
+
+        self._start(delete)
+
+    def _download(self) -> None:
+        def progress(done: int) -> None:
+            percent = min(100 * done // self._files.size, 99)
+            if self._percent is not None and percent != self._percent:
+                self._percent = percent
+                self._on_main(self._show_state)
+
+        with self._busy:  # one that was cancelled may still be finishing
+            try:
+                self._files.download(progress, cancelled=lambda: self._percent is None)
+            except Cancelled:
+                return
+            except SpeechError as error:
+                self._error = str(error)
+            self._percent = None
+        self._on_main(self._show_state)
+        self._on_main(self.prepare)
+
+    # --- to the page -------------------------------------------------------------
+
+    def _send(self, click: int, sound: dict) -> None:
+        self._on_main(lambda: self._eval(f"gct.sound({click}, {json.dumps(sound)})"))
+
+    def _show_state(self) -> None:
+        self._eval(f"gct.voice({json.dumps(self.to_page())})")
+
+    def _eval(self, script: str) -> None:
+        if not self._panel.is_closed:
+            self._panel.web.eval(script)
+
+    @staticmethod
+    def _on_main(work: Callable) -> None:
+        mw.taskman.run_on_main(work)
+
+    @staticmethod
+    def _start(work: Callable) -> None:
+        # Not Anki's own background jobs: Anki would wait for a download before it quits.
+        threading.Thread(target=work, daemon=True).start()

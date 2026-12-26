@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from ..mandarin.cedict import Cedict
 from ..mandarin.ruby_renderer import RubyRenderer
+from .answer_script import AnswerScript
 from .cantonese_cleaner import CantoneseCleaner
 from .cantonese_dictionary import CantoneseDictionary
 from .cantonese_lookup import CantoneseLookup
@@ -31,6 +32,11 @@ class Cantonese:
         """``text`` in the characters you chose."""
         return self.dictionary.simplified(text) if simplified else text
 
-    def ruby_html(self, text: str, simplified: bool) -> str:
-        """The text with jyutping above it."""
-        return RubyRenderer(lambda text: self.annotator.annotate(text, simplified)).render(text)
+    def ruby_html(self, text: str, simplified: bool, dropped=None, **marks) -> str:
+        """The text with jyutping above it. ``RubyRenderer.render`` explains the rest."""
+        renderer = RubyRenderer(lambda text: self.annotator.annotate(text, simplified))
+        return renderer.render(text, dropped, **marks)
+
+    def script_of(self, answer: str) -> AnswerScript:
+        """For showing the corrections of ``answer``."""
+        return AnswerScript(self, answer)

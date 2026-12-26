@@ -9,7 +9,12 @@ Most of these can also be changed with the gear in the panel, or by using it.
 - **write_ahead**: write texts by itself, for the card you are on and the next one. Pauses while you go through cards quickly.
 - **southern**: prefer the everyday wording of southern China over northern wording, for example 番茄 rather than 西红柿.
 - **cantonese**: also show the model answer in Cantonese with jyutping: `off`, `traditional` or `simplified` (characters).
-- **show_pinyin**, **panel_open**: panel settings.
+- **show_pinyin**: `true`, `false`, or `"blur"` to see it only where you point.
+- **show_model_pinyin**, **show_jyutping**: the same for the model answer and the Cantonese. `null` follows show_pinyin.
+- **read_aloud**: show buttons that read Mandarin aloud. Asks before it downloads a voice.
+- **read_aloud_speed**: 1, 0.75 or 0.5.
+- **keep_audio**: keep the sentences it has read on your computer, up to 100 MB.
+- **panel_open**: whether the panel is showing.
 - **hover_on_cards**: dictionary hover on your cards after the answer is shown.
 - **card_fields**, **cards_off**: the choices you made with **Wrong word?** in the panel. Other cards are worked out automatically.
 - **known_words_search**: an Anki search limiting which studied words count as learned. Empty means your whole collection.

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import time
 from collections.abc import Callable
 
 from aqt import mw
@@ -21,10 +22,12 @@ from ..gemini.gemini_error import GeminiError
 from ..gemini.model_usage import USAGE_FILE, ModelUsage
 from ..gemini.prompts import DIFFICULTIES
 from ..gemini.tutor import Tutor
+from ..mandarin.er_ending import ErEnding
 from ..mandarin.mandarin import Mandarin
 from ..practice.passage_store import PassageStore
 from ..practice.practice_session import PracticeSession
 from ..settings.settings import Settings
+from .answer_checker import AnswerChecker
 from .background_tasks import BackgroundTasks
 from .cantonese_version import CantoneseVersion
 from .new_word_list import NewWordList
@@ -33,6 +36,8 @@ from .panel_dock import PanelDock
 from .panel_state import PanelState
 from .panel_web_view import PanelWebView
 from .passage_writer import PassageWriter
+from .read_aloud import ReadAloud
+from .retries import Retries
 
 
 class TutorPanel:
@@ -47,8 +52,8 @@ class TutorPanel:
 
         self.session = PracticeSession()
         self.locked = True  # the card's answer is still hidden
+        self.is_closed = False
         self.reopen_card = 0  # card whose answer Anki is about to hide by refreshing
-        self.job = 0  # results of older jobs are ignored
         self.difficulty = self._saved_difficulty()
 
         self.passage_store = PassageStore()
@@ -66,7 +71,10 @@ class TutorPanel:
         self.new_word_list = NewWordList(mandarin, card_finder, self.new_word_cards)
 
         self.passage_writer = PassageWriter(self)
+        self.answer_checker = AnswerChecker(self)
+        self.retries = Retries(self)
         self.cantonese_version = CantoneseVersion(self, cantonese, settings)
+        self.read_aloud = ReadAloud(self)
         self.commands = PanelCommands(self)
         self.state = PanelState(self)
         self._open_window(on_close)
@@ -86,8 +94,11 @@ class TutorPanel:
         mw.resizeDocks([self.dock], [430], Qt.Orientation.Horizontal)
 
     def close(self) -> None:
-        self.job += 1
-        self.session.note_id = 0  # texts still being written are saved but not shown
+        self.is_closed = True
+        self.retries.cancel_all()
+        self.read_aloud.close()
+        self.session = PracticeSession()  # what Gemini still sends is saved but not shown
+        self.passage_store.save_if_changed()
         mw.removeDockWidget(self.dock)
         self.web.cleanup()
         self.dock.deleteLater()
@@ -95,8 +106,11 @@ class TutorPanel:
     @property
     def work(self) -> str:
         """What this card is waiting for: "create", "check", "key" or nothing."""
-        writing = self.passage_writer.is_writing(self.session.note_id)
-        return self.session.waiting or ("create" if writing else "")
+        if self.session.checking_key:
+            return "key"
+        if self.answer_checker.is_checking(self.session.passage):
+            return "check"
+        return "create" if self.passage_writer.is_writing(self.session.note_id) else ""
 
     @property
     def vocabulary_here(self) -> Vocabulary:
@@ -110,7 +124,6 @@ class TutorPanel:
         note = card.note()
         self.locked = locked
         if note.id != self.session.note_id:
-            self.job += 1
             self._start_session(note.id, *self.note_type_fields.read(note))
             self.passage_writer.next_card()
         self.passage_writer.write_ahead(card)
@@ -118,11 +131,30 @@ class TutorPanel:
 
     def _start_session(self, note_id: int, word: str, meaning: str) -> None:
         """Open the last text saved for the note, if there is one."""
+        self.passage_store.save_if_changed()  # your work on the card before
         saved = self.passage_store.for_word(note_id, word)
-        self.session = PracticeSession(note_id, word, meaning, saved[-1] if saved else None)
+        self.session = PracticeSession(note_id, word, meaning)
+        self.open_passage(saved[-1] if saved else None)
 
-    def open_passage(self, passage: dict) -> None:
+    def open_passage(self, passage: dict | None) -> None:
+        """Show a text, with your work on it if you hadn't finished that today."""
+        self.use_chosen_words(passage)
         self.session = self.session.with_passage(passage)
+        self.session.error = error = self.retries.error_for(self.session)
+        is_refused = bool(error) and error["where"] == "check"
+        is_waiting = is_refused or self.answer_checker.is_checking(passage)
+        self.session.resume(mw.col.sched.today, self.mandarin, self.cantonese, is_waiting)
+
+    def use_chosen_words(self, passage: dict | None) -> None:
+        """Bring a text from before you chose southern Mandarin into line."""
+        if passage and self.settings.get("southern"):
+            if ErEnding.remove_from(passage, passage.get("word", self.session.word)):
+                self.passage_store.save_later()
+
+    def keep_work(self) -> None:
+        """Call this when you have typed, asked for help or been marked."""
+        self.session.keep(mw.col.sched.today)
+        self.passage_store.save_later()
 
     def keep_answer(self) -> None:
         """Anki hides the answer after a change to your cards: show it again."""
@@ -148,7 +180,6 @@ class TutorPanel:
         if card and card.nid == self.session.note_id:
             word, self.session.meaning = self.note_type_fields.read(card.note())
             if word != self.session.word:
-                self.job += 1
                 self.passage_writer.forget_prepared()
                 self._start_session(card.nid, word, self.session.meaning)
         self.render()
@@ -179,15 +210,18 @@ class TutorPanel:
             return
         fix = error.kind if expected else ""
         if fix == "daily":
-            text += (
-                " You can still compare with the model answer."
-                if kind == "check"
-                else " Try again tomorrow."
-            )
+            text += f" They reset at {ModelUsage.next_reset():%H:%M}."
+            if kind == "check":
+                text += " You can still compare with the model answer."
+        if fix == "minute":
+            text = "Rate limited by Google."
         action = "check your answer" if kind == "check" else "write a text"
         title = f"Couldn't {action}."
         self.session.error = {"where": kind, "title": title, "text": text, "fix": fix}
+        if fix == "minute":
+            self.session.error |= {"until": time.time() + error.wait, "waiting": False}
         self.render()
 
     def render(self) -> None:
         self.web.eval(f"gct.render({json.dumps(self.state.to_page())});")
+        self.read_aloud.prepare()

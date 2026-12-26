@@ -1,13 +1,13 @@
 import unittest
 
 from gemini_chinese_tutor.practice.feedback import Feedback
-from tests.dictionaries import MANDARIN
+from tests.dictionaries import CANTONESE, MANDARIN
 
 PASSAGE = {"english": "I bought a book.", "chinese": "我买了一本书。", "readings": []}
 
 
 def page(answer, **reply):
-    return Feedback(answer, reply, PASSAGE, MANDARIN).to_page()
+    return Feedback(answer, reply, PASSAGE, MANDARIN, CANTONESE).to_page()
 
 
 class Verdict(unittest.TestCase):

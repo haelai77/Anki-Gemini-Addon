@@ -54,13 +54,18 @@ If it picked the wrong word, click **Wrong word?** and choose another. If you se
   characters crossed out. Different wording is fine if it is correct.
 - **Gives tips for sounding natural.** Even when your answer is right, you may get a tip on what
   people say in everyday speech. [See an example](#tips-for-sounding-natural)
+- **Helps when you're stuck.** Hints give you some words first, then how each sentence starts.
 - **Works beside your reviews.** Texts can be written while you look at the question, so they are
-  often ready when you show the answer.
+  often ready when you show the answer. Leave halfway, and your answer is still there when you come back.
+  Try a text again whenever you like.
 - **Works with your own cards.** It finds the Chinese word and its meaning by itself.
 - **Looks up any word.** Point at a Chinese word for its pinyin and meaning, even in the answer you're typing.
+- **Reads aloud, if you like.** Hear the sentences with the pinyin you see, and jump to any
+  word. The voice is a free download that runs on your computer. Mandarin only.
 - **Speaks southern Mandarin, if you prefer.** Turn it on for the everyday wording of southern
   China, for example 番茄 rather than 西红柿.
-- **Shows Cantonese too, if you like.** Turn it on to see the model answer in Cantonese with jyutping.
+- **Shows Cantonese too, if you like.** Turn it on to see the model answer in Cantonese with jyutping. Or
+  just answer in Cantonese, and it is marked as Cantonese.
 - **Knows your decks.** Meet a new word you already have a card for, and it shows you the deck
   instead of adding a second card.
 - **Is open about doubt.** Orange pinyin means the reading is a guess.
@@ -68,14 +73,14 @@ If it picked the wrong word, click **Wrong word?** and choose another. If you se
 
 ## See it
 
-![A card on the left. On the right, the learner's Chinese is marked "Not quite: 3 things to fix", with moved, extra and missing words shown and explained.](docs/images/corrections.png)
+![A card on the left. On the right, the learner's Chinese is marked "Not quite: 3 fixes", with moved, extra and missing words shown and explained.](docs/images/corrections.png)
 
 ### Tips for sounding natural
 
 Under your corrections there may be a **Tip**: something useful to know that isn't a mistake. Here
 买一些水果 is correct, and the tip says people often say 买点水果 instead.
 
-![An answer marked "Nearly right: 1 thing to fix", with 会 changed to 要. Below it, outlined, is the tip: In everyday speech, people often say 买点水果 instead of 买一些水果 to sound more natural.](docs/images/tip.png)
+![An answer marked "Nearly right: 1 fix", with 会 changed to 要. Below it is the tip: In everyday speech, people often say 买点水果 instead of 买一些水果 to sound more natural.](docs/images/tip.png)
 
 *The orange outline is only in this picture.*
 
@@ -141,6 +146,15 @@ yourself in the settings. [More about HSK levels](docs/USER_GUIDE.md#settings)
 <summary><b>See what to fix, and other ways to say it</b></summary>
 
 ![The same corrections, with the model answer and another natural way to say it below](docs/images/model-answer.png)
+
+</details>
+
+<details>
+<summary><b>Listen, and jump to a word</b></summary>
+
+![A sentence being read aloud, with its sound drawn as a wave on a bar below. The mouse points at the bar, and the character said there is lit up in bright yellow-green](docs/images/listen.gif)
+
+[How to turn it on](docs/USER_GUIDE.md#practise-a-card)
 
 </details>
 
@@ -214,6 +228,7 @@ python -m unittest discover -s tests    # run the tests (needs requests)
 | [`collection/`](gemini_chinese_tutor/collection/README.md) | Your cards: the word on each, the words you know, your level, adding new words |
 | [`gemini/`](gemini_chinese_tutor/gemini/README.md) | Prompts, the choice of model, and free limits |
 | [`mandarin/`](gemini_chinese_tutor/mandarin/README.md), [`cantonese/`](gemini_chinese_tutor/cantonese/README.md) | Pinyin, jyutping and meanings |
+| [`speech/`](gemini_chinese_tutor/speech/README.md) | Reading Mandarin aloud |
 | [`settings/`](gemini_chinese_tutor/settings/README.md) | Your settings |
 | [`vendor/`](gemini_chinese_tutor/vendor/README.md) | Other people's packages and dictionaries |
 
@@ -235,6 +250,10 @@ includes [ToJyutping](https://github.com/CanCLID/ToJyutping) (BSD) with word dat
 [rime-cantonese](https://github.com/rime/rime-cantonese) (CC BY 4.0), and a dictionary file derived
 from [CC-Canto](https://cantonese.org/) (CC BY-SA 3.0) and CC-CEDICT. Their notices
 are in `gemini_chinese_tutor/vendor/licenses`.
+
+The voice is not part of the add-on. If you ask for it, it is downloaded from its makers:
+[MeloTTS](https://huggingface.co/myshell-ai/MeloTTS-Chinese) (MIT), in the form made by
+[sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx), and [ONNX Runtime](https://onnxruntime.ai/) (MIT).
 
 </details>
 

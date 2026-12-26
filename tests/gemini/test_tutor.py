@@ -38,6 +38,15 @@ class Cantonese(unittest.TestCase):
         self.assertNotIn("cantonese", sent["schema"]["properties"])
         self.assertNotIn("Cantonese", sent["prompt"])
 
+    def test_an_answer_in_it_brings_a_model_answer_if_there_is_none(self):
+        client = mock.Mock()
+        client.ask.return_value = ({"verdict": "correct"}, "m")
+        for model_answer in ("", "你好呀。"):
+            Tutor(client).check_cantonese("Hi.", "你好。", model_answer, "你好。")
+            system, prompt, schema = client.ask.call_args.args
+            self.assertIn("Cantonese tutor", system)
+            self.assertEqual("cantonese" in schema["properties"], not model_answer)
+
     def test_comes_with_the_text(self):
         found, sent = self.ask(cantonese=True)
         self.assertEqual(found["cantonese"], "你好呀。")

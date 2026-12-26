@@ -8,6 +8,7 @@ from ..collection.new_word_cards import NewWordCards
 from ..collection.owned_card import OwnedCard
 from ..collection.owned_card_finder import OwnedCardFinder
 from ..collection.vocabulary import Vocabulary
+from ..mandarin.er_ending import ErEnding
 from ..mandarin.mandarin import Mandarin
 
 
@@ -86,12 +87,12 @@ class NewWordList:
             self._owned_cards.clear()
         if word not in self._owned_cards:
             card = mw.reviewer.card
-            self._owned_cards[word] = self._card_finder.find(
-                mw.col,
-                word,
-                [reading["pinyin"] for reading in (likely, *likely["others"])],
-                near=mw.col.decks.name(card.odid or card.did) if card else "",
-            )
+            near = mw.col.decks.name(card.odid or card.did) if card else ""
+            readings = [reading["pinyin"] for reading in (likely, *likely["others"])]
+            found = self._card_finder.find(mw.col, word, readings, near)
+            if not found and (longer := ErEnding.longer_form(word)):  # a card for 一会儿 will do
+                found = self._card_finder.find(mw.col, longer, [], near)
+            self._owned_cards[word] = found
         return self._owned_cards[word]
 
     def _describe_card(self, owned: OwnedCard) -> dict:

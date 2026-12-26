@@ -13,6 +13,7 @@ rules, never from AI. Where they can't tell, the reading is marked as a guess an
 | `syllable.py` | `Syllable` | One character with its reading. Also says what counts as a Chinese character |
 | `pinyin_spelling.py` | `PinyinSpelling` | Tone marks, tone numbers, and whether something is pinyin at all |
 | `pinyin_cleaner.py` | `PinyinCleaner` | Removes pinyin that Gemini wrote itself |
+| `er_ending.py` | `ErEnding` | Takes the northern 儿 off words such as 一会儿, for southern Mandarin |
 | `ruby_renderer.py` | `RubyRenderer` | HTML with the reading above each character |
 | `word_lookup.py` | `WordLookup` | What the popup says about a word |
 

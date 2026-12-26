@@ -1,7 +1,8 @@
 # Privacy
 
 The add-on has no server and collects nothing. The author never sees your key, cards or answers.
-It talks only to Google's Gemini API, using your key.
+It talks only to Google's Gemini API, using your key. The one exception is the voice for reading aloud,
+which is downloaded if you ask for it.
 
 ## What is sent to Google
 
@@ -9,14 +10,20 @@ It talks only to Google's Gemini API, using your key.
 | --- | --- |
 | **You save a key** | The key, to check that it works |
 | **A text is written** | The card's word and meaning, every Chinese word you have studied in Anki, your HSK level, and earlier texts for that card |
-| **A Cantonese version is added to an older text**, if you turned Cantonese on | The English text and the model answer |
-| **You check an answer** | The English text, the model answer, your answer and your HSK level |
+| **A Cantonese version is added to an older text**, if Cantonese is on or you answered in it | The English text and the model answer |
+| **You check an answer** | The English text, the model answer, your answer and, for Mandarin, your HSK level |
 
 **Write texts automatically** is on by default. Once you have saved a key, it sends the information in
 the second row for each card you review that has no saved text yet, and for the next one, without a
 click. It pauses while you go through cards quickly. You can turn it off in the panel. Hiding the panel stops it too.
 
-Point-at-a-word lookups, pinyin and jyutping work on your computer and send nothing.
+Point-at-a-word lookups, pinyin, jyutping and reading aloud work on your computer and send nothing.
+
+## The voice for reading aloud
+
+Nothing is downloaded until you click **Download the voice**. Then its files come from Hugging Face and
+PyPI, which see your internet address, as any website does. They don't see your cards or texts. After
+that, sentences are spoken on your computer, without internet.
 
 ## What Google does with it
 
@@ -26,9 +33,13 @@ anything private into your answers.
 
 ## What is stored on your computer
 
-Your key, settings, texts and request counts are kept in Anki's add-ons folder. The key is not
-encrypted. Words you add become normal Anki cards, so they sync to AnkiWeb if you use it.
+Your key, settings, texts, your answers with their corrections, and request counts are kept in Anki's
+add-ons folder. The key is not encrypted. Words you add become normal Anki cards, so they sync to AnkiWeb if you use it.
 
-Deleting the add-on in Anki removes everything except those cards, but the files may stay in your
+The voice, if you downloaded it, is in the folder `gemini_chinese_tutor_voice` in Anki's data folder. The
+audio it has made is next to it in `gemini_chinese_tutor_audio`, up to 100 MB, unless you untick **Keep
+audio**. To remove both, click **Delete the voice** in the settings before you delete the add-on.
+
+Deleting the add-on in Anki removes everything else except those cards, but the files may stay in your
 Recycle Bin until you empty it. To make the key useless, delete it in
 [Google AI Studio](https://aistudio.google.com/apikey).

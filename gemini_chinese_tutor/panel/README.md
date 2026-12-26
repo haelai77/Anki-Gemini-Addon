@@ -9,11 +9,14 @@ draw. Everything here needs Anki.
 | `panel_commands.py` | `PanelCommands` | Carries out clicks: the page's `gct:check:…` calls `_on_check` |
 | `panel_state.py` | `PanelState` | Collects everything the page draws |
 | `passage_writer.py` | `PassageWriter` | Has texts written: on request, and ahead of time for this card and the next, unless you go through cards quickly |
+| `answer_checker.py` | `AnswerChecker` | Has your answers marked, and saves the corrections with the text |
+| `retries.py` | `Retries` | Sends a request again when Google's limit per minute is over, if you asked for that |
+| `read_aloud.py` | `ReadAloud` | Has the voice downloaded when you ask for it, makes the sound while you practise, and sends it to the page |
 | `cantonese_version.py` | `CantoneseVersion` | The Cantonese version of the model answer |
 | `new_word_list.py` | `NewWordList` | The new words in a text, and the cards you have for them |
 | `background_tasks.py` | `BackgroundTasks` | Runs requests to Gemini while you carry on |
 | `panel_dock.py` | `PanelDock` | The window part that holds the panel |
-| `panel_web_view.py` | `PanelWebView` | The web page in it |
+| `panel_web_view.py` | `PanelWebView` | The web page in it, which may play sound |
 
 ## How a click is handled
 
@@ -22,8 +25,8 @@ and calls `TutorPanel.render`. That sends the whole of `PanelState.to_page` to `
 
 ## Connections
 
-This folder joins the others together: `mandarin`, `cantonese`, `gemini`, `collection`, `practice` and
-`settings`. Only `addon.py` uses it. Its page is in [`web`](../web/README.md).
+This folder joins the others together: `mandarin`, `cantonese`, `gemini`, `collection`, `practice`,
+`speech` and `settings`. Only `addon.py` uses it. Its page is in [`web`](../web/README.md).
 
 ## Where to start
 

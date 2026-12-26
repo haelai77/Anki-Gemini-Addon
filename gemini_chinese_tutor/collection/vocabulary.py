@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections.abc import Set
 
 from ..mandarin.cedict import Cedict
+from ..mandarin.er_ending import ErEnding
 from ..mandarin.pinyin_annotator import PinyinAnnotator
 
 NUMBERS = "一二两三四五六七八九十百千万零半第几"
@@ -18,9 +19,6 @@ SHORT_FOR = {
     "帮": ("帮忙", "帮助"),
     "忘": ("忘记",),
     "周": ("星期",),
-    "一点": ("一点儿",),
-    "一会": ("一会儿",),
-    "玩": ("玩儿",),
 }
 
 
@@ -43,7 +41,7 @@ class Vocabulary:
         known = self.words
         if word in known or word in GLUE or all(char in NUMBERS for char in word):
             return True
-        if any(full in known for full in SHORT_FOR.get(word, ())):
+        if any(full in known for full in (ErEnding.longer_form(word), *SHORT_FOR.get(word, ()))):
             return True
         if len(word) > 1 and word[-1] == "的" and self.is_known(word[:-1]):  # 真的
             return True

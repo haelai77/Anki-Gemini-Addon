@@ -16,12 +16,14 @@ SLOW = 25  # seconds to wait for one model before trying the next
 # Texts written before you ask for them leave models with fewer free requests a day alone,
 # so that those are there for marking and for the texts you do ask for.
 PLENTY = 100
+PAUSE = 60  # seconds to leave a model alone after too many requests, if Google gives no time
+LONGEST_PAUSE = 600
 
 MODELS_URL = "https://generativelanguage.googleapis.com/v1beta/models?pageSize=1"
 URL = "https://generativelanguage.googleapis.com/v1beta/models/{}:generateContent"
 
 DAILY = "Today's free Gemini requests are used up."
-MINUTE = "Free limit reached for now. Try again in a minute."
+MINUTE = "Rate limited by Google. Try again in a minute."
 OFFLINE = "Couldn't reach Google. Check your internet connection."
 UNKNOWN = "unknown error"
 BAD_KEY = "Google didn't accept this key. Copy the whole key again, or create a new one."
@@ -90,7 +92,18 @@ class GeminiClient:
                 problem = str(error) or problem
         if all(map(self.usage.is_used_up, self.models)):
             raise GeminiError(DAILY, "daily")
-        raise GeminiError(problem or MINUTE)
+        wait = 0 if problem else self._seconds_until_free()
+        raise GeminiError(problem or MINUTE, "minute" if wait else "", wait)
+
+    def _seconds_until_free(self) -> float:
+        """How long until one of your models has room again, going by its limit per minute."""
+        now = time.time()
+        free_at = [
+            self._blocked.get(model, (0,))[0]
+            for model in self.models
+            if not self.usage.is_used_up(model)
+        ]
+        return max(min(free_at, default=0) - now, 0)
 
     def _has_plenty(self, model: str) -> bool:
         limit = self.usage.daily_limit(MODELS_BY_ID[model]) if model in MODELS_BY_ID else None
@@ -145,7 +158,7 @@ class GeminiClient:
             daily, limit = _daily_limit(response)
             if daily:
                 self.usage.mark_used_up(model, limit)
-            raise _TryNextModel("", 60)
+            raise _TryNextModel("", _pause_asked_for(response))
         if status == 404:
             raise _TryNextModel(f"Gemini does not know the model '{model}'.", 24 * 3600)
         if status >= 500:
@@ -175,6 +188,12 @@ def _parsed_reply(response: requests.Response) -> dict:
     if not isinstance(reply, dict):
         raise _TryNextModel("Gemini sent an unexpected answer. Try again.", 0)
     return reply
+
+
+def _pause_asked_for(response: requests.Response) -> float:
+    """How many seconds Google says to wait after too many requests."""
+    found = re.search(r'"retryDelay":\s*"(\d+(?:\.\d+)?)s"', response.text)
+    return min(float(found[1]) + 1, LONGEST_PAUSE) if found else PAUSE
 
 
 def _daily_limit(response: requests.Response) -> tuple[bool, int | None]:

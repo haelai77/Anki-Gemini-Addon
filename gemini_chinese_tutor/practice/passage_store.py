@@ -20,6 +20,7 @@ class PassageStore:
             self._passages: dict[str, list[dict]] = json.loads(file.read_text(encoding="utf-8"))
         except (OSError, ValueError):
             self._passages = {}
+        self._changed = False  # since the last save
 
     def all_for(self, note_id: int) -> list[dict]:
         return self._passages.get(str(note_id), [])
@@ -34,6 +35,14 @@ class PassageStore:
         self._passages[str(note_id)] = [*self.all_for(note_id), passage][-KEEP:]
         self.save()
 
+    def save_later(self) -> None:
+        """One of the texts has changed, but not so much that it has to be saved at once."""
+        self._changed = True
+
+    def save_if_changed(self) -> None:
+        if self._changed:
+            self.save()
+
     def save(self) -> None:
         """Call this after changing one of the texts."""
         self.file.parent.mkdir(exist_ok=True)
@@ -42,6 +51,7 @@ class PassageStore:
         for _ in range(5):
             try:
                 temporary.replace(self.file)
+                self._changed = False
                 return
             except PermissionError:  # Windows: a virus scanner may have it open for a moment
                 time.sleep(0.05)

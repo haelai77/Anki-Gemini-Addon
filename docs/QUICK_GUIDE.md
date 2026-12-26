@@ -24,7 +24,7 @@ wrong one, click **Wrong word?** next to it and choose another.
 ![Typing a Chinese answer, clicking Check, reading the corrections, and pointing at words for their pinyin and meaning](images/practice.gif)
 
 1. Show a card's answer. If there is no text yet, click **Practise**.
-2. Translate the English into Chinese and click **Check**.
+2. Translate the English into Chinese and click **Check**. If you're stuck, click **Hint**.
 3. Read what to fix. Click **New text** for another one.
 
 ## Read the result
@@ -36,7 +36,13 @@ wrong one, click **Wrong word?** next to it and choose another.
 | **Orange pinyin** | The add-on isn't sure of this reading |
 | **Orange underline** | A word you haven't studied |
 
-Point at any Chinese word to see its pinyin and meaning, even in the answer you're typing.
+Point at any Chinese word to see its pinyin and meaning, even in the answer you're typing. To test
+yourself, set **Pinyin** beside the answer to **Blur**: it clears where you point.
+
+## Hear it
+
+Click the play button under a Chinese sentence. The first time, it asks before downloading a voice (189 MB).
+After that, click any character in the sentence to hear it from there.
 
 ## Make it easier or harder
 
@@ -55,7 +61,7 @@ words*.
 | No panel | Press **Ctrl+Shift+G** while you review |
 | Wrong word | Click **Wrong word?** and choose another |
 | **Couldn't tell which word to practise** | Click **Choose the word** |
-| Free limit reached | Wait a minute, or tick another model in the settings (the gear) |
+| Rate limited by Google | Click **Retry in … s** to have it sent when the time is up, or tick another model in the settings (the gear) |
 | Key not accepted | Copy the whole key again |
 
 [More help](USER_GUIDE.md#solve-problems)

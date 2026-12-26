@@ -16,6 +16,7 @@ exception is `gemini/prompts.py`, which holds only the texts sent to Gemini.
 | [`gemini/`](../gemini_chinese_tutor/gemini/README.md) | Requests to Google, prompts, models and limits |
 | [`mandarin/`](../gemini_chinese_tutor/mandarin/README.md) | Pinyin and meanings |
 | [`cantonese/`](../gemini_chinese_tutor/cantonese/README.md) | Jyutping and meanings |
+| [`speech/`](../gemini_chinese_tutor/speech/README.md) | Reading Mandarin aloud |
 | [`settings/`](../gemini_chinese_tutor/settings/README.md) | Your settings |
 | [`web/`](../gemini_chinese_tutor/web/README.md) | The panel's page and the word popup |
 | [`vendor/`](../gemini_chinese_tutor/vendor/README.md) | Other people's packages and dictionaries |
@@ -39,6 +40,9 @@ flowchart LR
         PanelCommands["PanelCommands"]
         PanelState["PanelState"]
         PassageWriter["PassageWriter"]
+        AnswerChecker["AnswerChecker"]
+        Retries["Retries"]
+        ReadAloud["ReadAloud"]
         CantoneseVersion["CantoneseVersion"]
         NewWordList["NewWordList"]
         BackgroundTasks["BackgroundTasks"]
@@ -49,6 +53,13 @@ flowchart LR
         PassageStore["PassageStore"]
         Feedback["Feedback"]
         AnswerComparer["AnswerComparer"]
+        Hints["Hints"]
+    end
+
+    subgraph speech["speech"]
+        SpokenText["SpokenText"]
+        SpeechEngine["SpeechEngine"]
+        VoiceFiles["VoiceFiles"]
     end
 
     subgraph collection["collection"]
@@ -75,6 +86,7 @@ flowchart LR
 
     Settings["settings: Settings"]
     Vendor["vendor: dictionaries, jieba, pypinyin, ToJyutping"]
+    HuggingFace["Hugging Face and PyPI"]
 
     Anki --> Addon
     Addon --> TutorPanel
@@ -87,6 +99,9 @@ flowchart LR
     TutorPanel --> PanelCommands
     TutorPanel --> PanelState
     TutorPanel --> PassageWriter
+    TutorPanel --> AnswerChecker
+    TutorPanel --> Retries
+    TutorPanel --> ReadAloud
     TutorPanel --> CantoneseVersion
     TutorPanel --> NewWordList
     TutorPanel --> BackgroundTasks
@@ -96,8 +111,14 @@ flowchart LR
     TutorPanel --> NoteTypeFields
     TutorPanel --> Tutor
 
-    PanelCommands --> Feedback
-    PanelCommands --> AnswerComparer
+    AnswerChecker --> Feedback
+    AnswerChecker --> AnswerComparer
+    AnswerChecker --> Cantonese
+    ReadAloud --> SpokenText
+    ReadAloud --> SpeechEngine
+    ReadAloud --> VoiceFiles
+    SpokenText --> Mandarin
+    VoiceFiles -->|"once, if you ask"| HuggingFace
     PanelState --> AnswerComparer
     CantoneseVersion --> Cantonese
     NewWordList --> OwnedCardFinder
@@ -106,8 +127,10 @@ flowchart LR
     BackgroundTasks --> GeminiClient
 
     PracticeSession --> Feedback
+    PracticeSession --> Hints
     Feedback --> AnswerComparer
     Feedback --> Mandarin
+    Feedback --> Cantonese
     Feedback --> GeminiModel
 
     Learner --> Vocabulary
@@ -181,11 +204,13 @@ sequenceDiagram
 
 - **Threads.** Requests to Google run in threads of their own (`BackgroundTasks`). Results come back on
   Anki's main thread. A result for a card you have left is saved or dropped, never shown on the wrong card.
+- **Reading aloud.** The voice runs in a thread of its own and is kept in Anki's data folder, not in the
+  add-on's: Windows can't replace a program that is in use, which would stop updates.
 - **Loading.** The dictionaries take a second or two. They are loaded in the background when your profile
   opens, or else when first needed.
 - **Your files.** `user_files/` holds the saved texts and today's request counts. Anki keeps it when the add-on is
   updated, and `build.py` leaves it out of the install file.
 - **Imports.** Inside the package they must be relative (`from ..mandarin.cedict import Cedict`), because
   AnkiWeb installs the add-on in a folder with a number for a name.
-- **Without Anki.** `mandarin`, `cantonese`, `gemini`, `practice` and most of `collection` can be imported on their
+- **Without Anki.** `mandarin`, `cantonese`, `gemini`, `practice`, `speech` and most of `collection` can be imported on their
   own. That is how the tests run.

@@ -89,12 +89,23 @@ Here is the whole thing, with the waiting time shortened:
 
 ![Typing a Chinese answer, clicking Check, reading the corrections, and pointing at words for their pinyin and meaning](images/practice.gif)
 
-If you're stuck, **Show model answer** gives you the model answer without marking:
+If you're stuck, click **Hint** to see some words you could use. **Another hint** shows how each
+sentence starts. Point at a word for its meaning. Hints use none of your Gemini requests.
+
+![Two hints below the answer box: words you could use, and the first words of each sentence](images/hint.png)
+
+**Show model answer** gives you the whole model answer without marking:
 
 ![The model answer and new words, shown below an empty answer box](images/show-answer.png)
 
-Texts are saved, so when you come back to a card you see its last one. Your answers and their
-corrections are not kept.
+Texts are saved, so when you come back to a card you see its last one. The last five are kept for
+each card: use **Previous text** and **Next text** under the level list to go through them.
+
+Your answer and its corrections are saved too. If you had only typed half of it, it is still there when
+you come back the same day. Once it is marked, or on a later day, the box is empty so that you can try
+the text again, and **Show my last answer** brings your answer and its corrections back.
+
+To start again straight away, click **↻** at the top.
 
 </details>
 
@@ -143,6 +154,28 @@ From question to answer, with the waiting time shortened:
 </details>
 
 <details>
+<summary><b>Listen to the Chinese</b></summary>
+
+Click the play button under the model answer, your corrected answer or the other way to say it.
+
+The first time, the panel asks before it downloads a voice (189 MB). After that it works without internet.
+The sound is made on your computer once you start on a text, so it is usually ready when you click.
+
+![A sentence being read aloud, with its sound drawn as a wave on a bar below. The mouse points at the bar, and the character said there is lit up in bright yellow-green](images/listen.gif)
+
+- **Click a character in the text** to hear it from there. This works once the voice is downloaded.
+- **The bar** draws the sound as a wave, with a blue line where you are. Point at it, and the character said
+  there lights up. Point at a character, and a line on the bar shows where it is said. You can also click or
+  drag on the bar. With the keyboard, **←** and **→** go word by word.
+- **It says the pinyin you see**, with the tones people use in speech: 你好 is said *ní hǎo*. If the
+  pinyin is orange, both can be wrong.
+- **Speed:** choose 1×, 0.75× or 0.5× under the play button. It works while a sentence is playing, and is
+  remembered.
+- It speaks Mandarin only, not Cantonese.
+
+</details>
+
+<details>
 <summary><b>Keyboard shortcuts</b></summary>
 
 | Keys | Action |
@@ -164,7 +197,7 @@ From question to answer, with the waiting time shortened:
 | --- | --- |
 | **Highlighted characters** | Added, or put in place of what you wrote |
 | **Crossed-out characters** | You wrote these, and they should go. A word in the wrong place is crossed out there and highlighted where it belongs |
-| **Numbered notes** | What you wrote (underlined in red) → what is better, and why |
+| **Notes below** | What you wrote (crossed out) → what is better, and why |
 | **Tip** | Something useful that isn't a mistake, such as a more natural way to say it. [See an example](../README.md#tips-for-sounding-natural) |
 | **Characters underlined in orange**, in the model answer | A word you haven't studied |
 | **Orange pinyin** | A guess. See [Look up and add words](#look-up-and-add-words) |
@@ -188,12 +221,29 @@ Gemini decides which one you get.
 
 **Nearly right.** Usually small mistakes.
 
-![An answer marked "Nearly right: 1 thing to fix"](images/nearly-right.png)
+![An answer marked "Nearly right: 1 fix"](images/nearly-right.png)
 
 **Not quite.** Usually the meaning is wrong, something important is missing, or there are several
 mistakes, as in the first example above.
 
 To try again, edit your answer and click **Check again**.
+
+</details>
+
+<details>
+<summary><b>Answer in Cantonese</b></summary>
+
+Just type in Cantonese. There is nothing to turn on: the add-on sees it from words such as 唔, 喺 and 嘅, and
+your answer is marked as Cantonese.
+
+![An answer in Cantonese, corrected with jyutping, and the Cantonese model answer above the Mandarin one](images/cantonese-answer.png)
+
+- The corrections and the model answer come with jyutping. The Mandarin model answer is still there, below it.
+- Traditional and simplified characters are both fine, and so are the usual spellings, such as 黎 for 嚟.
+  You get your corrections in the characters you typed.
+- Mandarin words in a Cantonese sentence, such as 我們 for 我哋, are corrected.
+- If you mix both, or the sentence could be either, such as 你好, it is marked as Mandarin.
+- There is no play button for it, because the voice only speaks Mandarin.
 
 </details>
 
@@ -220,7 +270,8 @@ The last line tells you which Gemini models wrote the text and marked your answe
   of the syllables in a collection of recorded Hong Kong conversations, which was also used to
   improve it. Many words have more than one accepted reading.
 - **Tone changes** in speech aren't shown. 一 is always yī and 不 is always bù, although 一个 is said
-  *yí gè*.
+  *yí gè*. When you listen, you do hear them.
+- **The voice** is made by a computer. It gets the right syllables and tones, but its rhythm isn't always natural.
 
 </details>
 
@@ -365,10 +416,17 @@ Choose 1 to 6. Texts already written, often including the next card's, keep thei
 </details>
 
 <details>
-<summary><b>Show pinyin</b></summary>
+<summary><b>Pinyin</b></summary>
 
-Untick it to hide the pinyin above Chinese sentences. You can still point at a word to see it. With
-Cantonese on, this hides the jyutping too.
+Choose what happens to the pinyin above Chinese sentences:
+
+- **Show:** it is always there.
+- **Blur:** it is blurred until you point at a character, in the sentence or on the bar for listening.
+- **Hide:** it is gone, but you can still point at a word for its pinyin and meaning.
+
+This sets it for every sentence, and for the jyutping too if Cantonese is on. The switches in the panel set
+it for one kind of sentence each: your corrected answer, the model answer, and the Cantonese. So you can
+blur one and keep the others. If they differ, the settings say **Different ones**.
 
 </details>
 
@@ -388,6 +446,9 @@ wording. It is still standard Mandarin, not Cantonese, and it is off by default.
 
 - It changes the model answers of new texts, and what the feedback suggests as more natural. Click
   **New text** to replace a text you already have.
+- The add-on itself takes off the northern 儿, also in texts you already have: 一会儿, 一点儿 and 玩儿 become
+  一会, 一点 and 玩, and 哪儿, 这儿 and 那儿 become 哪里, 这里 and 那里. If you have a card for 一会儿, it
+  counts for 一会 too.
 - Both kinds of word count as correct in your answers, whether it is on or off.
 - If the word on your card is a northern one, such as 西红柿, the text still uses it.
 - With **Words I know**, a southern word can appear if you have studied the northern one. It is marked
@@ -403,10 +464,35 @@ the second Mandarin answer. Choose **Traditional** or **Simplified** characters,
 
 ![The model answer in Mandarin with pinyin, and below it in Cantonese with jyutping](images/cantonese.png)
 
-- You still type your answer in Mandarin, and only Mandarin is marked.
+- You can also [answer in Cantonese](#read-your-corrections), whether this is on or off.
 - Point at a Cantonese word for its jyutping and meaning.
 - New texts come with their Cantonese version. For a text you already had, it is written when you
   open the answer, which uses one more request.
+
+</details>
+
+<details>
+<summary><b>Read aloud</b></summary>
+
+Adds the play buttons. Untick it to hide them.
+
+- **MeloTTS on Hugging Face** opens the page of the voice.
+- **Delete the voice** frees about 188 MB, and deletes the audio kept below too. Do this before you delete
+  the add-on, because Anki doesn't remove them with it.
+- The sound is made as you practise, even if you don't listen.
+- The voice uses some 300 to 400 MB of memory while you practise, and gives it back after five quiet minutes.
+
+</details>
+
+<details>
+<summary><b>Keep audio</b></summary>
+
+Keeps the sentences that were made, so that they start at once the next time, also after you restart Anki.
+You see it once you have the voice.
+
+- A text with its correction takes up about 1 MB. At 100 MB, the audio you haven't heard for longest is
+  deleted first.
+- If you untick it, it asks before it deletes what was kept. Sentences can always be made again.
 
 </details>
 
@@ -447,7 +533,7 @@ as **Wrong word?**. See [Use your own cards](#use-your-own-cards).
 <details>
 <summary><b>Gemini key</b></summary>
 
-Click **Change**, paste the new key and click **Save key**. **Cancel** keeps the old one.
+Click **Change**, paste the new key and click **Save key**. **Back** keeps the old one.
 
 </details>
 
@@ -524,7 +610,7 @@ itself, and shows the word at the top, as in **Practising 请**.
 <summary><b>If it picks the wrong word</b></summary>
 
 1. Click **Wrong word?** next to the word.
-2. Choose from the Chinese on your card, then click **Use this word**.
+2. Choose from the Chinese on your card, then click **Use this word**. **Back** changes nothing.
 
 ![The question "Which word do you want to practise?" with the three pieces of Chinese on the card](images/choose-word.png)
 
@@ -603,17 +689,26 @@ characters can be wrong.
 <details>
 <summary><b>I get an error from Google or Gemini</b></summary>
 
-![The message "Couldn't check your answer. Free limit reached for now. Try again in a minute."](images/limit-error.png)
-
 Your answer stays in the box, so you can try again.
+
+**Rate limited** means too many requests in one minute. The button counts down to when there is room again:
+
+![The message "Couldn't check your answer. Rate limited by Google." with the button "Retry in 42 s"](images/limit-error.png)
+
+- Click **Retry in … s** and your request is sent by itself when the time is up. You can keep
+  reviewing: the result is saved to the card it belongs to. **Cancel** stops it.
+- If you don't click, nothing is sent. The button becomes **Try again** when the time is up.
+
+This happens only when all the models you ticked are busy. Everything that uses the same Google
+project shares the limits, so another app with your key can use them up too.
 
 | What you see | What to do |
 | --- | --- |
 | **Google didn't accept this key** | Copy the whole key again, or create a new one |
 | **That doesn't look like a key** | You may have copied something else. Copy the key again |
 | **Google refused: …** | The rest of the message is Google's reason. A new key won't usually help |
-| **Free limit reached for now** | Wait a minute and try again |
-| **Today's free Gemini requests are used up** | Wait for the reset time shown in settings, or tick another model |
+| **Rate limited by Google** | Click **Retry in … s**, or wait and try again |
+| **Today's free Gemini requests are used up** | Wait for the reset time in the message, or tick another model in the settings |
 | **Couldn't reach Google** | Check your internet connection. Google may also be blocked on your network |
 | **Gemini is overloaded**, or **took too long** | Try again. If it keeps happening, move another model to the top |
 | **Gemini sent an incomplete answer**, **an unexpected answer** or **an empty text** | Try again |
@@ -621,6 +716,17 @@ Your answer stays in the box, so you can try again.
 | **Gemini does not know the model …** | Google may have removed it. Untick it |
 | **Something unexpected went wrong** | Try again. If it happens again, [open an issue](https://github.com/haelai77/Anki-Gemini-Addon/issues) |
 | **Gemini didn't say what is wrong** | Compare your answer with the model answer, or edit it and click **Check again** |
+
+</details>
+
+<details>
+<summary><b>Reading aloud doesn't work</b></summary>
+
+| What you see | What to do |
+| --- | --- |
+| **The download stopped** or **was damaged** | Click **Try again**. It goes on from where it was |
+| **The voice doesn't work**, or **on this computer** | Click **Delete the voice** in the settings, then download it again |
+| No play buttons | Tick **Read aloud** in the settings. If it says it is not available, there is no voice for your kind of computer |
 
 </details>
 

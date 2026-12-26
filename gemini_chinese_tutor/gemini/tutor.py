@@ -74,6 +74,18 @@ class Tutor:
         reply, model = self._ask(prompt, prompts.FEEDBACK_SCHEMA)
         return {**reply, "model": model}
 
+    def check_cantonese(
+        self, english: str, mandarin: str, model_answer: str, answer: str
+    ) -> dict:
+        """The same for an answer in Cantonese. ``model_answer`` is empty if there is none in
+        Cantonese yet, and then the reply has one."""
+        prompt = prompts.cantonese_feedback_prompt(english, mandarin, model_answer, answer)
+        schema = prompts.FEEDBACK_SCHEMA
+        if not model_answer:
+            schema = prompts.with_cantonese(schema)
+        reply, model = self._client.ask(prompts.CANTONESE_TUTOR, prompt, schema)
+        return {**reply, "model": model}
+
     def _ask(self, prompt: str, schema: dict, ahead: bool = False) -> tuple[dict, str]:
         return self._client.ask(prompts.system_prompt(schema), prompt, schema, ahead)
 

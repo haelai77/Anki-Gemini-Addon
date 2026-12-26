@@ -10,6 +10,8 @@ from aqt.qt import QTimer
 from ..collection.vocabulary import Vocabulary
 from ..gemini.gemini_error import GeminiError
 from ..gemini.prompts import SOUTHERN_WORDS
+from ..mandarin.er_ending import ErEnding
+from ..practice.practice_session import PracticeSession
 from ..practice.review_pace import QUICK_SECONDS, ReviewPace
 
 if TYPE_CHECKING:
@@ -51,10 +53,16 @@ class PassageWriter:
             return
         panel.refresh_known()
         session.error = None
+        panel.retries.cancel(session)
         self._pace.slow_down()
         self._write(session.note_id, session.word, session.meaning, focus=True)
         panel.render()
         panel.web.setFocus()
+
+    def write_again(self, session: PracticeSession) -> None:
+        """Write a text that was refused before, perhaps for a card you have left."""
+        if not self.is_writing(session.note_id):
+            self._write(session.note_id, session.word, session.meaning)
 
     def start_now(self) -> None:
         """You switched texts in advance on: begin with the card on screen."""
@@ -172,6 +180,8 @@ class PassageWriter:
                 cantonese,
                 southern,
             )
+            if southern:  # Gemini often forgets
+                ErEnding.remove_from(passage, word)
             if "cantonese" in passage:
                 passage["cantonese"] = cleaner.clean(passage["cantonese"])
             return passage
