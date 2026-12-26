@@ -5,10 +5,12 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 from aqt import mw
+from aqt.qt import QTimer
 
 from ..collection.vocabulary import Vocabulary
 from ..gemini.gemini_error import GeminiError
 from ..gemini.prompts import SOUTHERN_WORDS
+from ..practice.review_pace import QUICK_SECONDS, ReviewPace
 
 if TYPE_CHECKING:
     from .tutor_panel import TutorPanel
@@ -23,12 +25,24 @@ class PassageWriter:
         self._panel = panel
         self._being_written: set[int] = set()  # notes that a text is being written for
         self._prepared = 0  # the last note written ahead, so a failure is not repeated
+        self._pace = ReviewPace()
 
     def is_writing(self, note_id: int) -> bool:
         return note_id in self._being_written
 
     def forget_prepared(self) -> None:
         self._prepared = 0
+
+    @property
+    def is_on(self) -> bool:
+        """Whether you want texts in advance, and there is a key to write them with."""
+        settings = self._panel.settings
+        return bool(settings.get("write_ahead") and settings.get("api_key"))
+
+    @property
+    def is_paused(self) -> bool:
+        """You are going through your cards quickly, so texts in advance would be wasted."""
+        return self.is_on and self._pace.is_quick
 
     def create(self) -> None:
         """Write a text for this card because you asked for one."""
@@ -37,9 +51,35 @@ class PassageWriter:
             return
         panel.refresh_known()
         session.error = None
+        self._pace.slow_down()
         self._write(session.note_id, session.word, session.meaning, focus=True)
         panel.render()
         panel.web.setFocus()
+
+    def start_now(self) -> None:
+        """You switched texts in advance on: begin with the card on screen."""
+        card = mw.reviewer.card
+        self._pace.slow_down()
+        if card and card.nid == self._panel.session.note_id:
+            self.write_ahead(card)
+
+    def next_card(self) -> None:
+        """Another card is shown. While paused, wait to see whether you stay on it."""
+        self._pace.next_card()
+        if self.is_paused:
+            # A second extra, because Qt's timers can be a little early.
+            QTimer.singleShot((QUICK_SECONDS + 1) * 1000, self._resume)
+
+    def _resume(self) -> None:
+        """Write again if you are still on the card that the timer was started for."""
+        panel, card = self._panel, mw.reviewer.card
+        if not (self.is_paused and self._pace.has_stayed):
+            return
+        if mw.state == "review" and card and card.nid == panel.session.note_id:
+            if panel.dock.isVisible():
+                self._pace.slow_down()
+                self.write_ahead(card)
+                panel.render()
 
     def write_ahead(self, card) -> None:
         """Write this card's text, if it has none, and the next card's.
@@ -47,6 +87,8 @@ class PassageWriter:
         Started on the question side, so it is often ready with the answer. Until then
         the panel shows only a note. After an error it waits for "Try again".
         """
+        if not self.is_on or self.is_paused:
+            return
         session = self._panel.session
         if session.word and not (session.passage or self._panel.work or session.error):
             self._write(session.note_id, session.word, session.meaning, ahead=True)

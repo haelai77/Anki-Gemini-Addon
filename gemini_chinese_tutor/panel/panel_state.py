@@ -37,11 +37,14 @@ class PanelState:
         panel, session, settings = self._panel, self._panel.session, self._panel.settings
         card = self._card()
         note = self._note(card)
-        if _installed_at() != RUNNING_SINCE:  # the page is new but this code is still the old one
+        updated = _installed_at() != RUNNING_SINCE
+        if updated:  # the page is new but this code is still the old one
             note = "The add-on has been updated. Restart Anki to use it."
             card = None
         has_key = bool(settings.get("api_key"))
-        view = "note" if note else "practice" if has_key and not session.editing_key else "setup"
+        view = "note" if note else "practice" if has_key else "setup"
+        if session.editing_key and not updated:
+            view = "setup"
         passage = session.passage or {"english": "", "chinese": ""}
         return {
             "view": view,
@@ -50,6 +53,7 @@ class PanelState:
             "card": card,
             "known": len(panel.learner.vocabulary.words),
             "has_key": has_key,
+            "can_set": has_key and not updated,
             "key_error": session.key_error,
             "settings": {
                 "sentences": settings.get("sentences"),
@@ -70,6 +74,7 @@ class PanelState:
             "levels": self._difficulties(),
             "level": panel.difficulty,
             "work": panel.work,
+            "paused": panel.passage_writer.is_paused,
             "error": session.error,
             "passage": f"{session.note_id}|{passage['english']}",
             "english": passage["english"],

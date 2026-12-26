@@ -174,6 +174,8 @@ class PanelCommands:
             self._settings.put("hsk_auto", not setting)  # 0 means automatic
         if name != "hsk_level" or setting:
             self._settings.put(name, setting)
+        if name == "write_ahead" and setting:
+            panel.passage_writer.start_now()
         if name == "cantonese":
             threading.Thread(target=panel.cantonese.load, daemon=True).start()
             panel.cantonese_version.add_if_missing()

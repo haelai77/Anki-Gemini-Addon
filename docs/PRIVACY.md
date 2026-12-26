@@ -12,9 +12,9 @@ It talks only to Google's Gemini API, using your key.
 | **A Cantonese version is added to an older text**, if you turned Cantonese on | The English text and the model answer |
 | **You check an answer** | The English text, the model answer, your answer and your HSK level |
 
-**Write texts in advance** is on by default. Once you have saved a key, it sends the information in
+**Write texts automatically** is on by default. Once you have saved a key, it sends the information in
 the second row for each card you review that has no saved text yet, and for the next one, without a
-click. You can turn it off with the gear in the panel. Hiding the panel stops it too.
+click. It pauses while you go through cards quickly. You can turn it off in the panel. Hiding the panel stops it too.
 
 Point-at-a-word lookups, pinyin and jyutping work on your computer and send nothing.
 

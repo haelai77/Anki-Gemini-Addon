@@ -8,7 +8,7 @@ draw. Everything here needs Anki.
 | `tutor_panel.py` | `TutorPanel` | Follows the reviewer and holds all the parts |
 | `panel_commands.py` | `PanelCommands` | Carries out clicks: the page's `gct:check:…` calls `_on_check` |
 | `panel_state.py` | `PanelState` | Collects everything the page draws |
-| `passage_writer.py` | `PassageWriter` | Has texts written: on request, and ahead of time for this card and the next |
+| `passage_writer.py` | `PassageWriter` | Has texts written: on request, and ahead of time for this card and the next, unless you go through cards quickly |
 | `cantonese_version.py` | `CantoneseVersion` | The Cantonese version of the model answer |
 | `new_word_list.py` | `NewWordList` | The new words in a text, and the cards you have for them |
 | `background_tasks.py` | `BackgroundTasks` | Runs requests to Gemini while you carry on |

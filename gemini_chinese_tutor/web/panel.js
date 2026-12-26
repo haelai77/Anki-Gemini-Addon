@@ -8,8 +8,9 @@
 
   document.body.innerHTML = `<div id="app" hidden>
     <div id="bar" role="progressbar" hidden><i></i></div>
-    <div id="note"><div id="notetext" class="soft"></div>
-      <button id="notebutton"></button><button id="ischinese" class="link">This card is Chinese</button></div>
+    <div id="note"><div class="top"><div id="notetext" class="soft"></div></div>
+      <button id="notebutton"></button><button id="ischinese" class="link">This card is Chinese</button>
+      <label id="autoline"><input type="checkbox" class="auto"><span>Write texts automatically<br><span class="soft" id="autohint"></span></span></label></div>
 
     <div id="setup">
       <h1 id="setuptitle"></h1>
@@ -31,27 +32,29 @@
 
     <div id="settings">
       <div class="top"><button id="back">&larr; Back</button><b>Settings</b><span style="width:70px"></span></div>
-      <label class="setting"><span>Your HSK level<br><span class="soft" id="hskfrom"></span></span>
+      <input id="search" type="search" placeholder="Search settings" aria-label="Search settings" autocomplete="off" spellcheck="false">
+      <p id="nomatch" class="soft" role="status">No setting found. Try another word.</p>
+      <label class="setting" data-also="difficulty"><span>Your HSK level<br><span class="soft" id="hskfrom"></span></span>
         <select id="hsk"></select></label>
-      <label class="setting"><span>Sentences in each text<br><span class="soft">Applies to the next one you create</span></span>
+      <label class="setting" data-also="length long short"><span>Sentences in each text<br><span class="soft">Applies to the next one you create</span></span>
         <select id="sentences"></select></label>
-      <label class="setting"><span id="pinyinlabel"></span><input type="checkbox" id="pinyin"></label>
-      <label class="setting"><span>Southern Mandarin<br><span class="soft">Prefers the everyday wording of southern China over northern wording, for example 番茄 rather than 西红柿. Applies to the next text you create</span></span>
+      <label class="setting" data-also="pronunciation reading"><span id="pinyinlabel"></span><input type="checkbox" id="pinyin"></label>
+      <label class="setting" data-also="northern dialect"><span>Southern Mandarin<br><span class="soft">Prefers the everyday wording of southern China over northern wording, for example 番茄 rather than 西红柿. Applies to the next text you create</span></span>
         <input type="checkbox" id="southern"></label>
-      <label class="setting"><span>Cantonese answer<br><span class="soft">Shown under the Mandarin one, with jyutping</span></span>
+      <label class="setting" data-also="traditional simplified characters"><span>Cantonese answer<br><span class="soft">Shown under the Mandarin one, with jyutping</span></span>
         <select id="cantonese"><option value="off">Off</option><option value="traditional">Traditional</option><option value="simplified">Simplified</option></select></label>
-      <label class="setting"><span>Write texts in advance<br><span class="soft">For the card you're on and the next one, hidden until you show the answer. Leaves the models with few free requests for marking</span></span>
-        <input type="checkbox" id="auto"></label>
-      <label class="setting"><span>Deck for new words<br><span class="soft">Where <b>Add</b> puts words you have no card for</span></span>
+      <label class="setting" data-also="auto generate generation advance background"><span>Write texts automatically<br><span class="soft">For the card you're on and the next one, hidden until you show the answer. Pauses while you go through cards quickly. Leaves the models with few free requests for marking</span></span>
+        <input type="checkbox" class="auto"></label>
+      <label class="setting" data-also="add card vocabulary"><span>Deck for new words<br><span class="soft">Where <b>Add</b> puts words you have no card for</span></span>
         <select id="newdeck"></select></label>
-      <div class="setting"><span>Word to practise<br><span class="soft" id="wordfrom"></span></span><button id="changeword">Change</button></div>
-      <div class="setting"><span>Gemini key<br><span class="soft">Saved</span></span><button id="changekey">Change</button></div>
-      <h2>Gemini models</h2>
+      <div class="setting" data-also="field meaning wrong"><span>Word to practise<br><span class="soft" id="wordfrom"></span></span><button id="changeword">Change</button></div>
+      <div class="setting" data-also="api google"><span>Gemini key<br><span class="soft">Saved</span></span><button id="changekey">Change</button></div>
+      <div class="setting block" data-also="requests quota"><h2>Gemini models</h2>
       <p class="soft">Tick the ones to use. They are tried from top to bottom: if one is used up, too slow or not working, the next takes over.</p>
       <ol id="models"></ol>
       <p class="soft" id="modelnote"></p>
       <button id="limits" class="link">See your exact limits in Google AI Studio</button>
-      <button id="resetorder">Use the recommended models</button>
+      <button id="resetorder">Use the recommended models</button></div>
     </div>
 
     <div id="choose">
@@ -102,14 +105,16 @@
   on("cancelkey", "click", () => send("editkey", false));
   on("changekey", "click", () => send("editkey", true));
   on("key", "keydown", (e) => e.key === "Enter" && $("savekey").click());
-  on("gear", "click", () => { settingsOpen = true; draw(); });
+  on("gear", "click", () => { settingsOpen = true; $("search").value = ""; draw(); });
   on("back", "click", () => { settingsOpen = false; draw(); });
   on("hsk", "change", (e) => send("set", ["hsk_level", Number(e.target.value)]));
   on("pinyin", "change", (e) => send("set", ["show_pinyin", e.target.checked]));
   on("southern", "change", (e) => send("set", ["southern", e.target.checked]));
   on("cantonese", "change", (e) => send("set", ["cantonese", e.target.value]));
   on("newdeck", "change", (e) => send("set", ["new_words_deck", e.target.value]));
-  on("auto", "change", (e) => send("set", ["write_ahead", e.target.checked]));
+  for (const box of document.querySelectorAll(".auto"))
+    box.addEventListener("change", () => send("set", ["write_ahead", box.checked]));
+  on("search", "input", search);
   on("level", "change", (e) => send("set", ["difficulty", e.target.value]));
   for (const id of ["wrongword", "changeword", "ischinese"]) on(id, "click", openChoose);
   on("notebutton", "click", () => s.card.off ? send("stop", false) : openChoose());
@@ -155,6 +160,20 @@
     if (cls) e.className = cls;
     if (text) e.textContent = text;
     return e;
+  }
+
+  // Show only the settings that have every word you typed.
+  function search() {
+    const words = $("search").value.toLowerCase().split(/\s+/).filter(Boolean);
+    let found = false;
+    for (const row of document.querySelectorAll("#settings .setting")) {
+      const label = row.matches(".block") ? row : row.querySelector("span");  // not the names in its menu
+      const text = `${row.dataset.also} ${label.textContent}`.toLowerCase();
+      const match = words.every((w) => text.includes(w));
+      row.classList.toggle("nomatch", !match);
+      found = found || (match && !row.hidden);
+    }
+    $("nomatch").hidden = found;
   }
 
   function drawModels() {
@@ -383,7 +402,7 @@
     $("app").hidden = false;
     gctHover.hide();
     if (!s.card || s.card.id !== choosing) choosing = 0;
-    const now = choosing ? "choose" : s.view === "practice" && settingsOpen ? "settings" : s.view;
+    const now = choosing ? "choose" : s.view !== "setup" && s.can_set && settingsOpen ? "settings" : s.view;
     for (const id of ["note", "setup", "settings", "choose", "practice"]) $(id).hidden = id !== now;
     if (now !== page) scrollTo(0, 0);
     page = now;
@@ -395,7 +414,9 @@
     $("notebutton").textContent = s.card && s.card.off ? "Turn on again" : "Choose the word";
     $("which").querySelector("b").textContent = s.word;
     $("which").hidden = !s.card;
-    $("wordfrom").textContent = `Chosen by ${s.card && s.card.chosen[0] ? "you" : "the add-on"}: ${s.word}`;
+    // Before the answer is shown there is no card here: naming the word would give it away.
+    $("changeword").parentElement.hidden = !s.card || !s.word;
+    $("wordfrom").textContent = s.card ? `Chosen by ${s.card.chosen[0] ? "you" : "the add-on"}: ${s.word}` : "";
     $("bar").hidden = !s.work;
     $("bar").setAttribute("aria-label", s.work === "create" ? "Writing your text" : "Waiting for Google");
     $("setuptitle").textContent = s.has_key ? "Change your Gemini key" : "Practise your cards in context";
@@ -420,7 +441,13 @@
     $("newdeck").value = s.settings.new_words_deck;
     $("pinyinlabel").textContent = s.settings.cantonese === "off" ? "Show pinyin" : "Show pinyin and jyutping";
     $("pinyin").checked = s.settings.show_pinyin;
-    $("auto").checked = s.settings.write_ahead;
+    for (const box of document.querySelectorAll(".auto")) box.checked = s.settings.write_ahead;
+    $("autohint").textContent = !s.settings.write_ahead ? "Off. Texts are only written when you ask"
+      : s.paused ? "Paused because you're going through cards quickly. Starts again when you stay on one for 10 seconds" : "For this card and the next one";
+    const home = $(s.view === "note" ? "note" : "practice");
+    if ($("autoline").parentElement !== home) home.append($("autoline"));  // moving it loses the keyboard focus
+    $("autoline").hidden = !s.can_set;
+    search();
 
     if (passage !== s.passage) {
       passage = s.passage;
@@ -428,7 +455,9 @@
       checked = null;
     }
     const creating = s.work === "create", failed = s.error && s.error.where === "create";
-    if (s.english) $("task").after($("gear"));
+    $("gear").hidden = !s.can_set;
+    if (s.view === "note") $("notetext").after($("gear"));
+    else if (s.english) $("task").after($("gear"));
     else $("foot").append($("gear"));
     $("task").parentElement.hidden = !s.english;
     $("foot").classList.toggle("next", !!s.english);

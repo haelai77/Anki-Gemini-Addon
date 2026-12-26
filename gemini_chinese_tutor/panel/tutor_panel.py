@@ -112,8 +112,8 @@ class TutorPanel:
         if note.id != self.session.note_id:
             self.job += 1
             self._start_session(note.id, *self.note_type_fields.read(note))
-        if self.settings.get("write_ahead") and self.settings.get("api_key"):
-            self.passage_writer.write_ahead(card)
+            self.passage_writer.next_card()
+        self.passage_writer.write_ahead(card)
         self.render()
 
     def _start_session(self, note_id: int, word: str, meaning: str) -> None:

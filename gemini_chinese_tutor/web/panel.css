@@ -79,6 +79,13 @@ details { margin-top: 16px; } summary { cursor: pointer; color: var(--pin); }
   padding: 12px 0; border-bottom: 1px solid var(--line); }
 #app .setting select { flex: none; padding-right: 10px; max-width: 52%; }
 .setting input { width: 18px; height: 18px; flex: none; }
+.setting.block { display: block; border: 0; padding: 0; } .setting.nomatch { display: none; }
+#app #search { width: 100%; margin: 12px 0 4px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 7px;
+  background: var(--field); color: inherit; }
+#search::placeholder { color: var(--soft); opacity: 1; } #nomatch { margin: 14px 0; }
+#autoline { display: flex; gap: 10px; align-items: flex-start; margin-top: 20px; padding-top: 14px;
+  border-top: 1px solid var(--line); cursor: pointer; }
+#app #autoline input { width: 18px; height: 18px; flex: none; margin-top: 3px; }
 h2 { font-size: 16px; margin: 22px 0 4px; font-weight: 600; }
 #models { list-style: none; padding: 0; margin: 0 0 12px; border-top: 1px solid var(--line); }
 #models li { display: flex; align-items: center; margin: 0; padding: 8px 0; border-bottom: 1px solid var(--line); }

@@ -144,7 +144,7 @@ sequenceDiagram
 
     Anki->>Panel: question shown
     Panel->>Panel: find the card's word and its saved text
-    opt no saved text and "Write texts in advance" is on
+    opt no saved text and "Write texts automatically" is on, and you are not going through cards quickly
         Panel->>Writer: write_ahead
         Writer->>Tutor: write_passage, in the background
         Tutor->>Google: word, meaning, words you know

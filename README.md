@@ -163,7 +163,7 @@ Off by default. [How to turn it on](docs/USER_GUIDE.md#settings)
 <details>
 <summary><b>Settings</b></summary>
 
-![The settings page, with your HSK level, sentences, pinyin, writing in advance and the word to practise](docs/images/settings-general.png)
+![The settings page, with your HSK level, sentences, pinyin, writing texts automatically and the word to practise](docs/images/settings-general.png)
 
 </details>
 

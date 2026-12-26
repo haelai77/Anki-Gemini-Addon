@@ -128,7 +128,7 @@ You can keep reviewing, and the text will be saved to its card.
 
 ![The loading bar above the message "Writing your text"](images/writing.png)
 
-With **Write texts in advance** on, writing starts while you are still looking at the question:
+With **Write texts automatically** on, writing starts while you are still looking at the question:
 
 ![The question side of a card, with the loading bar and "Writing a text for this card"](images/question-side.png)
 
@@ -307,7 +307,9 @@ even if the text uses another of its readings.
 
 ## Settings
 
-Click the gear in the panel. Changes are saved at once.
+Click the gear in the panel. Changes are saved at once. It works before you show the answer too,
+except for choosing the word, which would give the card away.
+To find a setting, type a word in the search box at the top.
 
 ![The settings page](images/settings-general.png)
 
@@ -409,10 +411,15 @@ the second Mandarin answer. Choose **Traditional** or **Simplified** characters,
 </details>
 
 <details>
-<summary><b>Write texts in advance</b></summary>
+<summary><b>Write texts automatically</b></summary>
 
 Writes texts for the card you're on and the next one, so they are often ready when you show the
-answer. It is on by default.
+answer. It is on by default. To turn it off, untick it in the panel,
+before or after you show the answer. The same switch is in the settings.
+
+**It pauses while you go through cards quickly.** After three cards in a row of less than 10 seconds
+each, it stops writing, so your free requests aren't spent on texts you won't use. It starts again
+when you stay on a card for about 10 seconds, or click **Practise**.
 
 It usually sends one or two requests for each card that has no saved text yet, even if you don't
 practise it. To save your best models for marking, it uses those with 100 or more free requests a
