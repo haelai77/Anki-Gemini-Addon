@@ -42,7 +42,7 @@ Use one way or the other. With both, Anki has two copies of the add-on.
 If it picked the wrong word, click **Wrong word?** and choose another. If you see no panel, press
 **Ctrl+Shift+G** while you review.
 
-<img src="docs/images/practice.gif" width="49%" alt="Typing a Chinese answer, clicking Check, reading the corrections, and pointing at words for their pinyin and meaning"> <img src="docs/images/options.gif" width="49%" alt="Turning on southern Mandarin and a Cantonese answer in the settings, then reading the Cantonese with jyutping">
+<img src="docs/images/practice.gif" width="340" alt="Typing a Chinese answer, clicking Check, reading the corrections, and pointing at words for their pinyin and meaning"> <img src="docs/images/options.gif" width="340" alt="Switching automatic texts off and on, turning on southern Mandarin and a Cantonese answer in the settings, then reading the Cantonese with jyutping">
 
 *Pictures use sample cards and sample replies. In the moving ones, waiting times are shortened.*
 
@@ -226,7 +226,8 @@ what happens when you practise. The scripts in [`tools/`](tools/README.md) refre
 <details>
 <summary><b>Licences</b></summary>
 
-The add-on's code is under the [Apache License 2.0](LICENSE). It includes
+The add-on's code is under the [Apache License 2.0](LICENSE). You may use and change it, but if you
+pass on the code or something made from it, you must keep the credit in [NOTICE](NOTICE). It includes
 [pypinyin](https://github.com/mozillazg/python-pinyin), pypinyin-dict and
 [jieba](https://github.com/fxsjy/jieba) (MIT), and dictionary files derived from
 [CC-CEDICT](https://www.mdbg.net/chinese/dictionary?page=cc-cedict) (CC BY-SA 4.0). For Cantonese it

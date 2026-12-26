@@ -14,4 +14,6 @@ with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED) as package:
         relative = path.relative_to(SOURCE)
         if path.is_file() and not SKIP & set(relative.parts):
             package.write(path, relative.as_posix())
+    for name in ("LICENSE", "NOTICE"):  # whoever passes the add-on on has to keep these
+        package.write(ROOT / name, name)
 print(target.name, f"{target.stat().st_size / 1e6:.1f} MB")
