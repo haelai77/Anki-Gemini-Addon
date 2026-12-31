@@ -38,9 +38,12 @@ class Server(BaseHTTPRequestHandler):
     asked = []
 
     def do_GET(self):
-        data = CONTENTS[self.path]
         wanted = self.headers.get("Range")
         self.asked.append((self.path, wanted))
+        data = CONTENTS.get(self.path.split("?")[0])
+        if data is None:
+            self.send_error(404)
+            return
         start = int(wanted[6:-1]) if wanted else 0
         self.send_response(206 if wanted else 200)
         self.send_header("Content-Length", str(len(data) - start))
@@ -120,6 +123,39 @@ class Downloading(unittest.TestCase):
         self.assertFalse(self.files.are_ready)
         self.download()
         self.assertTrue(self.files.are_ready)
+
+    def test_uses_the_copy_if_the_file_is_gone(self):
+        gone = replace(self.voice.model, url=self.voice.model.url + "-gone", copy=self.voice.model.url)
+        self.files = VoiceFiles(self.folder, replace(self.voice, model=gone))
+        self.download()
+        self.assertTrue(self.files.are_ready)
+        asked = [path for path, _ in Server.asked if path != "/engine"]
+        self.assertEqual(asked, ["/model-gone", "/model"])
+
+    def test_the_copy_goes_on_where_the_other_stopped(self):
+        copy = replace(self.voice.model, copy=self.voice.model.url + "?copy")
+        self.files = VoiceFiles(self.folder, replace(self.voice, model=copy))
+        Server.most = 600_000
+        self.download()
+        self.assertTrue(self.files.are_ready)
+        (first, whole), (second, rest) = Server.asked[:2]
+        self.assertEqual([first, second], ["/model", "/model?copy"])
+        self.assertIsNone(whole)
+        self.assertTrue(rest)
+
+    def test_uses_the_copy_if_the_file_is_replaced(self):
+        address = self.voice.model.url
+        for wrong in (b"<html>Moved</html>", b"x" * len(CONTENTS["/model"])):
+            moved = replace(self.voice.model, url=address + "-moved", copy=address)
+            files = VoiceFiles(self.folder / str(len(wrong)), replace(self.voice, model=moved))
+            with mock.patch.dict(CONTENTS, {"/model-moved": wrong}):
+                files.download(self.seen.append, lambda: False)
+            self.assertTrue(files.are_ready)
+
+    def test_gives_up_on_a_page_that_is_not_the_file(self):
+        with mock.patch.dict(CONTENTS, {"/model": b"<html>Moved</html>"}):
+            with self.assertRaises(SpeechError):
+                self.download()
 
     def test_no_connection(self):
         Server.most = 0

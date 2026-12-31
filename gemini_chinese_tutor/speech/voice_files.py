@@ -155,25 +155,33 @@ class VoiceFiles:
         addition: bytes = b"",
     ) -> None:
         """Get a file and put ``addition`` at its end. After a broken connection, or another day,
-        it goes on where it stopped."""
+        it goes on where it stopped. If one address fails, it tries the other."""
         part = target.with_name(target.name + ".part")
-        tries = 0
+        address, other = file.url, file.copy or file.url
+        tries, damaged = 0, False
         while not target.exists():
             before = part.stat().st_size if part.exists() else 0
             if before < file.size:
+                problem = None
                 try:
-                    self._get_more(file, part, before, progress, cancelled)
+                    self._get_more(address, part, before, progress, cancelled)
                 except requests.RequestException as error:
-                    tries = 0 if part.exists() and part.stat().st_size > before else tries + 1
+                    problem = error
+                size = part.stat().st_size if part.exists() else 0
+                if size < file.size:
+                    tries = 0 if size > before else tries + 1
                     if tries >= _TRIES:
-                        raise SpeechError(f"The download stopped. {_ADVICE}") from error
+                        raise SpeechError(f"The download stopped. {_ADVICE}") from problem
+                    address, other = other, address
                     time.sleep(min(tries, 4) / 2)
-                    continue
-                if part.stat().st_size < file.size:
                     continue
             if _sha256(part) != file.sha256:
                 part.unlink()
-                raise SpeechError("The download was damaged. Try again.")
+                if damaged or not file.copy:
+                    raise SpeechError("The download was damaged. Try again.")
+                damaged = True
+                address, other = file.copy, file.url
+                continue
             if addition:
                 with part.open("ab") as out:
                     out.write(addition)
@@ -182,14 +190,14 @@ class VoiceFiles:
 
     @staticmethod
     def _get_more(
-        file: Download,
+        address: str,
         part: Path,
         before: int,
         progress: Callable[[int], None],
         cancelled: Callable[[], bool],
     ) -> None:
         headers = {"Range": f"bytes={before}-"} if before else {}
-        with requests.get(file.url, headers=headers, stream=True, timeout=(10, 30)) as reply:
+        with requests.get(address, headers=headers, stream=True, timeout=(10, 30)) as reply:
             reply.raise_for_status()
             if before and reply.status_code != 206:  # it sends the whole file again
                 before = 0

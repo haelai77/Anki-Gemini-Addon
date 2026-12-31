@@ -15,6 +15,7 @@ class Download:
     url: str
     size: int
     sha256: str
+    copy: str = ""  # the address of the same file elsewhere, for when the first one fails
 
 
 @dataclass(frozen=True, eq=False)
