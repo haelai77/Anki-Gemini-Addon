@@ -7,10 +7,23 @@ This add-on helps you practise the word on your current Anki card. You translate
 text into Chinese. Gemini writes the text and marks your answer. **Pinyin and meanings come from
 dictionaries, not from AI.**
 
-## Install
+## Before you install
 
-You need cards with a Chinese word on them, a Chinese keyboard and your own free Gemini key.
-[Read the limits and Google's terms first](#before-you-install).
+- **You need cards with a Chinese word on them.** The layout of the cards is not important. The
+  add-on does not use cards that have only a full sentence.
+- **You need a Chinese keyboard** to type your answers. [How to add a
+  keyboard](docs/USER_GUIDE.md#set-up)
+- **Use simplified Chinese only.** The pinyin and meanings of traditional characters can be wrong.
+- **The add-on was tested only on Windows 11 with Anki 26.11.** It can possibly work on Mac, Linux and older
+  versions, but this is not tested.
+- **You need your own Gemini API key.** It is free, and the panel shows you how to get it.
+- **You must obey [Google's terms](https://ai.google.dev/gemini-api/terms):**
+  - You must be 18 or older.
+  - The terms say that the API is not for consumer use.
+  - The terms limit the free use of apps in the UK, EEA and Switzerland.
+  - It is not clear how the terms apply when you use your own key.
+
+## Install
 
 **Install the add-on from its [AnkiWeb page](https://ankiweb.net/shared/info/1820625748) to get updates automatically.**
 
@@ -198,22 +211,6 @@ The default setting is off. [How to change it](docs/USER_GUIDE.md#settings)
 ![The list of Gemini models, each with a tick box, today's use and arrows](docs/images/models.png)
 
 </details>
-
-## Before you install
-
-- **You need cards with a Chinese word on them.** The layout of the cards is not important. If the add-on
-  shows the wrong word, click **Wrong word?** and select the correct word. The add-on does not use
-  cards that have only a full sentence.
-- **You need a Chinese keyboard** to type your answers. [How to add a
-  keyboard](docs/USER_GUIDE.md#set-up)
-- **Use simplified Chinese only.** The pinyin and meanings of traditional characters can be wrong.
-- **The add-on was tested only on Windows 11 with Anki 26.11.** It can possibly work on Mac, Linux and older
-  versions, but this is not tested.
-- **You need a Gemini API key.** You must obey [Google's terms](https://ai.google.dev/gemini-api/terms):
-  - You must be 18 or older.
-  - The terms say that the API is not for consumer use.
-  - The terms limit the free use of apps in the UK, EEA and Switzerland.
-  - It is not clear how the terms apply when you use your own key.
 
 ## Are the corrections reliable?
 
