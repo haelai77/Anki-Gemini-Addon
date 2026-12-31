@@ -63,7 +63,7 @@ Use only one of the two methods. If you use both, Anki has two copies of the add
 If the add-on shows the wrong word, click **Wrong word?** and select the correct word. If you do not see
 the panel, press **Ctrl+Shift+G** during a review.
 
-<img src="docs/images/practice.gif" width="340" alt="Typing a Chinese answer, clicking Check, reading the corrections, pointing at words for their pinyin and meaning, and listening while each word lights up"> <img src="docs/images/options.gif" width="340" alt="Switching automatic texts off and on, turning on southern Mandarin and a Cantonese answer in the settings, then reading the Cantonese with jyutping">
+<img src="docs/images/practice.gif" width="340" alt="Typing a Chinese answer, clicking Check, reading the corrections, pointing at words for their pinyin and meaning, and listening while each word lights up"> <img src="docs/images/options.gif" width="340" alt="Switching automatic texts off and on, turning on southern Mandarin and a Cantonese answer in the settings, then reading the Cantonese with jyutping and listening to it">
 
 *The pictures show sample cards and sample replies. The moving pictures do not show the full waiting times.*
 
@@ -185,7 +185,7 @@ the settings. [More about HSK levels](docs/USER_GUIDE.md#settings)
 <details>
 <summary><b>The model answer in Cantonese</b></summary>
 
-![The model answer in Mandarin with pinyin, and below it in Cantonese with jyutping](docs/images/cantonese.png)
+![The model answer in Mandarin with pinyin, and below it in Cantonese with jyutping, each with a play button](docs/images/cantonese.png)
 
 The default setting is off. [How to change it](docs/USER_GUIDE.md#settings)
 
@@ -201,7 +201,7 @@ The default setting is off. [How to change it](docs/USER_GUIDE.md#settings)
 <details>
 <summary><b>Settings</b></summary>
 
-![The settings page, with your HSK level, sentences, pinyin, writing texts automatically and the word to practise](docs/images/settings-general.png)
+![The settings page, with your HSK level, sentences, pinyin, Cantonese, the two voices, automatic texts and the word to practise](docs/images/settings-general.png)
 
 </details>
 

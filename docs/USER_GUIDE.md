@@ -465,7 +465,7 @@ wording. It is still standard Mandarin, not Cantonese, and it is off by default.
 Shows the model answer in Cantonese, with jyutping, under the Mandarin one. It takes the place of
 the second Mandarin answer. Choose **Traditional** or **Simplified** characters, or **Off**.
 
-![The model answer in Mandarin with pinyin, and below it in Cantonese with jyutping](images/cantonese.png)
+![The model answer in Mandarin with pinyin, and below it in Cantonese with jyutping, each with a play button](images/cantonese.png)
 
 - You can also [answer in Cantonese](#read-your-corrections), whether this is on or off.
 - Point at a Cantonese word for its jyutping and meaning.
