@@ -138,6 +138,7 @@ details { margin-top: 16px; } summary { cursor: pointer; color: var(--pin); }
 #app .setting select { flex: none; padding-right: 10px; max-width: 52%; }
 .setting input { width: 18px; height: 18px; flex: none; }
 .setting.block { display: block; border: 0; padding: 0; } .setting.nomatch { display: none; }
+.setting.last { border: 0; margin-top: 14px; } .setting .gone { display: block; margin: 4px 0 0; color: var(--bad); }
 #app #search { width: 100%; margin: 12px 0 4px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 7px;
   background: var(--field); color: inherit; }
 #search::placeholder { color: var(--soft); opacity: 1; } #nomatch { margin: 14px 0; }

@@ -15,6 +15,9 @@ Most of these can also be changed with the gear in the panel, or by using it.
 - **read_aloud_speed**: 1, 0.75 or 0.5.
 - **keep_audio**: keep the sentences it has read on your computer, up to 100 MB.
 - **panel_open**: whether the panel is showing.
+- **panel_side**: `auto`, `left`, `right` or `window` (its own window). `auto` is the right, or the left if only that is free.
+- **panel_width**, **panel_window**: its width beside the card, and where its own window is. Saved by itself.
+- **shortcut**: the keys that show and hide the panel. Empty means none.
 - **hover_on_cards**: dictionary hover on your cards after the answer is shown.
 - **card_fields**, **cards_off**: the choices you made with **Wrong word?** in the panel. Other cards are worked out automatically.
 - **known_words_search**: an Anki search limiting which studied words count as learned. Empty means your whole collection.

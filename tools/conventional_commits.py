@@ -54,6 +54,12 @@ def _latest_version() -> str | None:
     return next((tag for tag in tags if re.fullmatch(r"v\d+\.\d+\.\d+", tag)), None)
 
 
+def current_version() -> str:
+    """The version of the last commit, which GitHub tags once it is pushed."""
+    latest = _latest_version()
+    return next_version(latest, _messages(f"{latest}..HEAD") if latest else []) or latest
+
+
 def main(command: str, commits: str = "HEAD") -> int:
     if command == "check":
         wrong = [m.split("\n")[0] for m in _messages(commits) if not is_conventional(m)]

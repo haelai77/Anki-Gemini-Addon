@@ -5,6 +5,7 @@ Reads and saves your settings, which Anki stores for the add-on.
 | File | Class | Job |
 | --- | --- | --- |
 | `settings.py` | `Settings` | `get` and `put` a setting by name. Also knows the add-on's folder name |
+| `addon_version.py` | `AddonVersion` | Which version this is, and which one is the newest on GitHub |
 
 The names and their first values are in [`config.json`](../config.json). [`config.md`](../config.md)
 explains them, and Anki shows that text in the add-on's Config window.

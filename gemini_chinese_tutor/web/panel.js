@@ -61,6 +61,9 @@
         <input type="checkbox" class="auto"></label>
       <label class="setting" data-also="add card vocabulary"><span>Deck for new words<br><span class="soft">Where <b>Add</b> puts words you have no card for</span></span>
         <select id="newdeck"></select></label>
+      <label class="setting" data-also="dock position left right layout window move width"><span>Panel side<br><span class="soft" id="sidehint"></span></span>
+        <select id="side"><option value="auto">Auto</option><option value="right">Right</option><option value="left">Left</option><option value="window">Own window</option></select></label>
+      <div class="setting" data-also="keyboard keys hide show collapse"><span>Shortcut: <b id="keys"></b><br><span class="soft">Shows and hides the panel</span><span class="gone" id="keysused"></span></span><button id="changekeys">Change</button></div>
       <div class="setting" data-also="field meaning wrong"><span>Word to practise<br><span class="soft" id="wordfrom"></span></span><button id="changeword">Change</button></div>
       <div class="setting" data-also="api google"><span>Gemini key<br><span class="soft">Saved</span></span><button id="changekey">Change</button></div>
       <div class="setting block" data-also="requests quota"><h2>Gemini models</h2>
@@ -69,6 +72,7 @@
       <p class="soft" id="modelnote"></p>
       <button id="limits" class="link">See your exact limits in Google AI Studio</button>
       <button id="resetorder">Use the recommended models</button></div>
+      <div class="setting last" data-also="new newer newest latest upgrade"><span><span id="version"></span><br><span class="soft" id="updatehint" role="status"></span></span><button id="update"></button></div>
     </div>
 
     <div id="choose">
@@ -145,6 +149,9 @@
   });
   on("yesforget", "click", () => { askingForget = false; send("forget"); });
   on("noforget", "click", () => { askingForget = false; drawVoiceSetting(); $("keep").focus(); });
+  on("side", "change", (e) => send("set", ["panel_side", e.target.value]));
+  on("changekeys", "click", () => send("shortcut"));
+  on("update", "click", () => send("update", s.update.state === "older" ? "download" : "check"));
   on("newdeck", "change", (e) => send("set", ["new_words_deck", e.target.value]));
   for (const box of document.querySelectorAll(".auto"))
     box.addEventListener("change", () => send("set", ["write_ahead", box.checked]));
@@ -964,6 +971,18 @@
     $("cantonese").value = s.settings.cantonese;
     $("newdeck").replaceChildren(...s.decks.map((d) => new Option(d.replaceAll("::", " → "), d)));
     $("newdeck").value = s.settings.new_words_deck;
+    $("side").value = s.settings.panel_side;
+    $("sidehint").textContent = s.settings.panel_side === "auto" ? "On the right, or on the left if another panel is there"
+      : "You can also drag the panel by its title";
+    $("keys").textContent = s.shortcut.keys || "none";
+    $("keysused").textContent = s.shortcut.used_by && `Also used by ${s.shortcut.used_by}, so it may not work`;
+    const { version, state, newest } = s.update;
+    $("version").textContent = `Version ${version || "unknown"}`;
+    $("updatehint").textContent = { checking: "Looking for a newer version…", newest: "This is the newest version",
+      older: `Version ${newest} is out. Download it, then open the file to install it`,
+      failed: "Couldn't reach GitHub. Try again later" }[state] || "Of this add-on";
+    $("update").textContent = state === "older" ? "Download" : "Check for updates";
+    $("update").disabled = state === "checking";
     $("pinyinlabel").textContent = s.settings.cantonese === "off" ? "Pinyin" : "Pinyin and jyutping";
     const nowShown = ["show_pinyin", "show_model_pinyin", ...(s.settings.cantonese === "off" ? [] : ["show_jyutping"])].map(pinyinNow);
     $("pinyin").value = new Set(nowShown).size > 1 ? "" : nowShown[0];

@@ -14,6 +14,7 @@ from ..cantonese.cantonese_detector import CantoneseDetector
 from ..gemini.gemini_client import GeminiClient
 from ..gemini.gemini_error import GeminiError
 from ..gemini.prompts import DIFFICULTIES
+from .panel_dock import SIDES
 from .read_aloud import SETTINGS as VOICE_SETTINGS
 
 if TYPE_CHECKING:
@@ -33,6 +34,7 @@ SETTINGS = (
     "read_aloud_speed",
     "keep_audio",
     "new_words_deck",
+    "panel_side",
 )
 
 
@@ -246,6 +248,8 @@ class PanelCommands:
             return
         if name == "new_words_deck" and setting not in panel.new_word_cards.decks():
             return
+        if name == "panel_side" and setting not in SIDES:
+            return
         if name == "hsk_level":
             self._settings.put("hsk_auto", not setting)  # 0 means automatic
         if name != "hsk_level" or setting:
@@ -257,7 +261,20 @@ class PanelCommands:
         if name == "cantonese":
             threading.Thread(target=panel.cantonese.load, daemon=True).start()
             panel.cantonese_version.add_if_missing()
+        if name == "panel_side":
+            panel.dock.remember()
+            panel.dock.put_in_place()
         panel.render()
+
+    def _on_shortcut(self, _) -> None:
+        self._panel.shortcut.ask(on_done=self._panel.render)
+
+    def _on_update(self, wanted: str) -> None:
+        """Look for a newer version, or get it."""
+        if wanted == "download":
+            self._panel.update_check.download()
+        else:
+            self._panel.update_check.start()
 
     def _on_models(self, choice: list) -> None:
         self._settings.put("model_order", choice)

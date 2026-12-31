@@ -52,6 +52,9 @@ jobs:
           version="$(python3 tools/conventional_commits.py next-version)"
           if [ -z "$version" ]; then
             echo "Nothing in the add-on changed, so there is no new version."
+          elif ! grep -qF "\"${version#v}\"" gemini_chinese_tutor/manifest.json; then
+            echo "manifest.json doesn't say $version. Run git fetch --tags and python build.py, then commit what they change."
+            exit 1
           else
             git tag "$version"
             git push origin "$version"

@@ -15,7 +15,9 @@ draw. Everything here needs Anki.
 | `cantonese_version.py` | `CantoneseVersion` | The Cantonese version of the model answer |
 | `new_word_list.py` | `NewWordList` | The new words in a text, and the cards you have for them |
 | `background_tasks.py` | `BackgroundTasks` | Runs requests to Gemini while you carry on |
-| `panel_dock.py` | `PanelDock` | The window part that holds the panel |
+| `panel_dock.py` | `PanelDock` | The window part that holds the panel. Finds a place beside other add-ons' panels, and remembers where you put it |
+| `panel_shortcut.py` | `PanelShortcut` | The keys that show and hide the panel, and the window to change them |
+| `update_check.py` | `UpdateCheck` | Looks for a newer version when you ask |
 | `panel_web_view.py` | `PanelWebView` | The web page in it, which may play sound |
 
 ## How a click is handled

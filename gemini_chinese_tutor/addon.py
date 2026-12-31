@@ -5,11 +5,12 @@ from __future__ import annotations
 import json
 
 from aqt import gui_hooks, mw
-from aqt.qt import QAction, QKeySequence, QTimer
+from aqt.qt import QAction, QTimer
 from aqt.reviewer import Reviewer
 
 from .cantonese.cantonese import Cantonese
 from .mandarin.mandarin import Mandarin
+from .panel.panel_shortcut import PanelShortcut
 from .panel.tutor_panel import TutorPanel
 from .settings.settings import Settings
 
@@ -23,6 +24,7 @@ class Addon:
         self.cantonese = Cantonese(self.mandarin.cedict)
         self.panel: TutorPanel | None = None  # made when it is first needed
         self.menu_item: QAction | None = None
+        self.shortcut: PanelShortcut | None = None
 
     def start(self) -> None:
         mw.addonManager.setWebExports(__name__, r"web/.*\.(js|css)")
@@ -45,7 +47,7 @@ class Addon:
         self.menu_item = QAction("Translation panel", mw)
         self.menu_item.setCheckable(True)
         self.menu_item.setChecked(bool(self.settings.get("panel_open")))
-        self.menu_item.setShortcut(QKeySequence("Ctrl+Shift+G"))
+        self.shortcut = PanelShortcut(self.menu_item, self.settings)
         self.menu_item.toggled.connect(self._toggled)
         mw.form.menuTools.addAction(self.menu_item)
 
@@ -63,25 +65,21 @@ class Addon:
                 self.mandarin,
                 self.cantonese,
                 self.settings,
+                self.shortcut,
                 on_close=lambda: self.menu_item.setChecked(False),
             )
         return self.panel
-
-    def _ensure_panel_quietly(self) -> TutorPanel:
-        panel = self._ensure_panel()
-        if not self.menu_item.isChecked():
-            panel.dock.hide()
-        return panel
 
     def _toggled(self, on: bool) -> None:
         self.settings.put("panel_open", on)
         if not on:
             if self.panel:
-                self.panel.dock.hide()
+                self.panel.dock.put_away()
         elif mw.state == "review" and mw.reviewer.card:
             self._show(mw.reviewer.card, locked=mw.reviewer.state != "answer")
 
     def _config_edited(self, _) -> None:
+        self.shortcut.apply()
         if self.panel:
             self.panel.config_edited()
 
@@ -106,7 +104,7 @@ class Addon:
                 return
             panel.reopen_card = 0
             panel.show_card(card, locked)
-            panel.dock.show()
+            panel.dock.bring()
 
     def _reopen_answer(self) -> None:
         card = mw.reviewer.card
@@ -120,7 +118,7 @@ class Addon:
 
     def _state_changed(self, new: str, _old: str) -> None:
         if self.panel and new != "review":
-            self.panel.dock.hide()
+            self.panel.dock.put_away()
 
     def _add_shortcut(self, state: str, shortcuts: list) -> None:
         """Ctrl+Enter presses the panel's blue button, even while the card has focus."""
@@ -140,5 +138,5 @@ class Addon:
     def _card_message(self, handled, message: str, context):
         if isinstance(context, Reviewer) and message.startswith("gct:look:"):
             value = json.loads(message.removeprefix("gct:look:"))
-            return True, self._ensure_panel_quietly().look_up(value)
+            return True, self._ensure_panel().look_up(value)
         return handled

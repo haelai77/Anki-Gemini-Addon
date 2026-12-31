@@ -7,7 +7,6 @@ import time
 from collections.abc import Callable
 
 from aqt import mw
-from aqt.qt import Qt
 
 from ..cantonese.cantonese import Cantonese
 from ..collection.field_detector import FieldDetector
@@ -33,22 +32,30 @@ from .cantonese_version import CantoneseVersion
 from .new_word_list import NewWordList
 from .panel_commands import PanelCommands
 from .panel_dock import PanelDock
+from .panel_shortcut import PanelShortcut
 from .panel_state import PanelState
 from .panel_web_view import PanelWebView
 from .passage_writer import PassageWriter
 from .read_aloud import ReadAloud
 from .retries import Retries
+from .update_check import UpdateCheck
 
 
 class TutorPanel:
     """Follows the reviewer, and holds the parts that do the work."""
 
     def __init__(
-        self, mandarin: Mandarin, cantonese: Cantonese, settings: Settings, on_close: Callable
+        self,
+        mandarin: Mandarin,
+        cantonese: Cantonese,
+        settings: Settings,
+        shortcut: PanelShortcut,
+        on_close: Callable,
     ) -> None:
         self.mandarin = mandarin
         self.cantonese = cantonese
         self.settings = settings
+        self.shortcut = shortcut
 
         self.session = PracticeSession()
         self.locked = True  # the card's answer is still hidden
@@ -75,13 +82,14 @@ class TutorPanel:
         self.retries = Retries(self)
         self.cantonese_version = CantoneseVersion(self, cantonese, settings)
         self.read_aloud = ReadAloud(self)
+        self.update_check = UpdateCheck(self._render_if_open)
         self.commands = PanelCommands(self)
         self.state = PanelState(self)
         self._open_window(on_close)
         self.refresh_known()
 
     def _open_window(self, on_close: Callable) -> None:
-        self.dock = PanelDock(on_close)
+        self.dock = PanelDock(self.settings, on_close, on_moved=self._render_if_open)
         self.web = PanelWebView(self.dock, title="translation practice")
         self.web.setMinimumWidth(330)
         self.dock.setWidget(self.web)
@@ -90,8 +98,6 @@ class TutorPanel:
         self.web.stdHtml(
             "", css=[f"{web}/panel.css"], js=[f"{web}/hover.js", f"{web}/panel.js"], context=self
         )
-        mw.addDockWidget(Qt.DockWidgetArea.RightDockWidgetArea, self.dock)
-        mw.resizeDocks([self.dock], [430], Qt.Orientation.Horizontal)
 
     def close(self) -> None:
         self.is_closed = True
@@ -99,7 +105,7 @@ class TutorPanel:
         self.read_aloud.close()
         self.session = PracticeSession()  # what Gemini still sends is saved but not shown
         self.passage_store.save_if_changed()
-        mw.removeDockWidget(self.dock)
+        self.dock.remove()
         self.web.cleanup()
         self.dock.deleteLater()
 
@@ -171,6 +177,7 @@ class TutorPanel:
     def config_edited(self) -> None:
         """Other fields or another search change which words count as studied."""
         self.difficulty = self._saved_difficulty()
+        self.dock.settings_edited()
         self.fields_changed()
 
     def fields_changed(self) -> None:
@@ -225,3 +232,7 @@ class TutorPanel:
     def render(self) -> None:
         self.web.eval(f"gct.render({json.dumps(self.state.to_page())});")
         self.read_aloud.prepare()
+
+    def _render_if_open(self) -> None:
+        if not self.is_closed:
+            self.render()
