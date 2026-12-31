@@ -16,7 +16,7 @@ exception is `gemini/prompts.py`, which holds only the texts sent to Gemini.
 | [`gemini/`](../gemini_chinese_tutor/gemini/README.md) | Requests to Google, prompts, models and limits |
 | [`mandarin/`](../gemini_chinese_tutor/mandarin/README.md) | Pinyin and meanings |
 | [`cantonese/`](../gemini_chinese_tutor/cantonese/README.md) | Jyutping and meanings |
-| [`speech/`](../gemini_chinese_tutor/speech/README.md) | Reading Mandarin aloud |
+| [`speech/`](../gemini_chinese_tutor/speech/README.md) | Reading Mandarin and Cantonese aloud |
 | [`settings/`](../gemini_chinese_tutor/settings/README.md) | Your settings |
 | [`web/`](../gemini_chinese_tutor/web/README.md) | The panel's page and the word popup |
 | [`vendor/`](../gemini_chinese_tutor/vendor/README.md) | Other people's packages and dictionaries |
@@ -57,7 +57,9 @@ flowchart LR
     end
 
     subgraph speech["speech"]
-        SpokenText["SpokenText"]
+        SpokenMandarin["SpokenMandarin"]
+        SpokenCantonese["SpokenCantonese"]
+        InstalledVoice["InstalledVoice"]
         SpeechEngine["SpeechEngine"]
         VoiceFiles["VoiceFiles"]
     end
@@ -86,7 +88,7 @@ flowchart LR
 
     Settings["settings: Settings"]
     Vendor["vendor: dictionaries, jieba, pypinyin, ToJyutping"]
-    HuggingFace["Hugging Face and PyPI"]
+    Downloads["Hugging Face, GitHub and PyPI"]
 
     Anki --> Addon
     Addon --> TutorPanel
@@ -114,11 +116,14 @@ flowchart LR
     AnswerChecker --> Feedback
     AnswerChecker --> AnswerComparer
     AnswerChecker --> Cantonese
-    ReadAloud --> SpokenText
-    ReadAloud --> SpeechEngine
-    ReadAloud --> VoiceFiles
-    SpokenText --> Mandarin
-    VoiceFiles -->|"once, if you ask"| HuggingFace
+    ReadAloud --> InstalledVoice
+    InstalledVoice --> SpokenMandarin
+    InstalledVoice --> SpokenCantonese
+    InstalledVoice --> SpeechEngine
+    InstalledVoice --> VoiceFiles
+    SpokenMandarin --> Mandarin
+    SpokenCantonese --> Cantonese
+    VoiceFiles -->|"once, if you ask"| Downloads
     PanelState --> AnswerComparer
     CantoneseVersion --> Cantonese
     NewWordList --> OwnedCardFinder
@@ -200,11 +205,27 @@ sequenceDiagram
     end
 ```
 
+## Commits and versions
+
+Messages are [conventional commits](https://www.conventionalcommits.org): the first line is
+`type: what changed`, for example `fix: read 长 correctly`. On every push to `main`, GitHub checks this and
+runs the tests ([`ci.yml`](../.github/workflows/ci.yml)). If all is well, it tags the new version:
+
+| The biggest change since the last version | Example | Next version |
+| --- | --- | --- |
+| Something people rely on stops working: `!` before the colon | `feat!: need Anki 26.11` | v1.4.2 → v2.0.0 |
+| `feat`: something new | `feat: read Cantonese aloud` | v1.4.2 → v1.5.0 |
+| `fix` or `perf`: works better | `fix: unblur the whole word` | v1.4.2 → v1.4.3 |
+| `build`, `chore`, `ci`, `docs`, `refactor`, `revert`, `style`, `test` | `docs: show the voice` | No new version |
+
+Check your messages before you push with `python tools/conventional_commits.py check origin/main..HEAD`. A tag doesn't
+publish anything: the version on AnkiWeb is uploaded by hand.
+
 ## Good to know
 
 - **Threads.** Requests to Google run in threads of their own (`BackgroundTasks`). Results come back on
   Anki's main thread. A result for a card you have left is saved or dropped, never shown on the wrong card.
-- **Reading aloud.** The voice runs in a thread of its own and is kept in Anki's data folder, not in the
+- **Reading aloud.** The voices run in a thread of their own and are kept in Anki's data folder, not in the
   add-on's: Windows can't replace a program that is in use, which would stop updates.
 - **Loading.** The dictionaries take a second or two. They are loaded in the background when your profile
   opens, or else when first needed.

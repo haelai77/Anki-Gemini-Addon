@@ -42,7 +42,7 @@ Use one way or the other. With both, Anki has two copies of the add-on.
 If it picked the wrong word, click **Wrong word?** and choose another. If you see no panel, press
 **Ctrl+Shift+G** while you review.
 
-<img src="docs/images/practice.gif" width="340" alt="Typing a Chinese answer, clicking Check, reading the corrections, and pointing at words for their pinyin and meaning"> <img src="docs/images/options.gif" width="340" alt="Switching automatic texts off and on, turning on southern Mandarin and a Cantonese answer in the settings, then reading the Cantonese with jyutping">
+<img src="docs/images/practice.gif" width="340" alt="Typing a Chinese answer, clicking Check, reading the corrections, pointing at words for their pinyin and meaning, and listening while each word lights up"> <img src="docs/images/options.gif" width="340" alt="Switching automatic texts off and on, turning on southern Mandarin and a Cantonese answer in the settings, then reading the Cantonese with jyutping">
 
 *Pictures use sample cards and sample replies. In the moving ones, waiting times are shortened.*
 
@@ -60,8 +60,8 @@ If it picked the wrong word, click **Wrong word?** and choose another. If you se
   Try a text again whenever you like.
 - **Works with your own cards.** It finds the Chinese word and its meaning by itself.
 - **Looks up any word.** Point at a Chinese word for its pinyin and meaning, even in the answer you're typing.
-- **Reads aloud, if you like.** Hear the sentences with the pinyin you see, and jump to any
-  word. The voice is a free download that runs on your computer. Mandarin only.
+- **Reads aloud, if you like.** Hear the sentences with the pinyin or jyutping you see, and jump
+  to any word. Mandarin and Cantonese each have a voice: a free download that runs on your computer.
 - **Speaks southern Mandarin, if you prefer.** Turn it on for the everyday wording of southern
   China, for example 番茄 rather than 西红柿.
 - **Shows Cantonese too, if you like.** Turn it on to see the model answer in Cantonese with jyutping. Or
@@ -228,7 +228,7 @@ python -m unittest discover -s tests    # run the tests (needs requests)
 | [`collection/`](gemini_chinese_tutor/collection/README.md) | Your cards: the word on each, the words you know, your level, adding new words |
 | [`gemini/`](gemini_chinese_tutor/gemini/README.md) | Prompts, the choice of model, and free limits |
 | [`mandarin/`](gemini_chinese_tutor/mandarin/README.md), [`cantonese/`](gemini_chinese_tutor/cantonese/README.md) | Pinyin, jyutping and meanings |
-| [`speech/`](gemini_chinese_tutor/speech/README.md) | Reading Mandarin aloud |
+| [`speech/`](gemini_chinese_tutor/speech/README.md) | Reading Mandarin and Cantonese aloud |
 | [`settings/`](gemini_chinese_tutor/settings/README.md) | Your settings |
 | [`vendor/`](gemini_chinese_tutor/vendor/README.md) | Other people's packages and dictionaries |
 
@@ -251,9 +251,13 @@ includes [ToJyutping](https://github.com/CanCLID/ToJyutping) (BSD) with word dat
 from [CC-Canto](https://cantonese.org/) (CC BY-SA 3.0) and CC-CEDICT. Their notices
 are in `gemini_chinese_tutor/vendor/licenses`.
 
-The voice is not part of the add-on. If you ask for it, it is downloaded from its makers:
+The voices are not part of the add-on. They are downloaded if you ask for them. The Mandarin one is
 [MeloTTS](https://huggingface.co/myshell-ai/MeloTTS-Chinese) (MIT), in the form made by
-[sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx), and [ONNX Runtime](https://onnxruntime.ai/) (MIT).
+[sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx). The Cantonese one is a voice from
+[Bert-VITS2 Cantonese](https://huggingface.co/hon9kon9ize/bert-vits2-cantonese) by hon9kon9ize (MIT), which
+learned from [Common Voice](https://commonvoice.mozilla.org/) recordings. It was made smaller with
+[this script](tools/convert_cantonese_voice.py) and the code of [MeloTTS](https://github.com/myshell-ai/MeloTTS)
+(MIT). Both run on [ONNX Runtime](https://onnxruntime.ai/) (MIT).
 
 </details>
 

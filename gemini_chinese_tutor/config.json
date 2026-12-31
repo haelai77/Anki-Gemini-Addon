@@ -11,6 +11,7 @@
     "southern": false,
     "cantonese": "off",
     "read_aloud": true,
+    "read_cantonese_aloud": true,
     "read_aloud_speed": 1,
     "keep_audio": true,
     "write_ahead": true,

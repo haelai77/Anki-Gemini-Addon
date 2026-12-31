@@ -39,10 +39,12 @@ class AnswersInCantonese(unittest.TestCase):
         self.assertEqual([m["wrote_html"] for m in page.to_page()["mistakes"]], ["舖頭喺"])
         self.assertNotIn("地", page.to_page()["corrected_html"])
 
-    def test_the_voice_is_not_offered(self):
-        marked = feedback("佢喺舖頭。", verdict="correct")
-        self.assertFalse(marked.to_page()["can_hear"])
-        self.assertEqual(marked.to_say("marked"), ("", []))
+    def test_the_voice_gets_traditional_characters(self):
+        marked = feedback("佢有架车。", verdict="correct")
+        self.assertTrue(marked.to_page()["can_hear"])
+        self.assertEqual(marked.to_say("marked"), ("佢有架車。", []))
+        corrected = feedback("佢在舖頭。", corrected="佢喺舖頭。").to_say("marked")
+        self.assertEqual(corrected, ("佢喺舖頭。", []))
 
     def test_mandarin_is_marked_as_before(self):
         page = Feedback("他在店里。", {"verdict": "correct"}, PASSAGE, MANDARIN, CANTONESE).to_page()

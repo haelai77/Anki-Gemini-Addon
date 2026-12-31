@@ -14,7 +14,7 @@ from ..cantonese.cantonese_detector import CantoneseDetector
 from ..gemini.gemini_client import GeminiClient
 from ..gemini.gemini_error import GeminiError
 from ..gemini.prompts import DIFFICULTIES
-from ..speech.voice_files import ABOUT_THE_VOICE
+from .read_aloud import SETTINGS as VOICE_SETTINGS
 
 if TYPE_CHECKING:
     from .tutor_panel import TutorPanel
@@ -29,7 +29,7 @@ SETTINGS = (
     "write_ahead",
     "cantonese",
     "southern",
-    "read_aloud",
+    *VOICE_SETTINGS.values(),
     "read_aloud_speed",
     "keep_audio",
     "new_words_deck",
@@ -190,25 +190,29 @@ class PanelCommands:
     def _on_hush(self, _) -> None:
         self._panel.read_aloud.stop()
 
-    def _on_voice(self, wanted: str) -> None:
-        """What to do with the voice, or with the recordings it has made."""
+    def _on_forget(self, _) -> None:
+        """Delete the recordings, and keep no more."""
+        self._panel.read_aloud.forget_audio()
+
+    def _on_voice(self, value: list) -> None:
+        """What to do with the voice for a language."""
         read_aloud = self._panel.read_aloud
+        wanted, language = value
         if wanted == "download":
-            read_aloud.download()
+            read_aloud.download(language)
         elif wanted == "cancel":
-            read_aloud.cancel_download()
+            read_aloud.cancel_download(language)
         elif wanted == "delete":
-            read_aloud.delete()
-        elif wanted == "forget":
-            read_aloud.forget_audio()
+            read_aloud.delete(language)
         elif wanted == "hide":
-            self._on_set(["read_aloud", False])
+            self._on_set([VOICE_SETTINGS[language], False])
             tooltip(
-                "Play buttons hidden. To get them back, tick “Read aloud” in the panel's settings.",
+                f"Play buttons hidden. To get them back, tick “Read {language.capitalize()} aloud” "
+                "in the panel's settings.",
                 period=6000,
             )
         elif wanted == "about":
-            openLink(ABOUT_THE_VOICE)
+            openLink(read_aloud.about(language))
 
     # --- which word to practise --------------------------------------------------
 

@@ -38,8 +38,8 @@ body { margin: 0; padding: 14px 16px 24px; background: var(--page); font-size: 1
 #app .bar input:focus-visible { outline: 2px solid var(--pin); outline-offset: 2px; border-radius: 4px; }
 #app .speed { appearance: none; display: none; width: 100%; min-height: 0; margin-top: 3px; padding: 0; border: 0; background: none; color: var(--soft);
   font-size: 13.5px; line-height: 20px; text-align: center; text-align-last: center; cursor: pointer; }
-.can-hear #app .speed { display: block; } #app .speed:hover { color: inherit; } .speed option { background: var(--field); }
-.can-hear .zh:has(+ .player) ruby { cursor: pointer; }
+#app .ready .speed { display: block; } #app .speed:hover { color: inherit; } .speed option { background: var(--field); }
+.zh:has(+ .player.ready) ruby { cursor: pointer; }
 .voice progress { display: block; width: 100%; margin: 8px 0; accent-color: var(--pin); }
 .voice .gone { color: var(--bad); margin-bottom: 6px; } .setting .link { display: block; }
 #sureforget { display: block; margin-top: 8px; } #forgetwarning { color: var(--mid); } #sureforget .row { margin-top: 6px; align-items: center; }
@@ -83,7 +83,7 @@ rt { font-size: 12.5px; line-height: 1.35; color: var(--pin); user-select: none;
 .cantonese ruby { min-width: 38px; } .cantonese rt { font-size: 12px; }
 .unsure rt { color: var(--mid); }
 .hide-pinyin rt { display: none; } .hide-pinyin ruby { min-width: 0; }
-.blur-pinyin rt { filter: blur(4px); } .blur-pinyin ruby:hover rt, .blur-pinyin ruby.point rt { filter: none; }
+.blur-pinyin rt { filter: blur(4px); } .blur-pinyin :is(ruby:hover, .gct-word, .point) rt { filter: none; }
 /* A slash, not a line across: 了 with a line across it looks like 子. */
 .zh del { color: var(--soft); text-decoration: none; padding: 0 1px; background: linear-gradient(
   to top right, transparent calc(50% - 1px), var(--bad) calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px)); }

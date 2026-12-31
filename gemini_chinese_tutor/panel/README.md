@@ -11,7 +11,7 @@ draw. Everything here needs Anki.
 | `passage_writer.py` | `PassageWriter` | Has texts written: on request, and ahead of time for this card and the next, unless you go through cards quickly |
 | `answer_checker.py` | `AnswerChecker` | Has your answers marked, and saves the corrections with the text |
 | `retries.py` | `Retries` | Sends a request again when Google's limit per minute is over, if you asked for that |
-| `read_aloud.py` | `ReadAloud` | Has the voice downloaded when you ask for it, makes the sound while you practise, and sends it to the page |
+| `read_aloud.py` | `ReadAloud` | Has a voice downloaded when you ask for it, makes the sound while you practise, and sends it to the page |
 | `cantonese_version.py` | `CantoneseVersion` | The Cantonese version of the model answer |
 | `new_word_list.py` | `NewWordList` | The new words in a text, and the cards you have for them |
 | `background_tasks.py` | `BackgroundTasks` | Runs requests to Gemini while you carry on |

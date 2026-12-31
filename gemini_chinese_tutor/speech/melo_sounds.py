@@ -3,7 +3,8 @@
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass
+
+from .sound import Sound
 
 # The sounds the voice knows. It wants their numbers, counted from 0.
 _ALL = (
@@ -12,7 +13,7 @@ _ALL = (
     "ny o o: ong ou ow oy p py q r ry s sh t th ts ty u u: ua uai uan uang uh ui un uo uw v van "
     "ve vn w x y z zh zy ! ? … , . ' -"
 ).split()
-_NUMBERS = {sound: number for number, sound in enumerate(_ALL)}
+NUMBERS = {sound: number for number, sound in enumerate(_ALL)}
 _PAUSES = {"，": ",", "。": ".", "！": "!", "？": "?"}
 # The names of the letters, for T恤. The numbers are how strongly each sound is said.
 _LETTERS = {
@@ -28,18 +29,6 @@ _STANDS_ALONE = {"a": "AA", "e": "EE", "o": "OO"}  # said before a vowel that st
 _ODD = {"m": "EE en", "n": "EE en", "ng": "EE en", "hm": "h en", "hng": "h eng", "r": "EE er",
         "ê": "EE ei"}  # fmt: skip
 _AFTER_Y = {"u": "v", "uan": "van", "ue": "ve", "un": "vn", "an": "En", "e": "E"}
-
-
-@dataclass(frozen=True)
-class Sound:
-    """What is said for one character, or a pause."""
-
-    names: tuple[str, ...]
-    tones: tuple[int, ...]
-
-    @property
-    def numbers(self) -> list[int]:
-        return [_NUMBERS[name] for name in self.names]
 
 
 class MeloSounds:
@@ -58,7 +47,7 @@ class MeloSounds:
             return None
         syllable, tone = spoken[:-1], int(spoken[-1])
         names = tuple(_ODD[syllable].split()) if syllable in _ODD else _split(syllable)
-        if any(name not in _NUMBERS for name in names):
+        if any(name not in NUMBERS for name in names):
             return None
         return Sound(names, (tone,) * len(names))
 

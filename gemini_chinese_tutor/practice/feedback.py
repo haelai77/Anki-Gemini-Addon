@@ -57,10 +57,8 @@ class Feedback:
         return self.is_cantonese and self._language.is_simplified
 
     def to_say(self, name: str) -> tuple[str, list]:
-        """The "marked" or "natural" sentence for reading aloud, with Gemini's readings. Nothing
-        for Cantonese: the voice can't speak it."""
-        if self.is_cantonese:
-            return "", []
+        """The "marked" or "natural" sentence for reading aloud, with Gemini's readings. In
+        Cantonese it is in traditional characters, whichever you typed."""
         if name == "natural":
             return self._text("natural"), []
         text = self._answer if self.verdict == "correct" else self._corrected
@@ -99,7 +97,7 @@ class Feedback:
             "marker": GeminiModel.name_of(self._reply.get("model", "")),
             "label": VERDICTS[self.verdict],
             "cantonese": self.is_cantonese,
-            "can_hear": not self.is_cantonese and (is_correct or bool(show_corrected)),
+            "can_hear": is_correct or bool(show_corrected),
             "corrected_html": self._corrected_html() if show_corrected else "",
             "natural_html": self._language.ruby_html(natural) if show_natural else "",
             "mistakes": [

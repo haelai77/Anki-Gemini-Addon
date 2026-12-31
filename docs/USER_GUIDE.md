@@ -87,7 +87,7 @@ review.
 
 Here is the whole thing, with the waiting time shortened:
 
-![Typing a Chinese answer, clicking Check, reading the corrections, and pointing at words for their pinyin and meaning](images/practice.gif)
+![Typing a Chinese answer, clicking Check, reading the corrections, pointing at words for their pinyin and meaning, and listening while each word lights up](images/practice.gif)
 
 If you're stuck, click **Hint** to see some words you could use. **Another hint** shows how each
 sentence starts. Point at a word for its meaning. Hints use none of your Gemini requests.
@@ -156,9 +156,11 @@ From question to answer, with the waiting time shortened:
 <details>
 <summary><b>Listen to the Chinese</b></summary>
 
-Click the play button under the model answer, your corrected answer or the other way to say it.
+Click the play button under the model answer, the Cantonese answer, your corrected answer or the other way
+to say it.
 
-The first time, the panel asks before it downloads a voice (189 MB). After that it works without internet.
+Mandarin and Cantonese each have a voice of their own. The first time, the panel asks before it downloads one:
+189 MB for Mandarin, and 119 MB for Cantonese, or 101 MB if you have the other. After that it works without internet.
 The sound is made on your computer once you start on a text, so it is usually ready when you click.
 
 ![A sentence being read aloud, with its sound drawn as a wave on a bar below. The mouse points at the bar, and the character said there is lit up in bright yellow-green](images/listen.gif)
@@ -167,11 +169,10 @@ The sound is made on your computer once you start on a text, so it is usually re
 - **The bar** draws the sound as a wave, with a blue line where you are. Point at it, and the character said
   there lights up. Point at a character, and a line on the bar shows where it is said. You can also click or
   drag on the bar. With the keyboard, **←** and **→** go word by word.
-- **It says the pinyin you see**, with the tones people use in speech: 你好 is said *ní hǎo*. If the
+- **It says the pinyin or jyutping you see.** Pinyin is said with the tones people use in speech: 你好 is said *ní hǎo*. If the
   pinyin is orange, both can be wrong.
 - **Speed:** choose 1×, 0.75× or 0.5× under the play button. It works while a sentence is playing, and is
   remembered.
-- It speaks Mandarin only, not Cantonese.
 
 </details>
 
@@ -243,7 +244,7 @@ your answer is marked as Cantonese.
   You get your corrections in the characters you typed.
 - Mandarin words in a Cantonese sentence, such as 我們 for 我哋, are corrected.
 - If you mix both, or the sentence could be either, such as 你好, it is marked as Mandarin.
-- There is no play button for it, because the voice only speaks Mandarin.
+- You can listen to it, with the [Cantonese voice](#practise-a-card).
 
 </details>
 
@@ -271,7 +272,9 @@ The last line tells you which Gemini models wrote the text and marked your answe
   improve it. Many words have more than one accepted reading.
 - **Tone changes** in speech aren't shown. 一 is always yī and 不 is always bù, although 一个 is said
   *yí gè*. When you listen, you do hear them.
-- **The voice** is made by a computer. It gets the right syllables and tones, but its rhythm isn't always natural.
+- **The voices** are made by a computer. They are told the right syllables and tones, but the rhythm isn't
+  always natural. The Cantonese one is less precise: its tones 3 and 5 sound much alike, and no Cantonese
+  speaker has checked it yet. For tones, go by the jyutping.
 
 </details>
 
@@ -421,7 +424,7 @@ Choose 1 to 6. Texts already written, often including the next card's, keep thei
 Choose what happens to the pinyin above Chinese sentences:
 
 - **Show:** it is always there.
-- **Blur:** it is blurred until you point at a character, in the sentence or on the bar for listening.
+- **Blur:** it is blurred until you point at a word, in the sentence or on the bar for listening.
 - **Hide:** it is gone, but you can still point at a word for its pinyin and meaning.
 
 This sets it for every sentence, and for the jyutping too if Cantonese is on. The switches in the panel set
@@ -472,15 +475,15 @@ the second Mandarin answer. Choose **Traditional** or **Simplified** characters,
 </details>
 
 <details>
-<summary><b>Read aloud</b></summary>
+<summary><b>Read Mandarin aloud and Read Cantonese aloud</b></summary>
 
-Adds the play buttons. Untick it to hide them.
+These add the play buttons for each language. Untick one to hide its buttons.
 
-- **MeloTTS on Hugging Face** opens the page of the voice.
-- **Delete the voice** frees about 188 MB, and deletes the audio kept below too. Do this before you delete
-  the add-on, because Anki doesn't remove them with it.
+- **MeloTTS on Hugging Face** and **Bert-VITS2 Cantonese on Hugging Face** open the pages of the voices.
+- **Delete this voice** frees 100 to 190 MB. With the last voice, the audio kept below is deleted too. Do this
+  before you delete the add-on, because Anki doesn't remove them with it.
 - The sound is made as you practise, even if you don't listen.
-- The voice uses some 300 to 400 MB of memory while you practise, and gives it back after five quiet minutes.
+- A voice uses some 300 to 400 MB of memory while you practise, and gives it back after five quiet minutes.
 
 </details>
 
@@ -488,7 +491,7 @@ Adds the play buttons. Untick it to hide them.
 <summary><b>Keep audio</b></summary>
 
 Keeps the sentences that were made, so that they start at once the next time, also after you restart Anki.
-You see it once you have the voice.
+You see it once you have a voice.
 
 - A text with its correction takes up about 1 MB. At 100 MB, the audio you haven't heard for longest is
   deleted first.
@@ -725,8 +728,8 @@ project shares the limits, so another app with your key can use them up too.
 | What you see | What to do |
 | --- | --- |
 | **The download stopped** or **was damaged** | Click **Try again**. It goes on from where it was |
-| **The voice doesn't work**, or **on this computer** | Click **Delete the voice** in the settings, then download it again |
-| No play buttons | Tick **Read aloud** in the settings. If it says it is not available, there is no voice for your kind of computer |
+| **The voice doesn't work**, or **on this computer** | Click **Delete this voice** in the settings, then download it again |
+| No play buttons | Tick **Read Mandarin aloud** or **Read Cantonese aloud** in the settings. If it says it is not available, there is no voice for your kind of computer |
 
 </details>
 

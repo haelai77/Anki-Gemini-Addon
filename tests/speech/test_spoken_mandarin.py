@@ -2,10 +2,10 @@ import unittest
 
 from gemini_chinese_tutor.mandarin.pinyin_spelling import PinyinSpelling
 from gemini_chinese_tutor.speech.melo_sounds import MeloSounds
-from gemini_chinese_tutor.speech.spoken_text import SpokenText
+from gemini_chinese_tutor.speech.spoken_mandarin import SpokenMandarin
 from tests.dictionaries import MANDARIN
 
-text = SpokenText(MANDARIN)
+text = SpokenMandarin(MANDARIN)
 
 
 def written(sound):

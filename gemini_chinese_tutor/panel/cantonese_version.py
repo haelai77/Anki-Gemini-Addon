@@ -34,6 +34,12 @@ class CantoneseVersion:
         feedback = self._panel.session.feedback
         return bool(feedback and feedback.is_simplified)  # the characters you typed
 
+    @property
+    def text(self) -> str:
+        """In traditional characters. Nothing if you haven't asked for one or it isn't there yet."""
+        passage = self._panel.session.passage
+        return passage.get("cantonese", "") if passage and self._is_wanted else ""
+
     def add_if_missing(self) -> None:
         """Write the Cantonese version of a text that has none."""
         panel, passage = self._panel, self._panel.session.passage

@@ -29,7 +29,7 @@ def _spell(match: re.Match) -> str:
     whole = whole.replace(",", "")
     if (after == "年" and len(whole) == 4) or len(whole) > 8 or (whole[0] == "0" and len(whole) > 1):
         spelled = _digits(whole)  # a year, a telephone number or 007
-    elif whole == "2" and not (ordinal or decimals or percent) and after not in "月日号楼年级班":
+    elif whole == "2" and not (ordinal or decimals or percent) and after not in "月日号號楼樓年级級班":
         spelled = "两"
     else:
         spelled = _number(int(whole))

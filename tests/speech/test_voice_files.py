@@ -5,12 +5,15 @@ import threading
 import unittest
 import zipfile
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from dataclasses import replace
 from pathlib import Path
 from unittest import mock
 
 from gemini_chinese_tutor.speech import voice_files
 from gemini_chinese_tutor.speech.speech_error import SpeechError
-from gemini_chinese_tutor.speech.voice_files import LIBRARY, Cancelled, Download, VoiceFiles
+from gemini_chinese_tutor.speech.voice import Download
+from gemini_chinese_tutor.speech.voice_files import LIBRARY, Cancelled, VoiceFiles
+from gemini_chinese_tutor.speech.voices import CANTONESE, MANDARIN
 
 
 def _package():
@@ -21,7 +24,11 @@ def _package():
     return file.getvalue()
 
 
-CONTENTS = {"/model": bytes(range(256)) * 4000, "/engine": _package()}
+CONTENTS = {
+    "/model": bytes(range(256)) * 4000,
+    "/other": b"Cantonese" * 1000,
+    "/engine": _package(),
+}
 
 
 class Server(BaseHTTPRequestHandler):
@@ -61,18 +68,17 @@ class Downloading(unittest.TestCase):
             )
             for path, data in CONTENTS.items()
         }
-        for name, value in (
-            ("MODEL", files["/model"]),
-            ("ENGINES", {voice_files._this_computer(): files["/engine"]}),
-        ):
-            patch = mock.patch.object(voice_files, name, value)
-            patch.start()
-            self.addCleanup(patch.stop)
+        engines = {voice_files._this_computer(): files["/engine"]}
+        patch = mock.patch.object(voice_files, "ENGINES", engines)
+        patch.start()
+        self.addCleanup(patch.stop)
+        self.voice = replace(MANDARIN, model=files["/model"])
         sleep = mock.patch.object(voice_files.time, "sleep")
         sleep.start()
         self.addCleanup(sleep.stop)
         Server.most, Server.asked = 1 << 30, []
-        self.files = VoiceFiles(self.folder)
+        self.files = VoiceFiles(self.folder, self.voice)
+        self.other = VoiceFiles(self.folder, replace(CANTONESE, model=files["/other"]))
         self.seen = []
 
     def download(self, cancelled=lambda: False):
@@ -80,12 +86,13 @@ class Downloading(unittest.TestCase):
 
     def test_everything_arrives(self):
         self.assertFalse(self.files.are_ready)
+        size = self.files.size
         self.download()
         self.assertTrue(self.files.are_ready)
         added = self.files.model.read_bytes().removeprefix(CONTENTS["/model"])
-        self.assertEqual(added, voice_files._ALSO_GIVE_LENGTHS)
+        self.assertEqual(added, MANDARIN.addition)
         self.assertEqual(self.files.library.read_text(), "program")
-        self.assertEqual(self.seen[-1], self.files.size)
+        self.assertEqual(self.seen[-1], size)
         self.assertEqual(self.seen, sorted(self.seen))
         kept = {file.name for file in self.folder.rglob("*") if file.is_file()}
         self.assertEqual(kept, {"model.onnx", LIBRARY})
@@ -101,7 +108,7 @@ class Downloading(unittest.TestCase):
             self.download(cancelled=lambda: bool(self.seen) and self.seen[-1] > 400_000)
         self.assertFalse(self.files.are_ready)
         Server.asked = []
-        self.files = VoiceFiles(self.folder)
+        self.files = VoiceFiles(self.folder, self.voice)
         self.download()
         self.assertTrue(self.files.are_ready)
         self.assertTrue(Server.asked[0][1])  # it asked for the rest only
@@ -130,9 +137,42 @@ class Downloading(unittest.TestCase):
         with mock.patch.object(voice_files.shutil, "rmtree"):
             self.files.delete()
         self.assertFalse(self.files.are_ready)
-        VoiceFiles(self.folder)  # the next time Anki starts
+        VoiceFiles(self.folder, self.voice)  # the next time Anki starts
         self.assertFalse(self.folder.exists())
+
+    def test_the_second_voice_uses_the_same_engine(self):
+        both = self.other.size
+        self.download()
+        self.assertEqual(self.other.size, both - len(CONTENTS["/engine"]))
+        Server.asked = []
+        self.other.download(self.seen.append, lambda: False)
+        self.assertEqual([path for path, _ in Server.asked], ["/other"])
+        self.assertTrue(self.files.are_ready and self.other.are_ready)
+        self.assertEqual(self.other.model.read_bytes(), CONTENTS["/other"])
+
+    def test_deleting_one_voice_leaves_the_other(self):
+        self.download()
+        self.other.download(self.seen.append, lambda: False)
+        space = self.files.space
+        self.files.delete()
+        self.assertFalse(self.files.are_ready)
+        self.assertTrue(self.other.are_ready)
+        self.assertEqual(space, len(CONTENTS["/model"]) + len(MANDARIN.addition))
+        self.assertEqual(self.other.space, len(CONTENTS["/other"]) + len("program"))
+        self.other.delete()
+        self.assertFalse(self.folder.exists())
+
+    def test_deleting_while_the_other_is_being_downloaded(self):
+        self.download()
+        with self.assertRaises(Cancelled):  # it has begun
+            self.other.download(self.seen.append, lambda: True)
+        (self.folder / "cantonese.onnx.part").write_bytes(b"Canto")
+        self.files.delete()
+        Server.asked = []
+        self.other.download(self.seen.append, lambda: False)
+        self.assertEqual(Server.asked, [("/other", "bytes=5-")])
+        self.assertTrue(self.other.are_ready)
 
     def test_unknown_computer(self):
         with mock.patch.object(voice_files.sysconfig, "get_platform", return_value="plan9"):
-            self.assertFalse(VoiceFiles(self.folder).can_run_here)
+            self.assertFalse(VoiceFiles(self.folder, self.voice).can_run_here)

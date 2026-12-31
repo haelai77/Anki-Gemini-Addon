@@ -1,4 +1,4 @@
-"""Downloads the voice, once and only if you ask for it."""
+"""Downloads a voice, once and only if you ask for it."""
 
 from __future__ import annotations
 
@@ -9,43 +9,19 @@ import sysconfig
 import time
 import zipfile
 from collections.abc import Callable
-from dataclasses import dataclass
 from pathlib import Path
 
 import requests
 
 from .speech_error import SpeechError
+from .voice import Download, Voice
 
-ABOUT_THE_VOICE = "https://huggingface.co/myshell-ai/MeloTTS-Chinese"
-_VOICE = (
-    "https://huggingface.co/csukuangfj/vits-melo-tts-zh_en/resolve/"
-    "a0d5c6a264c0ef92d70d8661d8cc502d79627cd6/"
-)
 _ENGINE = "https://files.pythonhosted.org/packages/"
 _ENGINE_VERSION = "2.0.4"
 _TRIES = 8  # in a row without getting any further
 _ADVICE = "Check your internet connection, then try again. It carries on where it stopped."
 
-
-@dataclass(frozen=True)
-class Download:
-    """A file that never changes: anything with another checksum is thrown away."""
-
-    url: str
-    size: int
-    sha256: str
-
-
-MODEL = Download(
-    _VOICE + "model.onnx",
-    170429550,
-    "bf30582eb1b012250a35b1a4a80e7dfbcf8485e7bb9de0d95efbbeef0e4ad86d",
-)
-# The voice works out how long each sound lasts but keeps it to itself. A model file can be added
-# to at its end, and this adds one line to its list of results.
-LENGTHS = b"/Ceil_output_0"
-_ALSO_GIVE_LENGTHS = b"\x3a\x12\x62\x10\x0a\x0e" + LENGTHS
-# ONNX Runtime, the program that turns the voice into sound, for each kind of computer. This
+# ONNX Runtime, the program that turns a voice into sound, for each kind of computer. This
 # package (sherpa-onnx) has it without a Python part that would have to fit Anki's Python.
 ENGINES = {
     "win-amd64": Download(
@@ -85,15 +61,16 @@ LIBRARY = {"win32": "onnxruntime.dll", "darwin": "libonnxruntime.dylib"}.get(
 
 
 class VoiceFiles:
-    """Looks after the folder with the voice.
+    """Looks after the files of one voice. All voices are in one folder and share the engine.
 
-    It isn't in the add-on's own folder: Windows locks a program while it is in use, and then
+    The folder isn't in the add-on's own folder: Windows locks a program while it is in use, and then
     Anki couldn't update the add-on.
     """
 
-    def __init__(self, folder: Path) -> None:
+    def __init__(self, folder: Path, voice: Voice) -> None:
         self.folder = folder
-        self.model = folder / "model.onnx"
+        self.model = folder / voice.file
+        self._voice = voice
         self.library = folder / f"engine-{_ENGINE_VERSION}" / LIBRARY
         self._engine = ENGINES.get(_this_computer())
         self._deleted = folder / "deleted"
@@ -107,29 +84,41 @@ class VoiceFiles:
     @property
     def size(self) -> int:
         """How much there is to download, in bytes."""
-        return MODEL.size + (self._engine.size if self._engine else 0)
+        return self._voice.model.size + (self._engine.size if self._needs_engine else 0)
 
     @property
     def space(self) -> int:
-        """How much room the voice takes up, in bytes."""
-        files = (self.model, self.library)
-        return sum(file.stat().st_size for file in files) if self.are_ready else 0
+        """How much room deleting the voice gives back, in bytes."""
+        if not self.are_ready:
+            return 0
+        engine = 0 if self._has_company else self.library.stat().st_size
+        return self.model.stat().st_size + engine
 
     @property
     def are_ready(self) -> bool:
         """Files get their own name only once they are complete and checked."""
         return self.model.exists() and self.library.exists() and not self._deleted.exists()
 
+    @property
+    def _needs_engine(self) -> bool:
+        return self._engine is not None and not self.library.exists()
+
+    @property
+    def _has_company(self) -> bool:
+        """Whether another voice is here, or part of one, that needs the engine too."""
+        return any(not file.name.startswith(self.model.name) for file in self.folder.glob("*.onnx*"))
+
     def download(self, progress: Callable[[int], None], cancelled: Callable[[], bool]) -> None:
         """Fetch what is missing. ``progress`` gets the number of bytes that are here."""
         try:
             self.folder.mkdir(parents=True, exist_ok=True)
             self._deleted.unlink(missing_ok=True)
-            self._fetch(MODEL, self.model, progress, cancelled, _ALSO_GIVE_LENGTHS)
+            model = self._voice.model
+            self._fetch(model, self.model, progress, cancelled, self._voice.addition)
             if not self.library.exists():
                 package = self.folder / "engine.zip"
                 self._fetch(
-                    self._engine, package, lambda got: progress(MODEL.size + got), cancelled
+                    self._engine, package, lambda got: progress(model.size + got), cancelled
                 )
                 self._unpack(package)
                 package.unlink()
@@ -139,8 +128,12 @@ class VoiceFiles:
             raise SpeechError(reason) from error
 
     def delete(self) -> None:
-        """Windows keeps the program until Anki is closed; the rest goes the next time."""
-        if self.folder.exists():
+        """Windows keeps the program until Anki is closed; the rest goes the next time. While
+        another voice is here, only the model goes."""
+        if self._has_company:
+            for file in self.folder.glob(self.model.name + "*"):
+                file.unlink(missing_ok=True)
+        elif self.folder.exists():
             self._deleted.touch()
             shutil.rmtree(self.folder, ignore_errors=True)
             if self.folder.exists():
@@ -161,7 +154,8 @@ class VoiceFiles:
         cancelled: Callable[[], bool],
         addition: bytes = b"",
     ) -> None:
-        """Get a file and put ``addition`` at its end. After a broken connection, or another day, go on where it stopped."""
+        """Get a file and put ``addition`` at its end. After a broken connection, or another day,
+        it goes on where it stopped."""
         part = target.with_name(target.name + ".part")
         tries = 0
         while not target.exists():

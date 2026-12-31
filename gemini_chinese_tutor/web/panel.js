@@ -8,6 +8,11 @@
     clicks = 0, heard = {},  // what is read aloud: its name, state, error, sounds and whether they are all here
     kept = {}, askingForget = false;  // the texts on this page you have heard; the question before saved audio goes
   let player = new Audio();  // the one for the sentence being read
+  const VOICES = {
+    mandarin: { name: "Mandarin", title: "MeloTTS", reading: "pinyin", setting: "read_aloud", note: "" },
+    cantonese: { name: "Cantonese", title: "Bert-VITS2 Cantonese", reading: "jyutping", setting: "read_cantonese_aloud",
+      note: "Its tones aren't as clear as a person's, so go by the jyutping." },
+  };
 
   document.body.innerHTML = `<div id="app" hidden>
     <div id="bar" role="progressbar" hidden><i></i></div>
@@ -46,9 +51,9 @@
         <input type="checkbox" id="southern"></label>
       <label class="setting" data-also="traditional simplified characters"><span>Cantonese answer<br><span class="soft">Shown under the Mandarin one, with jyutping</span></span>
         <select id="cantonese"><option value="off">Off</option><option value="traditional">Traditional</option><option value="simplified">Simplified</option></select></label>
-      <div class="setting" data-also="voice speech speak audio sound listen tts pronunciation melotts"><span><label for="aloud">Read aloud</label><br><span class="soft" id="aloudhint"></span>
-        <button id="aboutvoice" class="link">MeloTTS on Hugging Face</button><button id="deletevoice" class="link">Delete the voice</button></span>
-        <input type="checkbox" id="aloud"></div>
+      ${Object.entries(VOICES).map(([language, v]) => `<div class="setting" id="${language}voice" data-also="read aloud voice speech speak audio sound listen tts pronunciation ${v.title}"><span><label for="${language}aloud">Read ${v.name} aloud</label><br><span class="soft"></span>
+        <button class="link about">${v.title} on Hugging Face</button><button class="link delete">Delete this voice</button></span>
+        <input type="checkbox" id="${language}aloud"></div>`).join("")}
       <div class="setting" id="keeprow" data-also="voice audio sound cache storage space disk delete saved"><span><label for="keep">Keep audio</label><br><span class="soft" id="keephint"></span>
         <span id="sureforget"><span id="forgetwarning"></span><span class="row"><button id="yesforget">Delete and turn off</button><button id="noforget" class="link">Keep it</button></span></span></span>
         <input type="checkbox" id="keep"></div>
@@ -126,16 +131,19 @@
   on("pinyin", "change", (e) => setEveryPinyin(e.target.value));
   on("southern", "change", (e) => send("set", ["southern", e.target.checked]));
   on("cantonese", "change", (e) => send("set", ["cantonese", e.target.value]));
-  on("aloud", "change", (e) => { send("set", ["read_aloud", e.target.checked]); quiet(); });
-  on("aboutvoice", "click", () => send("voice", "about"));
-  on("deletevoice", "click", () => { quiet(); send("voice", "delete"); });
+  for (const [language, v] of Object.entries(VOICES)) {
+    const row = $(language + "voice");
+    on(language + "aloud", "change", (e) => { send("set", [v.setting, e.target.checked]); quiet(); });
+    row.querySelector(".about").onclick = () => send("voice", ["about", language]);
+    row.querySelector(".delete").onclick = () => { quiet(); send("voice", ["delete", language]); };
+  }
   on("keep", "change", (e) => {
     if (e.target.checked || !s.voice.saved) return send("set", ["keep_audio", e.target.checked]);
     askingForget = true;
     drawVoiceSetting();
     $("yesforget").focus();
   });
-  on("yesforget", "click", () => { askingForget = false; send("voice", "forget"); });
+  on("yesforget", "click", () => { askingForget = false; send("forget"); });
   on("noforget", "click", () => { askingForget = false; drawVoiceSetting(); $("keep").focus(); });
   on("newdeck", "change", (e) => send("set", ["new_words_deck", e.target.value]));
   for (const box of document.querySelectorAll(".auto"))
@@ -391,10 +399,15 @@
 
   // --- reading aloud ---
 
+  // The language of a text, by its name, and the state of the voice for it. Python has the same rule.
+  const languageOf = (name) =>
+    name === "cantonese" || (["marked", "natural"].includes(name) && s.feedback && s.feedback.cantonese) ? "cantonese" : "mandarin";
+  const voiceFor = (name) => s.voice[languageOf(name)];
+
   // Fills the line below a text: a play button with the speed under it, and faint ticks where the bar
   // comes when you click. Stays empty if reading aloud is off.
   function withSound(line, name) {
-    if (!s.voice.on) return line;
+    if (!voiceFor(name).on) return line;
     const side = make("div", "side"), b = make("button", "hear"), ticks = make("div", "ticks");
     b.dataset.hear = name;
     ticks.onclick = () => listen(name);
@@ -421,10 +434,10 @@
 
   // The button of the text being read shows that. Below it goes the bar, the offer or an error.
   function drawSound() {
-    document.body.classList.toggle("can-hear", s.voice.on && s.voice.ready);
     for (const box of document.querySelectorAll(".voice")) if (box !== heard.bar) box.remove();
     for (const speed of document.querySelectorAll(".speed")) speed.value = s.voice.speed;
     for (const b of document.querySelectorAll("button[data-hear]")) {
+      b.closest(".player").classList.toggle("ready", voiceFor(b.dataset.hear).ready);
       const mine = b.dataset.hear === heard.name, state = mine ? heard.state : "";
       const shape = state === "playing" ? "M4 3h3v10H4zM9 3h3v10H9z" : "M5 3l8 5-8 5z";
       const word = { waiting: "Getting ready…", playing: "Pause" }[state] || "Listen";
@@ -435,7 +448,7 @@
       if (!mine) continue;
       const line = b.closest(".player");
       if (heard.error) line.after(make("div", "voice soft", heard.error));
-      if (state === "offer") line.after(offer());
+      if (state === "offer") line.after(offer(languageOf(heard.name)));
       if (heard.words) {
         heard.bar = heard.bar || makeBar();
         if (heard.bar.parentElement !== line) b.parentElement.after(heard.bar);
@@ -501,8 +514,8 @@
 
   // Clicking a character plays from there. Not while you select text to copy it.
   function listenFrom(ruby) {
-    const at = s.voice.ready && spoken(ruby);
-    if (!at || String(getSelection())) return;
+    const at = spoken(ruby);
+    if (!at || !voiceFor(at.name).ready || String(getSelection())) return;
     if (at.name !== heard.name || heard.error) listen(at.name);
     if (!heard.words) heard.start = at.place;
     else if (saidAt(at.place) >= 0) playFrom(saidAt(at.place));
@@ -585,11 +598,11 @@
   addEventListener("resize", () => showPlace());
 
   // Nothing is downloaded until you click here.
-  function offer() {
-    const v = s.voice, box = make("div", "voice box"), row = make("div", "row");
+  function offer(language) {
+    const v = s.voice[language], { name, title, note } = VOICES[language], box = make("div", "voice box"), row = make("div", "row");
     const button = (cls, text, wanted) => {
       const b = make("button", cls, text);
-      b.onclick = () => send("voice", wanted);
+      b.onclick = () => send("voice", [wanted, language]);
       return b;
     };
     if (v.percent !== null) {
@@ -601,27 +614,30 @@
       return box;
     }
     if (v.error) box.append(make("div", "gone", v.error));
-    box.append(make("b", "", "Reading aloud needs a voice on this computer"),
-      make("div", "soft", `One download of ${v.size} MB. After that it works without internet. Free, Mandarin only.`));
+    box.append(make("b", "", `Reading ${name} aloud needs a voice on this computer`),
+      make("div", "soft", `One download of ${v.size} MB. After that it works without internet. Free, ${name} only. ${note}`));
     const hide = make("button", "link", "Hide these buttons");
-    hide.onclick = () => { quiet(); send("voice", "hide"); };
+    hide.onclick = () => { quiet(); send("voice", ["hide", language]); };
     row.append(button("", v.error ? "Try again" : "Download the voice", "download"), hide);
-    box.append(row, button("link", "About this voice (MeloTTS on Hugging Face)", "about"));
+    box.append(row, button("link", `About this voice (${title} on Hugging Face)`, "about"));
     return box;
   }
 
   function drawVoiceSetting() {
+    for (const [language, { name, reading }] of Object.entries(VOICES)) {
+      const v = s.voice[language], row = $(language + "voice"), box = $(language + "aloud");
+      box.checked = v.on;
+      box.disabled = !v.possible;
+      row.querySelector(".about").hidden = !v.possible;
+      row.querySelector(".delete").hidden = !v.ready;
+      row.querySelector(".soft").textContent = !v.possible ? "Not available for this kind of computer"
+        : `Adds buttons to hear the ${name} sentences, with the ${reading} you see. `
+          + (v.percent !== null ? `Downloading the voice… ${v.percent}%`
+            : v.ready ? `The voice is on this computer and takes up about ${v.space} MB`
+            : `Asks before it downloads the voice (${v.size} MB)`);
+    }
     const v = s.voice;
-    $("aloud").checked = v.on;
-    $("aloud").disabled = !v.possible;
-    $("aboutvoice").hidden = !v.possible;
-    $("deletevoice").hidden = !v.ready;
-    $("aloudhint").textContent = !v.possible ? "Not available for this kind of computer"
-      : "Adds buttons to hear the Mandarin sentences, with the pinyin you see. "
-        + (v.percent !== null ? `Downloading the voice… ${v.percent}%`
-          : v.ready ? `The voice is on this computer and takes up about ${v.space} MB`
-          : `Asks before it downloads the voice (${v.size} MB)`);
-    $("keeprow").hidden = !v.ready;
+    $("keeprow").hidden = !Object.keys(VOICES).some((language) => v[language].ready);
     $("keep").checked = v.keep;
     $("keephint").textContent = "Sentences are made once and then start at once, also after a restart. "
       + (v.keep ? `Takes up ${v.saved} MB now, and at most ${v.most} MB` : `Would take up at most ${v.most} MB`);
@@ -651,14 +667,15 @@
       if (heard.state) return quiet();
     }
     quiet();
-    const f = s.feedback || {}, text = { model: s.model_html, marked: f.corrected_html || f.answer, natural: f.natural_html }[name];
-    if (s.voice.ready && kept[name] && kept[name].text === text) {  // you have heard it: no need to ask for it again
+    const f = s.feedback || {}, text = { model: s.model_html, marked: f.corrected_html || f.answer, natural: f.natural_html, cantonese: s.cantonese && s.cantonese.html }[name];
+    const { ready } = voiceFor(name);
+    if (ready && kept[name] && kept[name].text === text) {  // you have heard it: no need to ask for it again
       heard = Object.assign(kept[name], { bar: null, point: null, inText: false, dragging: false });
       return playFrom(0);
     }
-    heard = { name, text, state: s.voice.ready ? "waiting" : "offer", parts: [], part: 0, wanted: 0, all: false };
+    heard = { name, text, state: ready ? "waiting" : "offer", parts: [], part: 0, wanted: 0, all: false };
     drawSound();
-    if (s.voice.ready) send("speak", [name, clicks]);
+    if (ready) send("speak", [name, clicks]);
   }
 
   // First come the words, then the sound of one sentence after another.
@@ -726,9 +743,8 @@
   }
 
   function voice(state) {
-    const arrived = state.ready && !s.voice.ready;
     s.voice = state;
-    if (arrived && heard.state === "offer") {  // it was downloaded to hear this
+    if (heard.state === "offer" && voiceFor(heard.name).ready) {  // it was downloaded to hear this
       const { name } = heard;
       heard = {};
       return listen(name);
@@ -801,7 +817,7 @@
     if (c.html) {
       const text = showPinyin(make("div", "zh cantonese"), "show_jyutping");
       text.innerHTML = c.html;
-      return [headWithSwitch("In Cantonese", "show_jyutping"), text];
+      return [headWithSwitch("In Cantonese", "show_jyutping"), text, withSound(make("div"), "cantonese")];
     }
     if (!c.error) return [head, make("div", "soft", "Writing it in Cantonese…")];
     const b = make("button", "link", "Try again");
@@ -829,7 +845,7 @@
       v.id = "verdict";
       const reading = f.cantonese ? "show_jyutping" : "show_pinyin", cls = f.cantonese ? " cantonese" : "";
       top.append(v, pinyinSwitch(reading));
-      card(top, f.corrected_html && showPinyin(zh(f.corrected_html, "zh big" + cls), reading), f.can_hear && s.voice.on && withSound(make("div"), "marked"));
+      card(top, f.corrected_html && showPinyin(zh(f.corrected_html, "zh big" + cls), reading), f.can_hear && voiceFor("marked").on && withSound(make("div"), "marked"));
       const fixes = f.mistakes.map((m) => {
         const row = make("div", "fix" + cls);
         row.innerHTML = `<div class="swap"><s>${m.wrote_html}</s> → <b>${m.better_html}</b></div><div class="why">${m.why_html}</div>`;

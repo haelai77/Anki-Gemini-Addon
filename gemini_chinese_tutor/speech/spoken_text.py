@@ -1,15 +1,14 @@
-"""Writes a text in the sounds of the voice."""
+"""Writes a text in the sounds of a voice."""
 
 from __future__ import annotations
 
+from abc import ABC, abstractmethod
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, field
 
-from ..mandarin.mandarin import Mandarin
 from ..mandarin.syllable import Syllable
-from .melo_sounds import MeloSounds, Sound
 from .number_reader import NumberReader
-from .tone_changes import ToneChanges
+from .sound import Sound
 
 _COMMAS = "，,、；;：:—…"
 _ENDS = {"。": "。", ".": "。", "\n": "。", "！": "！", "!": "！", "？": "？", "?": "？"}
@@ -17,7 +16,7 @@ _ENDS = {"。": "。", ".": "。", "\n": "。", "！": "！", "!": "！", "？":
 
 @dataclass
 class Word:
-    """A word, and where its characters are among those with pinyin above them, for highlighting.
+    """A word, and where its characters are among those with a reading above them, for highlighting.
     None stands for a character that isn't there, such as those of 十二 when the text says 12."""
 
     text: str = ""
@@ -39,59 +38,63 @@ class Speech:
     words: list[Word] = field(default_factory=list)
     sentences: list[Sentence] = field(default_factory=list)
 
-    def finish(self, sentence: Sentence, end: str) -> None:
+    def finish(self, sentence: Sentence, end: Sound) -> None:
         if sentence.sounds:
-            sentence.sounds.append(MeloSounds.of(end))
+            sentence.sounds.append(end)
             self.sentences.append(sentence)
 
 
-class SpokenText:
-    """Gives the voice the pinyin that the panel shows, with the tones as they are said."""
-
-    def __init__(self, mandarin: Mandarin) -> None:
-        self._mandarin = mandarin
+class SpokenText(ABC):
+    """Gives a voice the readings that the panel shows. There is one of these for each language."""
 
     def of_text(self, text: str, readings: Iterable[Sequence[str]] = ()) -> Speech:
         """Sentence by sentence, so that the first is soon ready."""
-        annotate = self._mandarin.annotator.annotate
-        shown, characters = [], 0  # how many characters with pinyin come before each place
-        for syllable in annotate(text, readings):
+        shown, characters = [], 0  # how many characters with a reading come before each place
+        for syllable in self._annotate(text, readings):
             shown.append((characters, bool(syllable.pinyin)))
             characters += bool(syllable.pinyin)
         spelled, places = NumberReader.in_characters(text)
-        return self._write(annotate(spelled, readings), [shown[place] for place in places])
+        syllables = self._annotate(self._own_characters(spelled), readings)
+        return self._write(syllables, [shown[place] for place in places])
+
+    @abstractmethod
+    def _annotate(self, text: str, readings: Iterable[Sequence[str]]) -> list[Syllable]:
+        """Each character with its reading."""
+
+    @abstractmethod
+    def _sounds(self, syllables: list[Syllable]) -> list[Sound | None]:
+        """What to say for each, or None for a sign that isn't said."""
+
+    @abstractmethod
+    def _pause(self, sign: str) -> Sound: ...
+
+    @abstractmethod
+    def _word_starts(self, syllables: list[Syllable]) -> set[int]:
+        """Where words start. The bar jumps from one to the next, and a word lights up as a whole."""
+
+    def _own_characters(self, spelled: str) -> str:
+        """``NumberReader`` writes simplified characters."""
+        return spelled
 
     def _write(self, syllables: list[Syllable], shown: list[tuple[int, bool]]) -> Speech:
         speech, sentence, pause = Speech(), Sentence(), False
-        spoken, starts = ToneChanges.spoken(syllables), self._word_starts(syllables)
+        sounds, starts = self._sounds(syllables), self._word_starts(syllables)
         for i, syllable in enumerate(syllables):
-            char, (place, has_pinyin) = syllable.char, shown[i]
+            char, (place, has_reading) = syllable.char, shown[i]
             if char in _ENDS:
-                speech.finish(sentence, _ENDS[char])
+                speech.finish(sentence, self._pause(_ENDS[char]))
                 sentence, pause = Sentence(), False
             elif char in _COMMAS:
                 pause = True
-            elif sound := MeloSounds.of(spoken[i] or char.lower()):
+            elif sound := sounds[i]:
                 if pause and sentence.sounds:
-                    sentence.sounds.append(MeloSounds.of("，"))
+                    sentence.sounds.append(self._pause("，"))
                 pause = False
                 if i in starts or not sentence.sounds:
                     speech.words.append(Word())
                 speech.words[-1].text += char
-                speech.words[-1].places.append(place if has_pinyin else None)
+                speech.words[-1].places.append(place if has_reading else None)
                 sentence.characters.append(len(sentence.sounds))
                 sentence.sounds.append(sound)
-        speech.finish(sentence, "。")
+        speech.finish(sentence, self._pause("。"))
         return speech
-
-    def _word_starts(self, syllables: list[Syllable]) -> set[int]:
-        """Where words start. 很长 and 跑得快 aren't in the dictionary, so they are several."""
-        known, starts, place = self._mandarin.cedict.entries, set(), 0
-        while place < len(syllables):
-            end = place + max(len(syllables[place].word), 1)
-            while place < end:
-                starts.add(place)
-                chars = "".join(syllable.char for syllable in syllables[place:end])
-                sizes = range(len(chars), 0, -1)
-                place += next((size for size in sizes if chars[:size] in known), 1)
-        return starts

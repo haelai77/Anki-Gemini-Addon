@@ -1,4 +1,4 @@
-"""Runs the voice, through the C interface of ONNX Runtime.
+"""Runs a voice, through the C interface of ONNX Runtime.
 
 Its Python package would have to fit Anki's version of Python. The C interface works with any.
 """
@@ -12,13 +12,15 @@ from array import array
 from collections.abc import Sequence
 from ctypes import POINTER, byref, c_char_p, c_int, c_int64, c_size_t, c_uint32, c_void_p
 from itertools import accumulate
+from pathlib import Path
 
-from .melo_sounds import Sound
 from .recording import RATE, Recording
+from .sound import Sound
 from .speech_error import SpeechError
-from .voice_files import LENGTHS, VoiceFiles
+from .voice import Voice
 
 _STEP = 512  # samples: the voice counts how long a sound lasts in these
+_LEAD = 3000  # samples to keep before the first sound, because its consonant can come early
 _THREADS = min(4, os.cpu_count() or 1)  # more hardly makes it faster
 _INTERFACE = 17  # the version of the interface that the numbers below belong to
 # Where each function is in the interface. New versions only add functions at its end.
@@ -52,9 +54,10 @@ class _Base(ctypes.Structure):
 class SpeechEngine:
     """The loaded voice. It takes up memory until ``close``."""
 
-    def __init__(self, files: VoiceFiles) -> None:
+    def __init__(self, library_file: Path, model: Path, voice: Voice) -> None:
+        self._voice = voice
         try:
-            library = ctypes.CDLL(str(files.library))
+            library = ctypes.CDLL(str(library_file))
         except OSError as error:
             raise SpeechError("The voice doesn't work on this computer.") from error
         library.OrtGetApiBase.restype = POINTER(_Base)
@@ -62,7 +65,7 @@ class SpeechEngine:
         self._functions = ctypes.cast(interface, POINTER(c_void_p))
         self._env, self._session, self._memory = c_void_p(), c_void_p(), c_void_p()
         options = c_void_p()
-        path = str(files.model)
+        path = str(model)
         try:
             self._call("CreateEnv", c_int(3), c_char_p(b"voice"), byref(self._env))
             self._call("CreateCpuMemoryInfo", c_int(1), c_int(0), byref(self._memory))
@@ -76,28 +79,32 @@ class SpeechEngine:
         finally:
             self._release("SessionOptions", options)
 
-    def speak(self, sounds: Sequence[Sound], speed: float) -> Recording:
+    def speak(self, sounds: Sequence[Sound]) -> Recording:
         """Its parts are the sounds."""
+        voice = self._voice
+        edge = [voice.edge] if voice.edge else []
         numbers, tones, firsts = [0], [0], []
-        for sound in sounds:
+        for sound in (*edge, *sounds, *edge):
             firsts.append(len(numbers))
-            for number, tone in zip(sound.numbers, sound.tones):
-                numbers += [number, 0]  # the voice wants a 0 between all the sounds
+            for name, tone in zip(sound.names, sound.tones):
+                numbers += [voice.numbers[name], 0]  # it wants a 0 between all the sounds
                 tones += [tone, 0]
         samples, lengths = self._run(
             {
                 b"x": (_INT64, numbers, (1, len(numbers))),
                 b"x_lengths": (_INT64, [len(numbers)], (1,)),
                 b"tones": (_INT64, tones, (1, len(tones))),
-                b"sid": (_INT64, [1], (1,)),
-                b"noise_scale": (_FLOAT, [0.667], (1,)),
-                b"length_scale": (_FLOAT, [1 / speed], (1,)),
-                b"noise_scale_w": (_FLOAT, [0.8], (1,)),
+                b"sid": (_INT64, [voice.speaker], (1,)),
+                b"noise_scale": (_FLOAT, [voice.variety], (1,)),
+                b"length_scale": (_FLOAT, [1 / voice.speed], (1,)),
+                b"noise_scale_w": (_FLOAT, [voice.rhythm_variety], (1,)),
             },
-            (b"y", LENGTHS),
+            (b"y", voice.lengths),
         )
         starts = list(accumulate(lengths, initial=0))
-        return Recording(samples, [starts[first] * _STEP / RATE for first in firsts])
+        places = [int(starts[first]) * _STEP for first in firsts[len(edge) : len(edge) + len(sounds)]]
+        silence = max(places[0] - _LEAD, 0) if edge else 0  # half a second, which feels slow
+        return Recording(samples[silence:], [(place - silence) / RATE for place in places])
 
     def close(self) -> None:
         for kind, thing in (

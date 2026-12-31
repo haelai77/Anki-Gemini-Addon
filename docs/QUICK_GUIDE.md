@@ -21,7 +21,7 @@ wrong one, click **Wrong word?** next to it and choose another.
 
 ## Practise
 
-![Typing a Chinese answer, clicking Check, reading the corrections, and pointing at words for their pinyin and meaning](images/practice.gif)
+![Typing a Chinese answer, clicking Check, reading the corrections, pointing at words for their pinyin and meaning, and listening while each word lights up](images/practice.gif)
 
 1. Show a card's answer. If there is no text yet, click **Practise**.
 2. Translate the English into Chinese and click **Check**. If you're stuck, click **Hint**.
@@ -41,7 +41,8 @@ yourself, set **Pinyin** beside the answer to **Blur**: it clears where you poin
 
 ## Hear it
 
-Click the play button under a Chinese sentence. The first time, it asks before downloading a voice (189 MB).
+Click the play button under a Chinese sentence. The first time, it asks before downloading a voice
+(189 MB for Mandarin, 101 to 119 MB for Cantonese).
 After that, click any character in the sentence to hear it from there.
 
 ## Make it easier or harder
