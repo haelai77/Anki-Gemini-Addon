@@ -9,7 +9,12 @@ from pathlib import Path
 import requests
 
 HOME = "https://github.com/haelai77/Anki-Gemini-Addon"
-NEWEST = "https://raw.githubusercontent.com/haelai77/Anki-Gemini-Addon/main/gemini_chinese_tutor/manifest.json"
+# The same file twice. The first allows 60 requests an hour from one internet address. Some networks
+# keep dropping connections to the second.
+NEWEST = (
+    "https://api.github.com/repos/haelai77/Anki-Gemini-Addon/contents/gemini_chinese_tutor/manifest.json",
+    "https://raw.githubusercontent.com/haelai77/Anki-Gemini-Addon/main/gemini_chinese_tutor/manifest.json",
+)
 
 
 class AddonVersion:
@@ -29,12 +34,22 @@ class AddonVersion:
     @staticmethod
     def newest() -> str:
         """Asks GitHub. Raises an error if that fails."""
-        reply = requests.get(NEWEST, timeout=15)
-        reply.raise_for_status()
+        reply = AddonVersion._ask(NEWEST[0]) or AddonVersion._ask(NEWEST[1])
+        if not reply:
+            raise ConnectionError("GitHub didn't answer")
         version = str(reply.json()["human_version"])
         if not re.fullmatch(r"\d+\.\d+\.\d+", version):
             raise ValueError(f"not a version: {version}")
         return version
+
+    @staticmethod
+    def _ask(address: str) -> requests.Response | None:
+        """Nothing if there is no good answer."""
+        try:
+            reply = requests.get(address, headers={"Accept": "application/vnd.github.raw+json"}, timeout=10)
+        except requests.RequestException:
+            return None
+        return reply if reply.ok else None
 
     @staticmethod
     def is_newer(version: str, than: str) -> bool:

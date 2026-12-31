@@ -1,5 +1,7 @@
 import unittest
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
+
+import requests
 
 from gemini_chinese_tutor.settings.addon_version import AddonVersion
 
@@ -21,6 +23,18 @@ class AddonVersionTest(unittest.TestCase):
         with patch("requests.get") as get:
             get.return_value.json.return_value = {"human_version": "1.4.2"}
             self.assertEqual(AddonVersion.newest(), "1.4.2")
+
+    def test_asks_the_second_address_if_the_first_fails(self):
+        refused = MagicMock(ok=False)
+        good = MagicMock(ok=True)
+        good.json.return_value = {"human_version": "1.4.2"}
+        for first in (refused, requests.ConnectionError()):
+            with patch("requests.get", side_effect=[first, good]):
+                self.assertEqual(AddonVersion.newest(), "1.4.2")
+
+    def test_fails_if_neither_address_answers(self):
+        with patch("requests.get", side_effect=requests.ConnectionError()):
+            self.assertRaises(ConnectionError, AddonVersion.newest)
 
     def test_refuses_what_is_not_a_version(self):
         with patch("requests.get") as get:
