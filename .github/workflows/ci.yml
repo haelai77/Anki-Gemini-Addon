@@ -1,0 +1,58 @@
+# Checks the commit messages and runs the tests. On main, it then tags a new version if the add-on
+# changed: see "Commits and versions" in docs/ARCHITECTURE.md.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  commits:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Check that the messages are conventional commits
+        env:
+          BEFORE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          AFTER: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          # Unknown after a forced push: then check the last commit only.
+          git cat-file -e "$BEFORE^{commit}" 2>/dev/null || BEFORE="$AFTER~1"
+          python3 tools/conventional_commits.py check "$BEFORE..$AFTER"
+
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: pip install requests
+      - run: python -m unittest discover -s tests
+
+  tag:
+    needs: [commits, tests]
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    concurrency: tag
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Tag a new version
+        run: |
+          version="$(python3 tools/conventional_commits.py next-version)"
+          if [ -z "$version" ]; then
+            echo "Nothing in the add-on changed, so there is no new version."
+          else
+            git tag "$version"
+            git push origin "$version"
+          fi
