@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import contextlib
 import hashlib
 import json
 import os
@@ -50,7 +51,8 @@ class SavedRecordings:
             part.replace(file)
             self._size = size + file.stat().st_size
         except OSError:
-            part.unlink(missing_ok=True)
+            with contextlib.suppress(OSError):  # the folder may not even exist
+                part.unlink()
             return
         if self._size > self._limit:
             self._make_room()

@@ -71,13 +71,31 @@
     return null;
   }
 
+  // A character with its reading above it counts as one: its reading and the space beside it too.
+  function characterInRuby(ruby, x) {
+    const walker = document.createTreeWalker(ruby, NodeFilter.SHOW_TEXT), range = document.createRange();
+    let nearest = null, least = Infinity;
+    for (let node; (node = walker.nextNode()); ) {
+      if (node.parentElement.closest("rt, rp")) continue;
+      for (let at = 0; at < node.length; at++) {
+        if (!HANZI.test(node.data[at])) continue;
+        range.setStart(node, at);
+        range.setEnd(node, at + 1);
+        const r = range.getBoundingClientRect(), away = Math.abs(x - (r.left + r.right) / 2);
+        if (away < least) [nearest, least] = [{ node, at }, away];
+      }
+    }
+    return nearest;
+  }
+
   function characterAt(x, y) {
     const box = document.elementFromPoint(x, y);
     if (box && box.tagName === "TEXTAREA") return characterInBox(box, x, y);
+    const ruby = box && box.closest("ruby");
+    if (ruby) return characterInRuby(ruby, x);
     const caret = document.caretRangeFromPoint(x, y);
     let node = caret && caret.startContainer;
     if (!node || node.nodeType !== 3) return null;
-    if (node.parentElement.closest("rt")) return null;
     for (const at of [caret.startOffset, caret.startOffset - 1]) {
       if (at < 0 || at >= node.length || !HANZI.test(node.data[at])) continue;
       const range = document.createRange();
@@ -110,6 +128,7 @@
   function removeTip() {
     if (tip) tip.remove();
     tip = null;
+    for (const ruby of document.querySelectorAll("ruby.gct-word")) ruby.classList.remove("gct-word");
     if (window.CSS && CSS.highlights) CSS.highlights.delete("gct");
   }
 
@@ -136,7 +155,17 @@
     const a = chars[info.start], b = chars[info.start + info.length - 1];
     range.setStart(a[0], a[1]);
     range.setEnd(b[0], b[1] + 1);
-    if (window.CSS && CSS.highlights) CSS.highlights.set("gct", new Highlight(range));
+    // One range for each character, to leave out crossed-out ones in between.
+    const ranges = chars.slice(info.start, info.start + info.length).map(([node, at]) => {
+      const one = document.createRange();
+      one.setStart(node, at);
+      one.setEnd(node, at + 1);
+      return one;
+    });
+    if (window.CSS && CSS.highlights) CSS.highlights.set("gct", new Highlight(...ranges));
+    // So that the panel can show the blurred pinyin of the whole word.
+    for (const [node] of chars.slice(info.start, info.start + info.length))
+      node.parentElement.closest("ruby")?.classList.add("gct-word");
     tip = document.createElement("div");
     tip.id = "gct-tip";
     line(tip, "w", info.word, "span");
