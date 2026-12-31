@@ -1,8 +1,8 @@
 # Privacy
 
 The add-on has no server and collects nothing. The author never sees your key, cards or answers.
-It talks only to Google's Gemini API, using your key. The one exception is the voices for reading aloud,
-which are downloaded if you ask for them.
+It talks only to Google's Gemini API, using your key. The two exceptions are the voices for reading aloud and
+the check for updates, and both only happen if you ask for them.
 
 ## What is sent to Google
 
@@ -24,6 +24,12 @@ Point-at-a-word lookups, pinyin, jyutping and reading aloud work on your compute
 Nothing is downloaded until you click **Download the voice**. Then its files come from Hugging Face
 or GitHub, and from PyPI. These see your internet address, as any website does. They don't see your cards or texts. After
 that, sentences are spoken on your computer, without internet.
+
+## Checking for updates
+
+Nothing is checked until you click **Check for updates**. If you installed the add-on from AnkiWeb, Anki asks AnkiWeb, as it
+also does by itself about once a day. Otherwise the add-on reads the newest version number from GitHub, which sees your internet
+address, as any website does.
 
 ## What Google does with it
 

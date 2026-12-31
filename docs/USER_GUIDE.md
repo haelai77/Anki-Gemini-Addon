@@ -65,9 +65,20 @@ Language & region → Add a language** and choose **Chinese (Simplified, China)*
 <summary><b>Show or hide the panel</b></summary>
 
 Press **Ctrl+Shift+G**, or choose **Tools → Translation panel**. The panel appears only while you
-review.
+review. You can [choose other keys](#settings).
 
 ![Anki's Tools menu with Translation panel ticked at the bottom](images/tools-menu.png)
+
+</details>
+
+<details>
+<summary><b>Move the panel, or use it with other add-ons</b></summary>
+
+Drag the panel by its title to the other side of the card, or out into its own window. You can also choose
+**Panel side** in the settings. To change its width, drag its edge. All of this is remembered when you restart Anki.
+
+With **Auto**, the panel goes on the right, or on the left if another add-on's panel is on the right. If both
+sides are taken, the two panels share one side as tabs. Click a tab at the bottom to switch.
 
 </details>
 
@@ -526,6 +537,17 @@ when you add the first one.
 </details>
 
 <details>
+<summary><b>Panel side and shortcut</b></summary>
+
+**Panel side** is **Auto**, **Right**, **Left** or **Own window**. See
+[how the panel shares space with other add-ons](#set-up).
+
+**Shortcut** shows the keys that show and hide the panel. Click **Change** and press others, or clear the box
+for none. If something else in Anki uses the same keys, neither may work, so the settings tell you.
+
+</details>
+
+<details>
 <summary><b>Word to practise</b></summary>
 
 The word used on the card you're on, and whether you or the add-on chose it. **Change** does the same
@@ -545,6 +567,17 @@ Click **Change**, paste the new key and click **Save key**. **Back** keeps the o
 
 The list of models is lower down on the same page. See
 [Gemini models and free limits](#gemini-models-and-free-limits).
+
+</details>
+
+<details>
+<summary><b>Version and updates</b></summary>
+
+The last line of the settings shows which version you have. **Check for updates** looks for a newer one:
+
+- If you installed the add-on from AnkiWeb, Anki looks there and offers to install it.
+- If you installed it from a file, it looks on GitHub. **Download** gets the new file, which you then open to
+  install it.
 
 </details>
 

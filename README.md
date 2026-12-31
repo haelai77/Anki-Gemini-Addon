@@ -31,7 +31,7 @@ dictionaries, not from AI.**
 2. Paste this code: `1820625748`
 3. Click **OK**.
 4. **Restart Anki.**
-5. Review a Chinese deck and show an answer. The panel opens on the right.
+5. Review a Chinese deck and show an answer. The panel opens beside the card.
 6. Follow the steps in the panel to add your Gemini key.
 
 Anki looks for new versions approximately once a day. It asks you before it installs them. An update
@@ -61,7 +61,8 @@ Use only one of the two methods. If you use both, Anki has two copies of the add
 5. To get a different text, click **New text**.
 
 If the add-on shows the wrong word, click **Wrong word?** and select the correct word. If you do not see
-the panel, press **Ctrl+Shift+G** during a review.
+the panel, press **Ctrl+Shift+G** during a review. You can change this shortcut and the side of the panel in
+the settings.
 
 <img src="docs/images/practice.gif" width="340" alt="Typing a Chinese answer, clicking Check, reading the corrections, pointing at words for their pinyin and meaning, and listening while each word lights up"> <img src="docs/images/options.gif" width="340" alt="Switching automatic texts off and on, turning on southern Mandarin and a Cantonese answer in the settings, then reading the Cantonese with jyutping and listening to it">
 

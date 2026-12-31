@@ -46,6 +46,9 @@ flowchart LR
         CantoneseVersion["CantoneseVersion"]
         NewWordList["NewWordList"]
         BackgroundTasks["BackgroundTasks"]
+        PanelDock["PanelDock"]
+        PanelShortcut["PanelShortcut"]
+        UpdateCheck["UpdateCheck"]
     end
 
     subgraph practice["practice"]
@@ -87,11 +90,13 @@ flowchart LR
     end
 
     Settings["settings: Settings"]
+    AddonVersion["settings: AddonVersion"]
     Vendor["vendor: dictionaries, jieba, pypinyin, ToJyutping"]
     Downloads["Hugging Face, GitHub and PyPI"]
 
     Anki --> Addon
     Addon --> TutorPanel
+    Addon --> PanelShortcut
     Addon --> Settings
     Addon --> Mandarin
     Addon --> Cantonese
@@ -107,6 +112,9 @@ flowchart LR
     TutorPanel --> CantoneseVersion
     TutorPanel --> NewWordList
     TutorPanel --> BackgroundTasks
+    TutorPanel --> PanelDock
+    TutorPanel --> UpdateCheck
+    UpdateCheck --> AddonVersion
     TutorPanel --> PracticeSession
     TutorPanel --> PassageStore
     TutorPanel --> Learner
@@ -220,6 +228,10 @@ runs the tests ([`ci.yml`](../.github/workflows/ci.yml)). If all is well, it tag
 
 Check your messages before you push with `python tools/conventional_commits.py check origin/main..HEAD`. A tag doesn't
 publish anything: the version on AnkiWeb is uploaded by hand.
+
+If the add-on changed, commit that first. Then run `python build.py` and commit what it changes, for example as
+`build: version 1.5.0`. It works out the version from your messages and writes it in `manifest.json`. The panel shows it, and
+copies installed from a file compare theirs with the one on GitHub. GitHub refuses to tag a version that isn't in `manifest.json`.
 
 ## Good to know
 
