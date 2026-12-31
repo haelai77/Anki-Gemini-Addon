@@ -199,7 +199,7 @@ The sound is made on your computer once you start on a text, so it is usually re
 | **Highlighted characters** | Added, or put in place of what you wrote |
 | **Crossed-out characters** | You wrote these, and they should go. A word in the wrong place is crossed out there and highlighted where it belongs |
 | **Notes below** | What you wrote (crossed out) → what is better, and why |
-| **Tip** | Something useful that isn't a mistake, such as a more natural way to say it. [See an example](../README.md#tips-for-sounding-natural) |
+| **Tip** | Something useful that isn't a mistake, such as a more natural way to say it. [See an example](../README.md#tips-for-natural-chinese) |
 | **Characters underlined in orange**, in the model answer | A word you haven't studied |
 | **Orange pinyin** | A guess. See [Look up and add words](#look-up-and-add-words) |
 
