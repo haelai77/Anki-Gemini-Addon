@@ -63,6 +63,7 @@ words*.
 | Wrong word | Click **Wrong word?** and choose another |
 | **Couldn't tell which word to practise** | Click **Choose the word** |
 | Rate limited by Google | Click **Retry in … s** to have it sent when the time is up, or tick another model in the settings (the gear) |
+| **Your computer's sound isn't responding** | If other programs are silent too, restart your computer |
 | Key not accepted | Copy the whole key again |
 
 [More help](USER_GUIDE.md#solve-problems)

@@ -8,6 +8,8 @@
     clicks = 0, heard = {},  // what is read aloud: its name, state, error, sounds and whether they are all here
     kept = {}, askingForget = false;  // the texts on this page you have heard; the question before saved audio goes
   let player = new Audio();  // the one for the sentence being read
+  let still = { at: 0, seen: 0, for: 0 };  // where the sound was, when, and how many ms it has been there
+  const STUCK = 8000;  // ms, because a computer can need some seconds to start its sound
   const VOICES = {
     mandarin: { name: "Mandarin", title: "MeloTTS", reading: "pinyin", setting: "read_aloud", note: "" },
     cantonese: { name: "Cantonese", title: "Bert-VITS2 Cantonese", reading: "jyutping", setting: "read_cantonese_aloud",
@@ -597,10 +599,19 @@
     return Math.max(...part.shape.slice(place(from), Math.max(place(to), place(from) + 1)), 0) / 99;
   }
 
-  function follow() {
+  function follow(now) {
     if (heard.state !== "playing") return;
+    if (isStuck(now)) return quiet("Your computer's sound isn't responding. If other programs are silent too, restart your computer.");
     showPlace();
     requestAnimationFrame(follow);
+  }
+
+  // The browser says that it plays, even when the computer takes no sound from it. A long time between
+  // two frames hardly counts: the panel was hidden or the computer asleep. While you drag, it is paused.
+  function isStuck(now) {
+    const at = player.currentTime, moves = at !== still.at || player.paused;
+    still = { at, seen: now, for: moves ? 0 : still.for + Math.min(now - still.seen, 100) };
+    return still.for > STUCK;
   }
   addEventListener("resize", () => showPlace());
 
@@ -733,6 +744,7 @@
   function play() {
     const click = clicks;
     if (heard.state !== "playing") requestAnimationFrame(follow);
+    still.for = 0;
     heard.state = "playing";
     drawSound();
     player.play().catch((e) => {

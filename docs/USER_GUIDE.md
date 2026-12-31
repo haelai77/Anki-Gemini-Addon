@@ -762,6 +762,7 @@ project shares the limits, so another app with your key can use them up too.
 | --- | --- |
 | **The download stopped** or **was damaged** | Click **Try again**. It goes on from where it was |
 | **The voice doesn't work**, or **on this computer** | Click **Delete this voice** in the settings, then download it again |
+| **Your computer's sound isn't responding** | Click play again. If other programs are silent too, restart your computer |
 | No play buttons | Tick **Read Mandarin aloud** or **Read Cantonese aloud** in the settings. If it says it is not available, there is no voice for your kind of computer |
 
 </details>
