@@ -99,8 +99,8 @@
       <p class="soft" id="choosehint"></p>
       <div id="words" role="radiogroup" aria-label="Word"></div>
       <details id="othermeaning"><summary></summary>
-        <p class="soft">Helps Gemini use the word in the right sense. A change counts from the next text.</p>
-        <div id="meanings" role="radiogroup" aria-label="Meaning"></div></details>
+        <p class="soft">Tells Gemini which sense of the word you mean. Only change it if it doesn’t match the word above. A change counts from the next text.</p>
+        <div id="meanings" role="radiogroup" aria-label="Corresponding meaning"></div></details>
       <p class="soft" id="reach"></p>
       <button id="saveword" class="primary">Use this word</button>
       <div><button id="autoword" class="link">Let the add-on choose</button></div>
@@ -359,7 +359,7 @@
     $("meanings").replaceChildren(...choices("meaning", [...c.meanings, ["", "No meaning on my cards", !meaning]]));
     $("othermeaning").hidden = !c.meanings.length;
     $("othermeaning").open = false;
-    $("othermeaning").firstChild.textContent = `Meaning: ${meaning ? meaning[1] : "none"}`;
+    $("othermeaning").firstChild.textContent = `Corresponding meaning: ${meaning ? meaning[1] : "none"}`;
     $("reach").textContent = `This also changes your other cards made the same way (Anki calls them “${c.type}”), in every deck.`;
     $("autoword").hidden = !c.yours;
     $("stop").textContent = `Stop practising “${c.type}” cards`;

@@ -60,9 +60,12 @@ Use only one of the two methods. If you use both, Anki has two copies of the add
 4. **Read the corrections.**
 5. To get a different text, click **New text**.
 
-If the add-on shows the wrong word, click **Wrong word?** and select the correct word. If you do not see
-the panel, press **Ctrl+Shift+G** during a review. You can change this shortcut and the side of the panel in
-the settings.
+If the add-on shows the wrong word, click **Wrong word?** and select the correct word. The
+**Corresponding meaning** below it tells Gemini which sense of the word you learn. For example, 落 is *là* when
+it means "to leave behind", but *luò* when it means "to fall".
+
+If you do not see the panel, press **Ctrl+Shift+G** during a review. You can change this shortcut and the
+side of the panel in the settings.
 
 <img src="docs/images/practice.gif" width="340" alt="Typing a Chinese answer, clicking Check, reading the corrections, pointing at words for their pinyin and meaning, and listening while each word lights up"> <img src="docs/images/options.gif" width="340" alt="Switching automatic texts off and on, choosing Both and southern Mandarin in the settings, then reading the Cantonese with jyutping and listening to it">
 

@@ -19,7 +19,8 @@ for another one. **Shift** switches between Chinese and English. [Mac, Ubuntu an
 ## Check the word
 
 The add-on finds the Chinese word on your card and shows it, as in **Practising 请**. If it picked the
-wrong one, click **Wrong word?** next to it and choose another.
+wrong one, click **Wrong word?** next to it and choose another. **Corresponding meaning** below it is the
+English for that word. It tells Gemini which sense you mean: 落 is *là* for "to leave behind", but *luò* for "to fall".
 
 ## Practise
 

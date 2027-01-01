@@ -691,14 +691,17 @@ itself, and shows the word at the top, as in **Practising 请**.
 1. Click **Wrong word?** next to the word.
 2. Choose from the Chinese on your card, then click **Use this word**. **Back** changes nothing.
 
-![The question "Which word do you want to practise?" with the three pieces of Chinese on the card](images/choose-word.png)
+![The question "Which word do you want to practise?" with the Chinese on the card, 落 and a sentence. Below it, Corresponding meaning is open, with "to leave behind" chosen](images/choose-word.png)
 
 The small text, such as *from "Front"*, is Anki's name for that part of the card. Your choice also
 applies to your other cards made the same way, in every deck. If one of them has nothing in that
 part, the add-on looks at the others.
 
-- **Meaning** shows which translation is used. It helps Gemini use the word in the right sense. Click
-  it to choose another one.
+- **Corresponding meaning** is the English for that word. The add-on picks it for you. Click it to choose
+  another one, for example if it picked "verb" instead of the translation.
+- Gemini gets only the word and this meaning, not the rest of your card, so the meaning tells it which
+  sense you are learning. For example, 落 is *là* when it means "to leave behind", but *luò* when it
+  means "to fall".
 - **Let the add-on choose** undoes your choice.
 
 </details>
