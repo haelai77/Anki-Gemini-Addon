@@ -107,7 +107,8 @@ Hints use none of your Gemini requests, except to add Cantonese to an older text
 
 ![Two hints below the answer box: words you could use, and the first words of each sentence](images/hint.png)
 
-**Show model answer** gives you the whole model answer without marking:
+**Show model answer** gives you the whole model answer without marking. **Hide model answer** hides it again. When
+you come back to the card, it is hidden too, and so are the hints:
 
 ![The model answer and new words, shown below an empty answer box](images/show-answer.png)
 

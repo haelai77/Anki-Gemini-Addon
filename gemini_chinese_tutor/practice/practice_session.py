@@ -21,7 +21,7 @@ class PracticeSession:
     feedback: Feedback | None = None
     error: dict | None = None  # what went wrong, for the page to draw
     revealed: bool = False  # you clicked to see the model answer
-    hints: int = 0  # how many you asked for
+    hints: int = 0  # how many you asked for; not kept, because asking again costs nothing
     has_earlier: bool = False  # the text has an earlier answer of yours, not shown yet
     checking_key: bool = False
     editing_key: bool = False
@@ -43,7 +43,6 @@ class PracticeSession:
             "day": today,
             "answer": self.answer,
             "revealed": self.revealed,
-            "hints": self.hints,
         }
         if self.feedback:
             self.passage["work"]["checked"] = self.feedback.answer
@@ -73,7 +72,7 @@ class PracticeSession:
         work = self.passage["work"]
         work.pop("unseen", None)
         self.has_earlier = False
-        self.answer, self.revealed, self.hints = work["answer"], work["revealed"], work["hints"]
+        self.answer, self.revealed = work["answer"], work["revealed"]
         if "reply" in work:
             self.feedback = Feedback(
                 work["checked"], work["reply"], self.passage, mandarin, cantonese

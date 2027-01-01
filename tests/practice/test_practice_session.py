@@ -22,11 +22,11 @@ class YourWork(unittest.TestCase):
         self.passage = text()
         self.session = PracticeSession(1, "书", "book", self.passage)
 
-    def test_a_half_typed_answer_and_hints_are_there_the_same_day(self):
+    def test_a_half_typed_answer_is_there_the_same_day_but_hints_are_hidden(self):
         self.session.answer, self.session.hints = "我买", 1
         self.session.keep(today=5)
         back = come_back(self.passage, 5)
-        self.assertEqual((back.answer, back.hints, back.feedback), ("我买", 1, None))
+        self.assertEqual((back.answer, back.hints, back.feedback), ("我买", 0, None))
 
     def test_corrections_too_even_if_you_typed_on(self):
         reply = {"verdict": "incorrect", "corrected": "我买了一本书。", "model": "m"}
@@ -84,6 +84,19 @@ class YourWork(unittest.TestCase):
         self.assertEqual(back.passage["work"]["answer"], "我买")
         back.show_work(MANDARIN, CANTONESE)
         self.assertEqual((back.answer, back.has_earlier), ("我买", False))
+
+    def test_the_model_answer_is_hidden_when_you_come_back(self):
+        self.session.revealed = True
+        self.session.keep(5)
+        self.assertFalse(come_back(self.passage, 5).shows_model_answer)
+
+    def test_what_you_typed_stays_if_you_hid_the_model_answer_again(self):
+        self.session.answer, self.session.revealed = "我买", True
+        self.session.keep(5)
+        self.session.revealed = False
+        self.session.keep(5)
+        back = come_back(self.passage, 5)
+        self.assertEqual((back.answer, back.shows_model_answer), ("我买", False))
 
     def test_nothing_to_show_if_you_typed_nothing(self):
         self.session.revealed = True

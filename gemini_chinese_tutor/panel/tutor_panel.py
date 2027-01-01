@@ -136,6 +136,8 @@ class TutorPanel:
         if note.id != self.session.note_id:
             self._start_session(note.id, *self.note_type_fields.read(note))
             self.passage_writer.next_card()
+        elif locked and self.session.passage:  # back at the same card, from your decks for example
+            self.open_passage(self.session.passage)
         self.passage_writer.write_ahead(card)
         self.render()
 

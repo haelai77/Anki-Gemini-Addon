@@ -12,7 +12,7 @@ The exercise itself: the text you translate, your answer and its corrections. No
 | `feedback.py` | `Feedback` | Checks Gemini's marking against itself and makes it ready to show |
 
 A text is a dictionary, saved as Gemini gave it: `english`, `chinese`, `model`, `readings`, perhaps
-`cantonese`, the `word` it was written for, the words you `added` from it, and your `work` on it: your answer, its corrections and the hints you took.
+`cantonese`, the `word` it was written for, the words you `added` from it, and your `work` on it: your answer and its corrections.
 
 ## Connections
 

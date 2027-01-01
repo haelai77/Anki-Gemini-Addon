@@ -119,7 +119,7 @@
         <button id="check" class="primary"></button>
         <div id="eschint" class="soft">Esc returns to the card</div>
         <div id="help" class="row"><button id="hint" class="link"></button>
-          <button id="reveal" class="link">Show model answer</button>
+          <button id="reveal" class="link"></button>
           <button id="earlier" class="link">Show my last answer</button></div>
         <div id="hints" aria-live="polite"></div>
         <div id="result" aria-live="polite"></div>
@@ -194,7 +194,7 @@
   on("words", "change", () => { $("saveword").disabled = false; });
   on("create", "click", () => send("create"));
   on("again", "click", () => send("create"));
-  on("reveal", "click", () => send("reveal"));
+  on("reveal", "click", () => { if (s.revealed) quiet(); send(s.revealed ? "hide" : "reveal"); });
   on("hint", "click", () => send("hint"));
   on("restart", "click", () => { passage = ""; send("restart"); $("answer").focus(); });
   on("earlier", "click", () => { passage = ""; send("earlier"); });  // so that the answer box is filled again
@@ -1048,6 +1048,7 @@
     page = now;
     if (heard.name && (now !== "practice" || passage !== s.passage)) quiet();
     if (passage !== s.passage) kept = {};
+    if (s.view === "note") passage = "";  // you left the text: fill the answer box again when you are back
 
     $("notetext").textContent = s.note;
     $("notebutton").hidden = !s.card || !(s.card.off || (!s.word && s.card.words.length && !s.card.other_language));
@@ -1136,7 +1137,9 @@
     $("create").hidden = creating || !!s.english || (failed && !!s.error.fix);
     $("create").innerHTML = "<span></span><kbd>Ctrl+Enter</kbd>";
     $("create").firstChild.textContent = failed ? "Try again" : `Practise ${s.word}`;
-    $("help").hidden = !!s.model_html || !!s.feedback || s.work === "check";
+    const f = s.feedback;  // a correct answer has the model answer beside it anyway
+    $("help").hidden = s.work === "check" || (s.revealed ? !!f && f.verdict === "correct" : !!f);
+    $("reveal").textContent = s.revealed ? "Hide model answer" : "Show model answer";
     $("earlier").hidden = !s.has_earlier || !!$("answer").value || !!s.work;
     drawRestart();
     drawHints();

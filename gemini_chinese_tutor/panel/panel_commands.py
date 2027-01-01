@@ -154,7 +154,6 @@ class PanelCommands:
     def _on_hint(self, _) -> None:
         panel, version = self._panel, self._panel.cantonese_version
         panel.session.hints = 1 if version.is_missing_for_hints else panel.session.hints + 1
-        panel.keep_work()
         version.add_if_missing()
         panel.render()
 
@@ -162,6 +161,12 @@ class PanelCommands:
         self._panel.session.revealed = True
         self._panel.keep_work()
         self._panel.cantonese_version.add_if_missing()
+        self._panel.render()
+
+    def _on_hide(self, _) -> None:
+        """Hide the model answer again. What you typed stays."""
+        self._panel.session.revealed = False
+        self._panel.keep_work()
         self._panel.render()
 
     def _on_cantonese(self, _) -> None:
