@@ -217,7 +217,7 @@ sequenceDiagram
 
 Messages are [conventional commits](https://www.conventionalcommits.org): the first line is
 `type: what changed`, for example `fix: read 长 correctly`. On every push to `main`, GitHub checks this and
-runs the tests ([`ci.yml`](../.github/workflows/ci.yml)). If all is well, it tags the new version:
+runs the tests ([`ci.yml`](../.github/workflows/ci.yml)). If all is well, it releases the new version:
 
 | The biggest change since the last version | Example | Next version |
 | --- | --- | --- |
@@ -226,12 +226,24 @@ runs the tests ([`ci.yml`](../.github/workflows/ci.yml)). If all is well, it tag
 | `fix` or `perf`: works better | `fix: unblur the whole word` | v1.4.2 → v1.4.3 |
 | `build`, `chore`, `ci`, `docs`, `refactor`, `revert`, `style`, `test` | `docs: show the voice` | No new version |
 
-Check your messages before you push with `python tools/conventional_commits.py check origin/main..HEAD`. A tag doesn't
-publish anything: the version on AnkiWeb is uploaded by hand.
+Check your messages before you push with `python tools/conventional_commits.py check origin/main..HEAD`.
 
-If the add-on changed, commit that first. Then run `python build.py` and commit what it changes, for example as
-`build: version 1.5.0`. It works out the version from your messages and writes it in `manifest.json`. The panel shows it, and
-copies installed from a file compare theirs with the one on GitHub. GitHub refuses to tag a version that isn't in `manifest.json`.
+[`tools/release.sh`](../tools/release.sh) makes the release. It does these steps:
+
+1. It gets the new version from your messages.
+2. It runs `build.py`, which writes the version in `manifest.json` and builds the install file. The panel shows the version,
+   and copies installed from a file compare theirs with the one on GitHub.
+3. It commits both as `build: version 1.5.0`, with the name of the person who wrote the last commit, and tags that commit.
+4. It puts the install file on the [Releases page](https://github.com/haelai77/Anki-Gemini-Addon/releases). The list of what is
+   new comes from the first lines of your `feat`, `fix` and `perf` messages, so write them for the people who use the add-on.
+
+Two things are left for you:
+
+- **Upload the install file to AnkiWeb by hand.** AnkiWeb does not permit automatic uploads.
+- **Run `git pull` before your next change.** GitHub added the `build` commit.
+
+If a release stops halfway, open **CI** on the repository's **Actions** tab and click **Run workflow**. Do not rename or
+delete the releases `mandarin-voice-1` and `cantonese-voice-1`: the add-on downloads its voices from them.
 
 ## Good to know
 

@@ -1,11 +1,12 @@
-# Checks the commit messages and runs the tests. On main, it then tags a new version if the add-on
-# changed: see "Commits and versions" in docs/ARCHITECTURE.md.
+# Checks the commit messages and runs the tests. On main, it then builds and releases a new version if the
+# add-on changed: see "Commits and versions" in docs/ARCHITECTURE.md.
 name: CI
 
 on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:  # a button on GitHub, to try again
 
 permissions:
   contents: read
@@ -36,26 +37,21 @@ jobs:
       - run: pip install requests
       - run: python -m unittest discover -s tests
 
-  tag:
+  release:
     needs: [commits, tests]
-    if: github.event_name == 'push'
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
-    concurrency: tag
+    concurrency: release
     permissions:
       contents: write
     steps:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
-      - name: Tag a new version
-        run: |
-          version="$(python3 tools/conventional_commits.py next-version)"
-          if [ -z "$version" ]; then
-            echo "Nothing in the add-on changed, so there is no new version."
-          elif ! grep -qF "\"${version#v}\"" gemini_chinese_tutor/manifest.json; then
-            echo "manifest.json doesn't say $version. Run git fetch --tags and python build.py, then commit what they change."
-            exit 1
-          else
-            git tag "$version"
-            git push origin "$version"
-          fi
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: Publish a new version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash tools/release.sh

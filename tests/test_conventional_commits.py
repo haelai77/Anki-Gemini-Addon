@@ -1,6 +1,6 @@
 import unittest
 
-from tools.conventional_commits import is_conventional, next_version
+from tools.conventional_commits import is_conventional, next_version, release_notes
 
 
 class ConventionalCommitsTest(unittest.TestCase):
@@ -33,6 +33,13 @@ class ConventionalCommitsTest(unittest.TestCase):
 
     def test_starts_at_version_1(self):
         self.assertEqual(next_version(None, []), "v1.0.0")
+
+    def test_the_notes_list_what_people_notice(self):
+        notes = release_notes(["fix(speech): read 长 correctly\n\nWhy.", "docs: b", "feat: add a volume", "feat!: need Anki 26.11"])
+        self.assertTrue(notes.startswith(
+            "**Please note**\n\n- Need Anki 26.11\n\n**New**\n\n- Add a volume\n\n**Better**\n\n- Read 长 correctly\n\n**If you"
+        ), notes)
+        self.assertNotIn("Why", notes)
 
 
 if __name__ == "__main__":

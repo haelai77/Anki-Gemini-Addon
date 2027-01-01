@@ -2,7 +2,7 @@
 
 Scripts that rebuild the dictionary files in `gemini_chinese_tutor/vendor`, and one that makes the Cantonese
 voice. You only need them to refresh the data. `conventional_commits.py` checks commit messages and works out the
-next version: see [Commits and versions](../docs/ARCHITECTURE.md#commits-and-versions). The add-on uses none of them.
+next version, and GitHub runs `release.sh` to publish it: see [Commits and versions](../docs/ARCHITECTURE.md#commits-and-versions). The add-on uses none of them.
 
 | File | Makes | From |
 | --- | --- | --- |
