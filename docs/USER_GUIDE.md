@@ -56,9 +56,29 @@ add-ons folder. To replace it later, click the gear, then **Change** next to **G
 <details>
 <summary><b>Type in Chinese</b></summary>
 
-You need a Chinese keyboard to type your answers. On Windows 11, open **Settings → Time & language →
-Language & region → Add a language** and choose **Chinese (Simplified, China)**. Then press
-**Windows + Space** to switch to it, type pinyin and pick the characters.
+You need a Chinese keyboard to type your answers: you type `nihao` and pick 你好. Add it once:
+
+| | Add the keyboard |
+| --- | --- |
+| **Windows 11** | **Settings → Time & language → Language & region → Add a language**, then choose **Chinese (Simplified, China)** |
+| **Mac** | **System Settings → Keyboard → Text Input → Edit**, click **+**, then choose **Chinese, Simplified** and **Pinyin - Simplified** |
+| **Ubuntu** | Install `ibus-libpinyin`, log out and in again, then add **Chinese (Intelligent Pinyin)** under **Settings → Keyboard → Input Sources** |
+
+Then, on Windows:
+
+| To do this | Press |
+| --- | --- |
+| Switch between your keyboards | **Windows + Space**. **Left Alt + Shift** usually works too |
+| Switch between Chinese and English on the Chinese keyboard | **Shift** |
+| Pick the first suggestion, or another one | **Space**, or its number |
+| Type ü, as in 绿 (lǜ) | **V**: type `lv` |
+
+To switch keyboards on a Mac, press **Control + Space**. On Ubuntu, press **Super + Space**.
+
+For Cantonese, a Mac has its own keyboard: choose **Cantonese, Traditional** and **Phonetic - Cantonese**. Windows has
+no jyutping keyboard of its own, so you need to install one separately.
+
+The steps for Mac and Ubuntu come from their guides and were not tried with this add-on.
 
 </details>
 

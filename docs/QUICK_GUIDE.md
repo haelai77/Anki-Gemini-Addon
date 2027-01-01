@@ -13,7 +13,8 @@ Everything you need on one page. The [full guide](USER_GUIDE.md) has the details
 
 You need a Chinese keyboard to type your answers. On Windows 11, open **Settings → Time & language →
 Language & region → Add a language** and choose **Chinese (Simplified, China)**. Then press
-**Windows + Space** to switch to it, type pinyin and pick the characters.
+**Windows + Space** to switch to it, type pinyin and press **Space** to pick the first suggestion, or a number
+for another one. **Shift** switches between Chinese and English. [Mac, Ubuntu and Cantonese](USER_GUIDE.md#set-up)
 
 ## Check the word
 
