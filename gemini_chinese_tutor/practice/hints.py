@@ -5,24 +5,27 @@ from __future__ import annotations
 import re
 from collections.abc import Collection
 
-from ..mandarin.mandarin import Mandarin
 from ..mandarin.ruby_renderer import RubyRenderer
+from ..mandarin.syllable import Syllable
 
 MOST_WORDS = 8
 SHARE = 3  # a third of each sentence is given away
 SENTENCE = re.compile(r"[^。！？!?；;\n]+")
 CLOSING = "”’」』）) "  # left over from the sentence before
-PLAIN = set("我你您他她它们咱这那个是的")  # 我们, 这个: words made only of these need no hint
+# 我们, 這個, 佢哋: words made only of these need no hint.
+PLAIN = set("我你您他她它们咱这那个是的" "佢哋呢嗰個係嘅")
 
 
 class Hints:
     """Gives away a little more each time: first some words, then how each sentence starts."""
 
-    def __init__(self, mandarin: Mandarin, answer: str, readings=()) -> None:
-        """``readings`` are the ones Gemini chose for the text."""
+    def __init__(
+        self, answer: str, spans: list[tuple[int, int]], syllables: list[Syllable]
+    ) -> None:
+        """``spans`` are where its words are, and ``syllables`` its characters as they are shown."""
         self._answer = answer
-        self._spans = mandarin.annotator.word_spans(answer)
-        self._syllables = mandarin.annotator.annotate(answer, readings)
+        self._spans = spans
+        self._syllables = syllables
 
     def steps(self, word: str, new: Collection[tuple[int, int]] = ()) -> list[dict]:
         """Every hint there is, as a kind, a title and pieces of HTML.

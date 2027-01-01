@@ -2,7 +2,7 @@ import re
 import unittest
 
 from gemini_chinese_tutor.practice.hints import MOST_WORDS, Hints
-from tests.dictionaries import MANDARIN
+from tests.dictionaries import CANTONESE, MANDARIN
 
 DINNER = "今天我想请你来我家吃晚饭。请六点来。我们一起吃好吃的中国菜。"
 
@@ -11,9 +11,18 @@ def plain(html):
     return re.sub(r"<rt>.*?</rt>|<[^>]+>", "", html)
 
 
+def mandarin(answer):
+    return Hints(answer, MANDARIN.annotator.word_spans(answer), MANDARIN.annotator.annotate(answer))
+
+
+def cantonese(answer, simplified=False):
+    syllables = CANTONESE.annotator.annotate(answer, simplified)
+    return Hints(answer, CANTONESE.lookup.word_spans(answer), syllables)
+
+
 def hints(answer, word="", new=()):
     return [
-        [plain(html) for html in step["html"]] for step in Hints(MANDARIN, answer).steps(word, new)
+        [plain(html) for html in step["html"]] for step in mandarin(answer).steps(word, new)
     ]
 
 
@@ -39,7 +48,7 @@ class Words(unittest.TestCase):
         self.assertEqual(len(words), len(set(words)))
 
     def test_has_pinyin(self):
-        html = Hints(MANDARIN, "我喜欢苹果。").steps("")[0]["html"]
+        html = mandarin("我喜欢苹果。").steps("")[0]["html"]
         self.assertIn("<rt>huān</rt>", "".join(html).replace("huan", "huān"))
 
 
@@ -58,6 +67,24 @@ class Beginnings(unittest.TestCase):
 
     def test_a_sentence_of_one_word_is_not_given_away(self):
         self.assertEqual(hints("好。", "好"), [])
+
+
+class InCantonese(unittest.TestCase):
+    ANSWER = "今日我想請你嚟我屋企食晚飯。佢哋六點嚟。"
+
+    def test_words_and_beginnings(self):
+        words, starts = [
+            [plain(html) for html in step["html"]] for step in cantonese(self.ANSWER).steps("晚飯")
+        ]
+        self.assertIn("屋企", words)
+        for left_out in ("晚飯", "佢哋"):  # on the card, and too plain
+            self.assertNotIn(left_out, words)
+        self.assertEqual(starts, ["今日我想", "佢哋"])
+
+    def test_has_jyutping_and_your_characters(self):
+        html = "".join(cantonese(self.ANSWER, simplified=True).steps("")[0]["html"])
+        self.assertIn("<rt>faan6</rt>", html)
+        self.assertIn("饭", html)
 
 
 if __name__ == "__main__":

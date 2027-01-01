@@ -64,7 +64,7 @@ If the add-on shows the wrong word, click **Wrong word?** and select the correct
 the panel, press **Ctrl+Shift+G** during a review. You can change this shortcut and the side of the panel in
 the settings.
 
-<img src="docs/images/practice.gif" width="340" alt="Typing a Chinese answer, clicking Check, reading the corrections, pointing at words for their pinyin and meaning, and listening while each word lights up"> <img src="docs/images/options.gif" width="340" alt="Switching automatic texts off and on, turning on southern Mandarin and a Cantonese answer in the settings, then reading the Cantonese with jyutping and listening to it">
+<img src="docs/images/practice.gif" width="340" alt="Typing a Chinese answer, clicking Check, reading the corrections, pointing at words for their pinyin and meaning, and listening while each word lights up"> <img src="docs/images/options.gif" width="340" alt="Switching automatic texts off and on, choosing Both and southern Mandarin in the settings, then reading the Cantonese with jyutping and listening to it">
 
 *The pictures show sample cards and sample replies. The moving pictures do not show the full waiting times.*
 
@@ -88,8 +88,9 @@ the settings.
   that operates on your computer.
 - **It can use southern Mandarin.** This is optional. It uses the daily words of southern China, for
   example 番茄 and not 西红柿.
-- **It can show Cantonese.** This is optional. You see the model answer in Cantonese with jyutping. You can
-  also write your answer in Cantonese. The add-on then marks it as Cantonese.
+- **You can practise Mandarin, Cantonese or both.** If you choose Cantonese, you write your answers in
+  Cantonese. You get hints, corrections and a model answer in Cantonese with jyutping. If you choose
+  both, you can answer in the two languages, and you always see the two model answers.
 - **It knows your decks.** If you have a card for a new word, the add-on shows you the deck. It does
   not add a second card.
 - **It shows you when it is not sure.** Orange pinyin is a guess.
@@ -184,11 +185,11 @@ the settings. [More about HSK levels](docs/USER_GUIDE.md#settings)
 </details>
 
 <details>
-<summary><b>The model answer in Cantonese</b></summary>
+<summary><b>Cantonese</b></summary>
 
 ![The model answer in Mandarin with pinyin, and below it in Cantonese with jyutping, each with a play button](docs/images/cantonese.png)
 
-The default setting is off. [How to change it](docs/USER_GUIDE.md#settings)
+The default is Mandarin only. [How to change it](docs/USER_GUIDE.md#settings)
 
 </details>
 
@@ -202,7 +203,7 @@ The default setting is off. [How to change it](docs/USER_GUIDE.md#settings)
 <details>
 <summary><b>Settings</b></summary>
 
-![The settings page, with your HSK level, sentences, pinyin, Cantonese, the two voices, automatic texts and the word to practise](docs/images/settings-general.png)
+![The settings page, with the choice of Mandarin, Cantonese or both, your HSK level, sentences, pinyin, the two voices, automatic texts and the word to practise](docs/images/settings-general.png)
 
 </details>
 

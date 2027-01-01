@@ -10,15 +10,15 @@ and rules, not from AI. Texts are kept in traditional characters; simplified one
 | `jyutping_annotator.py` | `JyutpingAnnotator` | Reads a whole text |
 | `jyutping_rules.py` | `JyutpingRules` | Tables for what the word list gets wrong or leaves open |
 | `cantonese_cleaner.py` | `CantoneseCleaner` | Puts right simplified characters and jyutping that Gemini wrote |
-| `cantonese_detector.py` | `CantoneseDetector` | Tells whether an answer is in Cantonese |
+| `cantonese_detector.py` | `CantoneseDetector` | Tells whether an answer is in Cantonese, unless you practise only that |
 | `answer_script.py` | `AnswerScript` | Shows corrections of an answer in the characters you typed |
 | `cantonese_lookup.py` | `CantoneseLookup` | What the popup says about a word |
 
 ## Connections
 
 It borrows `Syllable`, `RubyRenderer` and `Cedict` from [`mandarin`](../mandarin/README.md), and its data
-comes from [`vendor`](../vendor/README.md). `panel` uses it when Cantonese is turned on, and `practice` when
-an answer is in Cantonese.
+comes from [`vendor`](../vendor/README.md). `panel` uses it when you practise Cantonese
+or both, and `practice` when an answer is in Cantonese.
 
 ## Where to start
 

@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterator
+
 from ..mandarin.cedict import Cedict
 from ..mandarin.syllable import HANZI
 from .cantonese_dictionary import CantoneseDictionary
@@ -47,12 +49,19 @@ class CantoneseLookup:
         }
 
     def _word_at(self, text: str, index: int) -> tuple[int, int]:
-        """Where the word covering ``index`` starts and ends, taking the longest words first."""
+        """Where the word covering ``index`` starts and ends."""
+        return next((start, end) for start, end in self._pieces(text) if end > index)
+
+    def word_spans(self, text: str) -> list[tuple[int, int]]:
+        """(start, end) of each word, like ``PinyinAnnotator.word_spans``."""
+        return [(start, end) for start, end in self._pieces(text) if HANZI.match(text[start])]
+
+    def _pieces(self, text: str) -> Iterator[tuple[int, int]]:
+        """Splits a text into words and single characters, taking the longest words first."""
         start = 0
-        while True:
+        while start < len(text):
             for size in range(min(6, len(text) - start), 0, -1):
                 if size == 1 or self._dictionary.is_word(text[start : start + size]):
                     break
-            if start + size > index:
-                return start, start + size
+            yield start, start + size
             start += size

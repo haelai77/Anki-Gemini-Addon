@@ -16,6 +16,11 @@ class LookUp(unittest.TestCase):
         self.assertEqual((found["word"], found["pinyin"]), ("苹果", "ping4 gwo2"))
         self.assertIn("apple", found["meaning"])
 
+    def test_every_word_of_a_sentence(self):
+        text = "佢哋喺屋企。好！"
+        spans = CANTONESE.lookup.word_spans(text)
+        self.assertEqual([text[start:end] for start, end in spans], ["佢哋", "喺", "屋企", "好"])
+
     def test_nothing_there(self):
         self.assertIsNone(look_up("好。", 1, False))
         self.assertIsNone(look_up("好", 5, False))

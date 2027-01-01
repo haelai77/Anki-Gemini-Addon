@@ -14,6 +14,7 @@ from ..cantonese.cantonese_detector import CantoneseDetector
 from ..gemini.gemini_client import GeminiClient
 from ..gemini.gemini_error import GeminiError
 from ..gemini.prompts import DIFFICULTIES
+from ..settings.settings import LANGUAGES
 from .panel_dock import SIDES
 from .read_aloud import SETTINGS as VOICE_SETTINGS
 
@@ -151,9 +152,11 @@ class PanelCommands:
             panel.render()
 
     def _on_hint(self, _) -> None:
-        self._panel.session.hints += 1
-        self._panel.keep_work()
-        self._panel.render()
+        panel, version = self._panel, self._panel.cantonese_version
+        panel.session.hints = 1 if version.is_missing_for_hints else panel.session.hints + 1
+        panel.keep_work()
+        version.add_if_missing()
+        panel.render()
 
     def _on_reveal(self, _) -> None:
         self._panel.session.revealed = True
@@ -262,12 +265,24 @@ class PanelCommands:
         if name == "southern":
             panel.use_chosen_words(panel.session.passage)
         if name == "cantonese":
-            threading.Thread(target=panel.cantonese.load, daemon=True).start()
-            panel.cantonese_version.add_if_missing()
+            self._cantonese_changed()
         if name == "panel_side":
             panel.dock.remember()
             panel.dock.put_in_place()
         panel.render()
+
+    def _on_practising(self, language: str) -> None:
+        """Choose Mandarin, Cantonese or both."""
+        if language in LANGUAGES:
+            self._settings.practise(language)
+            self._cantonese_changed()
+            self._panel.render()
+
+    def _cantonese_changed(self) -> None:
+        panel = self._panel
+        if self._settings.cantonese_on:
+            threading.Thread(target=panel.cantonese.load, daemon=True).start()
+        panel.cantonese_version.add_if_missing()
 
     def _on_shortcut(self, _) -> None:
         self._panel.shortcut.ask(on_done=self._panel.render)

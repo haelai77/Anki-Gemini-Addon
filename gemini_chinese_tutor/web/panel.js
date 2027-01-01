@@ -17,6 +17,16 @@
       note: "Its tones aren't as clear as a person's, so go by the jyutping." },
   };
 
+  // What you can practise: its name, what it does, and what the answer box says.
+  const LANGUAGES = {
+    mandarin: ["Mandarin", "You answer in Mandarin. Hints and model answers are in Mandarin, with pinyin.", "Type in Mandarin…"],
+    cantonese: ["Cantonese", "You answer in Cantonese. Hints and model answers are in Cantonese, with jyutping. The Mandarin is shown below.", "Type in Cantonese…"],
+    both: ["Both", "Answer in whichever you like. You see the model answer in both. Hints are in Mandarin.", "Type in Mandarin or Cantonese…"],
+  };
+  const languageChoice = (where) => `<h2>I'm practising</h2><div class="languages choices" role="radiogroup" aria-label="I'm practising">
+    ${Object.entries(LANGUAGES).map(([id, [name]]) => `<label><input type="radio" name="${where}" value="${id}"><span>${name}</span></label>`).join("")}</div>
+    <p class="soft languagehint" role="status"></p>`;
+
   document.body.innerHTML = `<div id="app" hidden>
     <div id="bar" role="progressbar" hidden><i></i></div>
     <div id="note"><div class="top"><div id="notetext" class="soft"></div></div>
@@ -28,7 +38,8 @@
       <h1 id="setuptitle"></h1>
       <p id="pitch">Gemini writes a short English text using the card's word. You translate it into
         Chinese and get corrections.</p>
-      <p>For this you need your own Gemini key: a long code that works like a password. Google's free
+      <div id="firstlanguage">${languageChoice("firstlanguage")}</div>
+      <p>You need your own Gemini key: a long code that works like a password. Google's free
         plan is enough.</p>
       <ol><li>Open Google's website and sign in<br><button id="studio">Open Google AI Studio</button></li>
         <li>Click <b>Create API key</b> there, then copy the key</li>
@@ -45,6 +56,9 @@
       <div class="top"><button id="back" class="back"><span aria-hidden="true">&larr;</span> Back</button><b>Settings</b><span></span></div>
       <input id="search" type="search" placeholder="Search settings" aria-label="Search settings" autocomplete="off" spellcheck="false">
       <p id="nomatch" class="soft" role="status">No setting found. Try another word.</p>
+      <div class="setting block" id="practising" data-also="language chinese answer">${languageChoice("language")}</div>
+      <label class="setting" id="scriptrow" data-also="practising"><span>Cantonese characters<br><span class="soft">For the hints and the model answer</span></span>
+        <select id="cantonese"><option value="traditional">Traditional</option><option value="simplified">Simplified</option></select></label>
       <label class="setting" data-also="difficulty"><span>Your HSK level<br><span class="soft" id="hskfrom"></span></span>
         <select id="hsk"></select></label>
       <label class="setting" data-also="length long short"><span>Sentences in each text<br><span class="soft">Applies to the next one you create</span></span>
@@ -52,8 +66,6 @@
       <label class="setting" data-also="pronunciation reading show hide blur"><span><span id="pinyinlabel"></span><br><span class="soft">For every sentence. Blurred pinyin clears when you point at it</span></span><select id="pinyin"><option value="" hidden>Different ones</option><option value="show">Show</option><option value="blur">Blur</option><option value="hide">Hide</option></select></label>
       <label class="setting" data-also="northern dialect"><span>Southern Mandarin<br><span class="soft">Prefers the everyday wording of southern China over northern wording, for example 番茄 rather than 西红柿. Applies to the next text you create</span></span>
         <input type="checkbox" id="southern"></label>
-      <label class="setting" data-also="traditional simplified characters"><span>Cantonese answer<br><span class="soft">Shown under the Mandarin one, with jyutping</span></span>
-        <select id="cantonese"><option value="off">Off</option><option value="traditional">Traditional</option><option value="simplified">Simplified</option></select></label>
       ${Object.entries(VOICES).map(([language, v]) => `<div class="setting" id="${language}voice" data-also="read aloud voice speech speak audio sound listen tts pronunciation ${v.title}"><span><label for="${language}aloud">Read ${v.name} aloud</label><br><span class="soft"></span>
         <button class="link about">${v.title} on Hugging Face</button><button class="link delete">Delete this voice</button></span>
         <input type="checkbox" id="${language}aloud"></div>`).join("")}
@@ -102,7 +114,7 @@
         <button id="gear" class="icon" title="Settings" aria-label="Settings">&#9881;</button></div>
       <div id="exercise">
         <div id="english"></div>
-        <textarea id="answer" maxlength="1000" placeholder="Type in Chinese…" aria-label="Your Chinese translation"></textarea>
+        <textarea id="answer" maxlength="1000" aria-label="Your translation"></textarea>
         <div id="checkerror"></div>
         <button id="check" class="primary"></button>
         <div id="eschint" class="soft">Esc returns to the card</div>
@@ -142,6 +154,8 @@
   on("hsk", "change", (e) => send("set", ["hsk_level", Number(e.target.value)]));
   on("pinyin", "change", (e) => setEveryPinyin(e.target.value));
   on("southern", "change", (e) => send("set", ["southern", e.target.checked]));
+  for (const choice of document.querySelectorAll(".languages input"))
+    choice.addEventListener("change", () => send("practising", choice.value));
   on("cantonese", "change", (e) => send("set", ["cantonese", e.target.value]));
   for (const [language, v] of Object.entries(VOICES)) {
     const row = $(language + "voice");
@@ -420,12 +434,16 @@
   function drawHints() {
     $("hint").textContent = s.hints.length ? "Another hint" : "Hint";
     $("hint").hidden = !s.more_hints;
-    showPinyin($("hints"), "show_pinyin");
+    const inCantonese = s.practising === "cantonese";
+    showPinyin($("hints"), inCantonese ? "show_jyutping" : "show_pinyin");
+    $("hints").classList.toggle("cantonese", inCantonese);
     $("hints").replaceChildren(...s.hints.flatMap((h) => {
       const box = make("div", "zh " + h.kind);
       for (const html of h.html) box.append(Object.assign(make("div"), { innerHTML: html }));
       return [make("div", "head", h.title), box];
     }));
+    if (s.hints_wait) $("hints").append(make("div", "soft", "Writing it in Cantonese first…"));
+    else if (s.hints_error) $("hints").append(make("div", "soft", `Couldn't write it in Cantonese. ${s.hints_error}`));
   }
 
   // --- reading aloud ---
@@ -960,7 +978,7 @@
     if (s.model_html || s.cantonese) {
       const body = make("div"), folded = f && f.verdict !== "correct" && !s.revealed;
       const model = (html, cls) => showPinyin(zh(html, cls), "show_model_pinyin");
-      const first = f && f.cantonese && s.cantonese;  // the language that you answered in
+      const first = s.cantonese && s.cantonese.first;  // what you practise or answered in
       if (first) body.append(...drawCantonese());
       if (s.model_html && (folded || first))
         body.append(headWithSwitch(s.cantonese ? "In Mandarin" : "Model answer", "show_model_pinyin"));
@@ -974,7 +992,7 @@
         d.append(make("summary", "", first ? "Model answer in Cantonese and Mandarin" : s.cantonese ? "Model answer in Mandarin and Cantonese" : "Model answer and other ways to say it"), body);
         card(d);
       } else {
-        card(s.model_html && !first && headWithSwitch("Model answer", "show_model_pinyin"), body);
+        card(s.model_html && !first && headWithSwitch(s.cantonese ? "In Mandarin" : "Model answer", "show_model_pinyin"), body);
       }
     }
     const by = [s.writer && `Text by ${s.writer}`, f && f.marker && `marked by ${f.marker}`].filter(Boolean).join(", ");
@@ -1044,7 +1062,7 @@
     $("bar").setAttribute("aria-label", s.work === "create" ? "Writing your text" : "Waiting for Google");
     $("setuptitle").textContent = s.has_key ? "Change your Gemini key" : "Practise your cards in context";
     $("keyback").hidden = !s.has_key;
-    $("pitch").hidden = s.has_key;
+    $("pitch").hidden = $("firstlanguage").hidden = s.has_key;
     $("keyerror").textContent = s.key_error;
     $("keyerror").hidden = !s.key_error;
     $("savekey").disabled = s.work === "key";
@@ -1059,7 +1077,12 @@
     $("sentences").value = s.settings.sentences;
     if (now === "settings") drawModels();
     $("southern").checked = s.settings.southern;
-    $("cantonese").value = s.settings.cantonese;
+    const [, about, typeHere] = LANGUAGES[s.practising];
+    for (const choice of document.querySelectorAll(".languages input")) choice.checked = choice.value === s.practising;
+    for (const hint of document.querySelectorAll(".languagehint")) hint.textContent = about;
+    $("answer").placeholder = typeHere;
+    $("scriptrow").hidden = s.practising === "mandarin";
+    if (s.practising !== "mandarin") $("cantonese").value = s.settings.cantonese;
     $("newdeck").replaceChildren(...s.decks.map((d) => new Option(d.replaceAll("::", " → "), d)));
     $("newdeck").value = s.settings.new_words_deck;
     $("side").value = s.settings.panel_side;

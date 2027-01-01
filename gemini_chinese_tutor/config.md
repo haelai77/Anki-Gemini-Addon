@@ -8,7 +8,8 @@ Most of these can also be changed with the gear in the panel, or by using it.
 - **difficulty**: `known`, `stretch`, `next` or `beyond`.
 - **write_ahead**: write texts by itself, for the card you are on and the next one. Pauses while you go through cards quickly.
 - **southern**: prefer the everyday wording of southern China over northern wording, for example 番茄 rather than 西红柿.
-- **cantonese**: also show the model answer in Cantonese with jyutping: `off`, `traditional` or `simplified` (characters).
+- **cantonese**: practise Cantonese too, with jyutping: `off`, `traditional` or `simplified` (characters).
+- **cantonese_first**: `true` to practise Cantonese, `false` to practise both. Only counts when cantonese is not `off`.
 - **show_pinyin**: `true`, `false`, or `"blur"` to see it only where you point.
 - **show_model_pinyin**, **show_jyutping**: the same for the model answer and the Cantonese. `null` follows show_pinyin.
 - **read_aloud**, **read_cantonese_aloud**: show buttons that read Mandarin or Cantonese aloud. Asks before it downloads a voice.

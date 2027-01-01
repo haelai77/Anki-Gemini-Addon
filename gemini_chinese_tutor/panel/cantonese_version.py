@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING
 
 from ..cantonese.cantonese import Cantonese
 from ..gemini.gemini_error import GeminiError
+from ..practice.hints import Hints
 from ..settings.settings import Settings
 
 if TYPE_CHECKING:
@@ -13,7 +14,7 @@ if TYPE_CHECKING:
 
 
 class CantoneseVersion:
-    """Shows it under the model answer, and has it written if the text came without one."""
+    """Shows it with the Mandarin one, and has it written if the text came without one."""
 
     def __init__(self, panel: TutorPanel, cantonese: Cantonese, settings: Settings) -> None:
         self._panel = panel
@@ -26,6 +27,24 @@ class CantoneseVersion:
         """You turned it on, or answered in Cantonese."""
         feedback = self._panel.session.feedback
         return self._settings.cantonese_on or bool(feedback and feedback.is_cantonese)
+
+    @property
+    def comes_first(self) -> bool:
+        """You practise Cantonese, or answered in it."""
+        feedback = self._panel.session.feedback
+        return self._settings.cantonese_first or bool(feedback and feedback.is_cantonese)
+
+    @property
+    def is_missing_for_hints(self) -> bool:
+        """The hints should be in Cantonese, but the text has no Cantonese version yet."""
+        return self._settings.cantonese_first and not (self._panel.session.passage or {}).get(
+            "cantonese"
+        )
+
+    @property
+    def is_being_written(self) -> bool:
+        passage = self._panel.session.passage
+        return any(other is passage for other in self._being_translated)
 
     @property
     def _is_simplified(self) -> bool:
@@ -43,9 +62,10 @@ class CantoneseVersion:
     def add_if_missing(self) -> None:
         """Write the Cantonese version of a text that has none."""
         panel, passage = self._panel, self._panel.session.passage
-        if not panel.session.shows_model_answer or not self._is_wanted:
+        hints = panel.session.hints and self.is_missing_for_hints
+        if not (hints or panel.session.shows_model_answer) or not self._is_wanted:
             return
-        if passage.get("cantonese") or any(other is passage for other in self._being_translated):
+        if passage.get("cantonese") or self.is_being_written:
             return
 
         def finished() -> None:
@@ -78,7 +98,7 @@ class CantoneseVersion:
         panel.background_tasks.run(translate, success, failure)
 
     def to_page(self) -> dict | None:
-        """What to show under the model answer, or None if there is no need for it."""
+        """What to show with the Mandarin model answer, or None if there is no need for it."""
         session = self._panel.session
         if not self._is_wanted or not session.shows_model_answer:
             return None
@@ -86,7 +106,15 @@ class CantoneseVersion:
         return {
             "html": self._cantonese.ruby_html(text, self._is_simplified) if text else "",
             "error": session.cantonese_error,
+            "first": self.comes_first,
         }
+
+    def hints(self, word: str) -> list[dict]:
+        """Every hint there is, from the Cantonese version."""
+        text, tools = self._panel.session.passage["cantonese"], self._cantonese
+        spans = tools.lookup.word_spans(text)
+        syllables = tools.annotator.annotate(text, self._is_simplified)
+        return Hints(text, spans, syllables).steps(tools.dictionary.traditional(word))
 
     def look_up(self, shown: str, index: int) -> dict | None:
         """The page may show simplified characters, but the dictionary needs the original. For

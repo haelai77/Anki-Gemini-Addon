@@ -37,11 +37,12 @@ new file. Don't install both, or Anki has two copies of the add-on.
 A key lets the add-on use Gemini on your Google account.
 
 1. Review a Chinese card and show its answer. The panel opens on the right.
-2. Click **Open Google AI Studio** and sign in to Google.
-3. Choose **Create API key**, then copy the key.
-4. Paste it into the panel and click **Save key**. The add-on checks it with Google first.
+2. Choose what you're practising: **Mandarin**, **Cantonese** or **Both**. You can [change this later](#settings).
+3. Click **Open Google AI Studio** and sign in to Google.
+4. Choose **Create API key**, then copy the key.
+5. Paste it into the panel and click **Save key**. The add-on checks it with Google first.
 
-![The setup screen, with a button to open Google AI Studio and a box for the key](images/setup.png)
+![The setup screen, with the choice of Mandarin, Cantonese or both, a button to open Google AI Studio and a box for the key](images/setup.png)
 
 If the key is wrong, you see why and can paste it again:
 
@@ -91,7 +92,7 @@ sides are taken, the two panels share one side as tabs. Click a tab at the botto
 
    ![The panel with a level list and a blue Practise button](images/ready.png)
 
-2. Translate the English text into Chinese.
+2. Translate the English text. The answer box says which language to type.
 3. Click **Check**.
 
 ![A card on the left, and an English text with a box for your Chinese on the right](images/translate.png)
@@ -101,7 +102,8 @@ Here is the whole thing, with the waiting time shortened:
 ![Typing a Chinese answer, clicking Check, reading the corrections, pointing at words for their pinyin and meaning, and listening while each word lights up](images/practice.gif)
 
 If you're stuck, click **Hint** to see some words you could use. **Another hint** shows how each
-sentence starts. Point at a word for its meaning. Hints use none of your Gemini requests.
+sentence starts. Point at a word for its meaning.
+Hints use none of your Gemini requests, except to add Cantonese to an older text that has none.
 
 ![Two hints below the answer box: words you could use, and the first words of each sentence](images/hint.png)
 
@@ -249,8 +251,11 @@ To try again, edit your answer and click **Check again**.
 <details>
 <summary><b>Answer in Cantonese</b></summary>
 
-Just type in Cantonese. There is nothing to turn on: the add-on sees it from words such as 唔, 喺 and 嘅, and
-your answer is marked as Cantonese.
+Choose **Cantonese** under **I'm practising** in the [settings](#settings). Then every answer is marked as Cantonese,
+and the hints are in Cantonese too.
+
+With **Both** or **Mandarin**, you can also just type in Cantonese. The add-on sees it from words such as 唔, 喺 and 嘅,
+and marks that answer as Cantonese.
 
 ![An answer in Cantonese, corrected with jyutping, and the Cantonese model answer above the Mandarin one](images/cantonese-answer.png)
 
@@ -258,7 +263,7 @@ your answer is marked as Cantonese.
 - Traditional and simplified characters are both fine, and so are the usual spellings, such as 黎 for 嚟.
   You get your corrections in the characters you typed.
 - Mandarin words in a Cantonese sentence, such as 我們 for 我哋, are corrected.
-- If you mix both, or the sentence could be either, such as 你好, it is marked as Mandarin.
+- With **Both** or **Mandarin**, an answer that mixes the two, or could be either, such as 你好, is marked as Mandarin.
 - You can listen to it, with the [Cantonese voice](#practise-a-card).
 
 </details>
@@ -267,7 +272,8 @@ your answer is marked as Cantonese.
 <summary><b>The model answer and other ways to say it</b></summary>
 
 After a correction, click **Model answer and other ways to say it**. The model answer is one good
-translation, not the only one. You can also see it [in Cantonese](#settings).
+translation, not the only one. To see it in Cantonese too, choose
+**Cantonese** or **Both** in the [settings](#settings).
 
 ![The model answer and another natural way to say it, opened below the corrections](images/model-answer.png)
 
@@ -383,6 +389,31 @@ To find a setting, type a word in the search box at the top.
 ![The settings page](images/settings-general.png)
 
 <details>
+<summary><b>I'm practising</b></summary>
+
+Choose **Mandarin**, **Cantonese** or **Both**:
+
+| | You answer in | Hints | Model answer |
+| --- | --- | --- | --- |
+| **Mandarin** | Mandarin | Mandarin | Mandarin |
+| **Cantonese** | Cantonese | Cantonese | Cantonese first, with Mandarin below |
+| **Both** | Either one | Mandarin | Both, always |
+
+With **Cantonese** or **Both**, choose **Traditional** or **Simplified** under **Cantonese characters**.
+
+![The model answer in Mandarin with pinyin, and below it in Cantonese with jyutping, each with a play button](images/cantonese.png)
+
+- Cantonese comes with jyutping. Point at a word in an answer for its jyutping and meaning.
+- The Cantonese version takes the place of the second Mandarin answer.
+- Your choice doesn't change which words are used. Texts are still written from the words you have studied and your HSK
+  level, and **New words** are still in Mandarin with pinyin.
+- New texts come with their Cantonese version. A text you already had gets one when you open the model answer, or
+  when you ask for a hint with **Cantonese** chosen. That uses one more request.
+- If **Cantonese answer** was on in an earlier version, you now have **Both**.
+
+</details>
+
+<details>
 <summary><b>Your HSK level</b></summary>
 
 ![The HSK list open, showing Auto and HSK 1 to 9](images/hsk-menu.png)
@@ -442,7 +473,7 @@ Choose what happens to the pinyin above Chinese sentences:
 - **Blur:** it is blurred until you point at a word, in the sentence or on the bar for listening.
 - **Hide:** it is gone, but you can still point at a word for its pinyin and meaning.
 
-This sets it for every sentence, and for the jyutping too if Cantonese is on. The switches in the panel set
+This sets it for every sentence, and for the jyutping too if you're practising Cantonese or both. The switches in the panel set
 it for one kind of sentence each: your corrected answer, the model answer, and the Cantonese. So you can
 blur one and keep the others. If they differ, the settings say **Different ones**.
 
@@ -471,21 +502,6 @@ wording. It is still standard Mandarin, not Cantonese, and it is off by default.
 - If the word on your card is a northern one, such as 西红柿, the text still uses it.
 - With **Words I know**, a southern word can appear if you have studied the northern one. It is marked
   as new until you have studied it too.
-
-</details>
-
-<details>
-<summary><b>Cantonese answer</b></summary>
-
-Shows the model answer in Cantonese, with jyutping, under the Mandarin one. It takes the place of
-the second Mandarin answer. Choose **Traditional** or **Simplified** characters, or **Off**.
-
-![The model answer in Mandarin with pinyin, and below it in Cantonese with jyutping, each with a play button](images/cantonese.png)
-
-- You can also [answer in Cantonese](#read-your-corrections), whether this is on or off.
-- Point at a Cantonese word for its jyutping and meaning.
-- New texts come with their Cantonese version. For a text you already had, it is written when you
-  open the answer, which uses one more request.
 
 </details>
 

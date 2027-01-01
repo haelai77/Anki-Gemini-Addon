@@ -7,7 +7,8 @@ Everything you need on one page. The [full guide](USER_GUIDE.md) has the details
 1. In Anki, choose **Tools → Add-ons → Get Add-ons…**
 2. Paste `1820625748`, the code from [the add-on's page](https://ankiweb.net/shared/info/1820625748), click **OK**, then restart Anki.
 3. Review a Chinese card and show its answer. The panel opens beside it.
-4. Follow the steps in the panel to get a Gemini key. It is a long code that works like a password
+4. Choose what you're practising: **Mandarin**, **Cantonese** or **Both**.
+5. Follow the steps in the panel to get a Gemini key. It is a long code that works like a password
    and lets the add-on use Google's AI.
 
 You need a Chinese keyboard to type your answers. On Windows 11, open **Settings → Time & language →
@@ -24,7 +25,7 @@ wrong one, click **Wrong word?** next to it and choose another.
 ![Typing a Chinese answer, clicking Check, reading the corrections, pointing at words for their pinyin and meaning, and listening while each word lights up](images/practice.gif)
 
 1. Show a card's answer. If there is no text yet, click **Practise**.
-2. Translate the English into Chinese and click **Check**. If you're stuck, click **Hint**.
+2. Translate the English and click **Check**. The answer box says which language to type. If you're stuck, click **Hint**.
 3. Read what to fix. Click **New text** for another one.
 
 ## Read the result

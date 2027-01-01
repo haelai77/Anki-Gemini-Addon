@@ -10,6 +10,7 @@
     "show_jyutping": null,
     "southern": false,
     "cantonese": "off",
+    "cantonese_first": false,
     "read_aloud": true,
     "read_cantonese_aloud": true,
     "read_aloud_speed": 1,

@@ -48,7 +48,8 @@ class PanelState:
         if session.editing_key and not updated:
             view = "setup"
         passage = session.passage or {"english": "", "chinese": ""}
-        hints = self._hints()
+        hints, version = self._hints(), panel.cantonese_version
+        no_hints_yet = self._may_hint and version.is_missing_for_hints
         return {
             "view": view,
             "note": note,
@@ -57,6 +58,7 @@ class PanelState:
             "known": len(panel.learner.vocabulary.words),
             "has_key": has_key,
             "can_set": has_key and not updated,
+            "practising": settings.practising,
             "key_error": session.key_error,
             "settings": {
                 "sentences": settings.get("sentences"),
@@ -92,7 +94,10 @@ class PanelState:
             "answer": session.answer,
             "has_earlier": session.has_earlier,
             "hints": hints[: session.hints],
-            "more_hints": len(hints) > session.hints,
+            "more_hints": len(hints) > session.hints
+            or (no_hints_yet and not version.is_being_written),
+            "hints_wait": no_hints_yet and version.is_being_written,
+            "hints_error": session.cantonese_error if no_hints_yet else "",
             "revealed": session.revealed,
             "feedback": session.feedback.to_page() if session.feedback else None,
             "model_html": self._model_answer_html(),
@@ -183,14 +188,23 @@ class PanelState:
             for difficulty, label in DIFFICULTIES.items()
         ]
 
+    @property
+    def _may_hint(self) -> bool:
+        session = self._panel.session
+        return bool(session.passage) and not (self._panel.locked or session.shows_model_answer)
+
     def _hints(self) -> list[dict]:
         """Every hint for the text, until the model answer makes them pointless."""
         panel, session = self._panel, self._panel.session
-        if panel.locked or not session.passage or session.shows_model_answer:
+        if not self._may_hint or panel.cantonese_version.is_missing_for_hints:
             return []
+        if panel.settings.cantonese_first:
+            return panel.cantonese_version.hints(session.word)
         answer = panel.mandarin.cleaner.clean(session.passage["chinese"])
         new = panel.vocabulary_here.new_spans(answer)
-        return Hints(panel.mandarin, answer, session.readings).steps(session.word, new)
+        annotator = panel.mandarin.annotator
+        spans, syllables = annotator.word_spans(answer), annotator.annotate(answer, session.readings)
+        return Hints(answer, spans, syllables).steps(session.word, new)
 
     def _model_answer_html(self) -> str:
         """The model answer with new words marked. Not needed if your answer is the same."""

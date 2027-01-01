@@ -104,10 +104,11 @@ class ReadAloud:
             return
         self._ahead_for = ahead_for
         self._keeps_audio = page["keep"]
-        names = ("model", "cantonese")
-        if session.feedback:  # first what stands at the top
-            answered_in_cantonese = session.feedback.is_cantonese
-            names = ("marked", *(reversed(names) if answered_in_cantonese else names))
+        names = ("model", "cantonese")  # first what stands at the top
+        if self._panel.cantonese_version.comes_first:
+            names = ("cantonese", "model")
+        if session.feedback:
+            names = ("marked", *names)
             names += () if self._panel.cantonese_version.text else ("natural",)
         self._ahead = ahead = [
             (self._voices[self._language(name)], sentence)

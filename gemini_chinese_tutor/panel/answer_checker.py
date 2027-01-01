@@ -25,14 +25,15 @@ class AnswerChecker:
         return any(other is passage for other in self._being_checked)
 
     def check(self, passage: dict, answer: str) -> None:
-        """Mark an answer to a text, which need not be the one on screen. An answer in Cantonese
-        is marked as Cantonese."""
+        """Mark an answer to a text, which need not be the one on screen. It is marked as Cantonese
+        if you practise that, or wrote in it."""
         panel, mandarin = self._panel, self._panel.mandarin
         if self.is_checking(passage):
             return
         if passage is panel.session.passage:
             panel.session.error = None
-        is_cantonese = CantoneseDetector.is_cantonese(answer)
+        only_cantonese = panel.settings.cantonese_first
+        is_cantonese = only_cantonese or CantoneseDetector.is_cantonese(answer)
         hsk, southern = panel.learner.hsk, bool(panel.settings.get("southern"))
 
         def success(reply: dict) -> None:
@@ -52,7 +53,8 @@ class AnswerChecker:
                 raise error
 
         # The model answer itself: no need to spend a request on it.
-        if AnswerComparer.same_sentence(answer, mandarin.cleaner.clean(passage["chinese"])):
+        in_mandarin = mandarin.cleaner.clean(passage["chinese"])
+        if not only_cantonese and AnswerComparer.same_sentence(answer, in_mandarin):
             self._save(passage, answer, {"verdict": "correct"})
             return
         if is_cantonese and (model_answer := passage.get("cantonese")):
