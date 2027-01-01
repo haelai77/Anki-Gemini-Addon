@@ -349,7 +349,7 @@
     $("words").replaceChildren(
       ...c.words.map(([field, text, used]) => choice(field, text, "zh", `from “${field}”`, used && !c.entire)),
       choice("", "The entire card", "", `Practises ${c.entire_word}. Gemini also gets the other text on the card, from your next text on.`, c.entire));
-    $("reach").textContent = `This also changes your other cards made the same way (Anki calls them “${c.type}”), in every deck.`;
+    $("reach").textContent = `Saved for this type of card (“${c.type}”), in every deck.`;
     $("autoword").hidden = !c.yours;
     $("stop").textContent = `Stop practising “${c.type}” cards`;
     $("surestop").firstChild.textContent = `Stop for all “${c.type}” cards? That includes any Chinese ones, in every deck.`;
