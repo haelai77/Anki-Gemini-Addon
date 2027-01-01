@@ -60,9 +60,8 @@ Use only one of the two methods. If you use both, Anki has two copies of the add
 4. **Read the corrections.**
 5. To get a different text, click **New text**.
 
-If the add-on shows the wrong word, click **Wrong word?** and select the correct word. The
-**Corresponding meaning** below it tells Gemini which sense of the word you learn. For example, 落 is *là* when
-it means "to leave behind", but *luò* when it means "to fall".
+If the add-on shows the wrong word, click **Wrong word?** and select the correct field. You can also send
+the entire card to Gemini. The add-on saves your choice for each type of card.
 
 If you do not see the panel, press **Ctrl+Shift+G** during a review. You can change this shortcut and the
 side of the panel in the settings.

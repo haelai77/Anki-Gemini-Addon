@@ -152,12 +152,12 @@ class PanelState:
         note, note_type_fields = card.note(), self._panel.note_type_fields
         choice = note_type_fields.choice(note.mid)
         fields = note_type_fields.fields_for(note.mid)
-        words, meanings = fields.options(note.fields)
         return {
             "id": note.id,
             "type": note.note_type()["name"],
-            "words": words,
-            "meanings": [[name, text[:80], in_use] for name, text, in_use in meanings],
+            "words": fields.words(note.fields),
+            "entire": fields.entire_card,
+            "entire_word": note_type_fields.word_of_entire_card(note),
             "off": note_type_fields.is_off(note.mid),
             "other_language": fields.is_other_language(note.fields),
             "yours": choice != [None, None],

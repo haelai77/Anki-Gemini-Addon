@@ -689,19 +689,18 @@ itself, and shows the word at the top, as in **Practising 请**.
 <summary><b>If it picks the wrong word</b></summary>
 
 1. Click **Wrong word?** next to the word.
-2. Choose from the Chinese on your card, then click **Use this word**. **Back** changes nothing.
+2. Choose the field with the Chinese, or **The entire card**. Then click **Use this**. **Back** changes nothing.
 
-![The question "Which word do you want to practise?" with the Chinese on the card, 落 and a sentence. Below it, Corresponding meaning is open, with "to leave behind" chosen](images/choose-word.png)
+![The question "What do you want to practise?" with the Chinese on the card, 花 and a sentence, and below them "The entire card"](images/choose-word.png)
 
 The small text, such as *from "Front"*, is Anki's name for that part of the card. Your choice also
 applies to your other cards made the same way, in every deck. If one of them has nothing in that
 part, the add-on looks at the others.
 
-- **Corresponding meaning** is the English for that word. The add-on picks it for you. Click it to choose
-  another one, for example if it picked "verb" instead of the translation.
-- Gemini gets only the word and this meaning, not the rest of your card, so the meaning tells it which
-  sense you are learning. For example, 落 is *là* when it means "to leave behind", but *luò* when it
-  means "to fall".
+- **A field:** Gemini gets the Chinese word in it and the meaning that the add-on finds on the card.
+- **The entire card:** Gemini gets the text of every field too, and works out from it which meaning you
+  are learning. For example, 花 can mean "flower" or "to spend". Pictures and sounds are not sent. This starts
+  with your next text.
 - **Let the add-on choose** undoes your choice.
 
 </details>

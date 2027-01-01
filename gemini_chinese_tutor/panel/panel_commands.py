@@ -11,6 +11,7 @@ from aqt import mw
 from aqt.utils import openLink, tooltip
 
 from ..cantonese.cantonese_detector import CantoneseDetector
+from ..collection.card_fields import ENTIRE_CARD
 from ..gemini.gemini_client import GeminiClient
 from ..gemini.gemini_error import GeminiError
 from ..gemini.prompts import DIFFICULTIES
@@ -227,15 +228,15 @@ class PanelCommands:
 
     # --- which word to practise --------------------------------------------------
 
-    def _on_fields(self, choice: list) -> None:
-        """[word, meaning]: field names, or None for automatic; no meaning is ""."""
+    def _on_field(self, name: str | None) -> None:
+        """The field with the word, ENTIRE_CARD, or None to let the add-on choose."""
         panel = self._panel
         if panel.locked or not mw.reviewer.card:
             return
         note = mw.reviewer.card.note()
-        if len(choice) != 2 or any(name not in (None, "", *note.keys()) for name in choice):
+        if name not in (None, ENTIRE_CARD, *note.keys()):
             return
-        panel.note_type_fields.choose(note, choice)
+        panel.note_type_fields.choose(note, [name, None])
         panel.fields_changed()
 
     def _on_stop(self, stop: bool) -> None:

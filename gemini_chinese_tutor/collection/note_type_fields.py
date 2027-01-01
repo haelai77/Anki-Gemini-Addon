@@ -5,7 +5,7 @@ from __future__ import annotations
 from aqt import mw
 
 from ..settings.settings import Settings
-from .card_fields import CardFields
+from .card_fields import ENTIRE_CARD, CardFields
 from .field_detector import FieldDetector
 
 
@@ -47,13 +47,19 @@ class NoteTypeFields:
         """The note's Chinese word, empty if it has none, and its meaning."""
         return self.fields_for(note.mid).read(note.fields)
 
+    def word_of_entire_card(self, note) -> str:
+        """The word to practise if you choose to send the entire card."""
+        self.fields_for(note.mid)
+        fields = self._detected[note.mid].with_choice(ENTIRE_CARD, None, any_language=True)
+        return fields.read(note.fields)[0]
+
     def choice(self, note_type_id: int) -> list:
         """What you chose for this note type, as ``CardFields.with_choice`` takes it."""
         choice = (self._settings.get("card_fields") or {}).get(str(note_type_id))
         return choice if isinstance(choice, list) and len(choice) in (2, 3) else [None, None]
 
     def choose(self, note, choice: list) -> None:
-        """Save your choice for this type of note. ``choice`` is [word, meaning]."""
+        """Save your choice for this type of note, as ``CardFields.with_choice`` takes it."""
         before = self.choice(note.mid)
         choices = dict(self._settings.get("card_fields") or {})
         choices.pop(str(note.mid), None)

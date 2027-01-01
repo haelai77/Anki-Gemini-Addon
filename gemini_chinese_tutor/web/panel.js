@@ -95,14 +95,11 @@
 
     <div id="choose">
       <button id="wordback" class="back"><span aria-hidden="true">&larr;</span> Back</button>
-      <h1>Which word do you want to practise?</h1>
+      <h1>What do you want to practise?</h1>
       <p class="soft" id="choosehint"></p>
       <div id="words" role="radiogroup" aria-label="Word"></div>
-      <details id="othermeaning"><summary></summary>
-        <p class="soft">Tells Gemini which sense of the word you mean. Only change it if it doesn’t match the word above. A change counts from the next text.</p>
-        <div id="meanings" role="radiogroup" aria-label="Corresponding meaning"></div></details>
       <p class="soft" id="reach"></p>
-      <button id="saveword" class="primary">Use this word</button>
+      <button id="saveword" class="primary">Use this</button>
       <div><button id="autoword" class="link">Let the add-on choose</button></div>
       <button id="stop" class="link"></button>
       <div id="surestop"><p></p><div class="row"><button id="yesstop">Stop practising</button><button id="nostop">Keep practising</button></div></div>
@@ -182,11 +179,9 @@
   for (const id of ["wrongword", "changeword", "ischinese"]) on(id, "click", openChoose);
   on("notebutton", "click", () => s.card.off ? send("stop", false) : openChoose());
   on("saveword", "click", () => {
-    const word = picked("word"), meaning = picked("meaning");
-    // What you left alone stays as it was, so that automatic stays automatic.
-    done([word === start.word ? s.card.chosen[0] : word, meaning === start.meaning ? s.card.chosen[1] : meaning]);
+    done(picked() === start ? undefined : picked());  // so that automatic stays automatic
   });
-  on("autoword", "click", () => done([null, null]));
+  on("autoword", "click", () => done(null));
   on("wordback", "click", () => done());
   on("stop", "click", () => askStop(true));
   on("nostop", "click", () => askStop(false));
@@ -324,12 +319,12 @@
 
   // --- choosing which word on the card to practise ---
 
-  let start = {};
-  const picked = (name) => document.querySelector(`input[name=${name}]:checked`)?.value;
+  let start;
+  const picked = () => document.querySelector("input[name=word]:checked")?.value;  // "" is the entire card
 
   function done(choice) {
     choosing = 0;
-    if (choice) send("fields", choice);
+    if (choice !== undefined) send("field", choice);
     draw();
   }
 
@@ -339,35 +334,29 @@
     if (asking) $("nostop").focus();
   }
 
-  function choices(name, rows) {
-    return rows.map(([field, text, used]) => {
-      const row = make("label", "choice"), dot = make("input"), words = make("span");
-      Object.assign(dot, { type: "radio", name, value: field, checked: used });
-      words.append(make("span", name === "word" ? "zh" : "", text), make("span", "soft", field && `from “${field}”`));
-      row.append(dot, words);
-      return row;
-    });
+  function choice(value, text, look, about, used) {
+    const row = make("label", "choice"), dot = make("input"), words = make("span");
+    Object.assign(dot, { type: "radio", name: "word", value, checked: used });
+    words.append(make("span", look, text), make("span", "soft", about));
+    row.append(dot, words);
+    return row;
   }
 
   function openChoose() {
     const c = s.card, one = c.words.length === 1;
     choosing = c.id;
-    $("choosehint").textContent = one && s.word ? "This is the only Chinese word on this card."
-      : one ? "This is the only Chinese on this card." : "This is the Chinese on this card.";
-    $("words").replaceChildren(...choices("word", c.words));
-    const meaning = c.meanings.find(([, , used]) => used);
-    $("meanings").replaceChildren(...choices("meaning", [...c.meanings, ["", "No meaning on my cards", !meaning]]));
-    $("othermeaning").hidden = !c.meanings.length;
-    $("othermeaning").open = false;
-    $("othermeaning").firstChild.textContent = `Corresponding meaning: ${meaning ? meaning[1] : "none"}`;
+    $("choosehint").textContent = "Choose the field with the Chinese, or send Gemini the entire card.";
+    $("words").replaceChildren(
+      ...c.words.map(([field, text, used]) => choice(field, text, "zh", `from “${field}”`, used && !c.entire)),
+      choice("", "The entire card", "", `Practises ${c.entire_word}. Gemini also gets the other text on the card, from your next text on.`, c.entire));
     $("reach").textContent = `This also changes your other cards made the same way (Anki calls them “${c.type}”), in every deck.`;
     $("autoword").hidden = !c.yours;
     $("stop").textContent = `Stop practising “${c.type}” cards`;
     $("surestop").firstChild.textContent = `Stop for all “${c.type}” cards? That includes any Chinese ones, in every deck.`;
     askStop(false);
-    start = { word: picked("word"), meaning: picked("meaning") };
-    if (one) $("words").querySelector("input").checked = true;
-    $("saveword").disabled = !picked("word");
+    start = picked();
+    if (one && start === undefined) $("words").querySelector("input").checked = true;
+    $("saveword").disabled = picked() === undefined;
     draw();
     ($("words").querySelector(":checked") || $("words").querySelector("input")).focus();
   }
@@ -1058,7 +1047,7 @@
     $("which").hidden = !s.card;
     // Before the answer is shown there is no card here: naming the word would give it away.
     $("changeword").parentElement.hidden = !s.card || !s.word;
-    $("wordfrom").textContent = s.card ? `Chosen by ${s.card.chosen[0] ? "you" : "the add-on"}: ${s.word}` : "";
+    $("wordfrom").textContent = s.card ? `Chosen by ${s.card.chosen[0] ? "you" : "the add-on"}: ${s.word}${s.card.entire ? ". Gemini gets the entire card" : ""}` : "";
     $("bar").hidden = !s.work;
     $("bar").setAttribute("aria-label", s.work === "create" ? "Writing your text" : "Waiting for Google");
     $("setuptitle").textContent = s.has_key ? "Change your Gemini key" : "Practise your cards in context";

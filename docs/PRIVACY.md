@@ -9,7 +9,7 @@ checks for updates if you ask for that.
 | When | What |
 | --- | --- |
 | **You save a key** | The key, to check that it works |
-| **A text is written** | The card's word and meaning, every Chinese word you have studied in Anki, your HSK level, and earlier texts for that card |
+| **A text is written** | The card's word and meaning, or the text of all its fields if you chose **The entire card**, every Chinese word you have studied in Anki, your HSK level, and earlier texts for that card |
 | **A Cantonese version is added to an older text**, if Cantonese is on or you answered in it | The English text and the model answer |
 | **You click Add another model** | The key, to get Google's list of models. When you click **Add**, one short test request without your words |
 | **You check an answer** | The English text, the model answer, your answer and, for Mandarin, your HSK level |

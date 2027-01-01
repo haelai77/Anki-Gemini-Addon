@@ -6,6 +6,7 @@ from gemini_chinese_tutor.gemini.prompts import (
     READINGS,
     SOUTHERN,
     SOUTHERN_WORDS,
+    WHOLE_CARD,
     feedback_prompt,
     passage_prompt,
 )
@@ -32,6 +33,11 @@ class PassagePrompt(unittest.TestCase):
         self.assertIn("to order; a bit; point", self.prompt())
         self.assertIn(ONE_SENSE, self.prompt())
         self.assertNotIn(ONE_SENSE, self.prompt(meaning=""))
+
+    def test_the_entire_card_is_marked_as_information(self):
+        card = "<card>\nFront: 点\n</card>"
+        self.assertIn(f"{WHOLE_CARD}\n{card}", self.prompt(meaning=card))
+        self.assertNotIn(WHOLE_CARD, self.prompt())
 
     def test_only_several_sentences_must_belong_together(self):
         self.assertIn(ONE_STORY, self.prompt())
