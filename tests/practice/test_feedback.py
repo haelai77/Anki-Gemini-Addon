@@ -16,14 +16,20 @@ class Verdict(unittest.TestCase):
         shown = page("我买了一个书。", verdict="correct", mistakes=[mistake], corrected="我买了一本书。")
         self.assertEqual((shown["verdict"], shown["label"]), ("minor_issues", "Nearly right"))
         self.assertEqual(shown["mistakes"][0]["why_html"], "Books take 本.")
-        self.assertIn('class="changed"', shown["corrected_html"])
-        self.assertIn("<del>个</del>", shown["corrected_html"])
+        self.assertIn('class="changed"', shown["marked_html"])
+        self.assertIn("<del>个</del>", shown["marked_html"])
 
     def test_punctuation_alone_is_correct(self):
         mistake = {"wrote": "书", "better": "书。", "why": "Add a full stop."}
         shown = page("我买了一本书", verdict="incorrect", mistakes=[mistake], corrected="我买了一本书。")
         self.assertEqual((shown["verdict"], shown["mistakes"]), ("correct", []))
-        self.assertEqual(shown["corrected_html"], "")
+        self.assertNotIn("。", shown["marked_html"])  # as you typed it
+
+    def test_a_correct_answer_is_shown_with_its_pinyin_and_nothing_marked(self):
+        shown = page("我买了书。", verdict="correct", corrected="我买了一本书。")["marked_html"]
+        self.assertIn("书<rt>shū</rt>", shown)
+        self.assertNotIn("本", shown)
+        self.assertNotIn("changed", shown)
 
     def test_a_mark_without_a_reason_says_so(self):
         self.assertTrue(page("我买了书。", verdict="incorrect", corrected="我买了书。")["unexplained"])

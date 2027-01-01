@@ -167,14 +167,14 @@ From question to answer, with the waiting time shortened:
 <details>
 <summary><b>Listen to the Chinese</b></summary>
 
-Click the play button under the model answer, the Cantonese answer, your corrected answer or the other way
+Click the play button under the model answer, the Cantonese answer, your own answer or the other way
 to say it.
 
 Mandarin and Cantonese each have a voice of their own. The first time, the panel asks before it downloads one:
 189 MB for Mandarin, and 119 MB for Cantonese, or 101 MB if you have the other. After that it works without internet.
 The sound is made on your computer once you start on a text, so it is usually ready when you click.
 
-![A sentence being read aloud, with its sound drawn as a wave on a bar below. The mouse points at the bar, and the character said there is lit up in bright yellow-green](images/listen.gif)
+![A sentence being read aloud, with its sound drawn as a wave on a bar below. The mouse points at the bar, and the character said there is lit up in bright yellow-green. Then the volume and the speed slide out](images/listen.gif)
 
 - **Click a character in the text** to hear it from there. This works once the voice is downloaded.
 - **The bar** draws the sound as a wave, with a blue line where you are. Point at it, and the character said
@@ -182,8 +182,11 @@ The sound is made on your computer once you start on a text, so it is usually re
   drag on the bar. With the keyboard, **←** and **→** go word by word.
 - **It says the pinyin or jyutping you see.** Pinyin is said with the tones people use in speech: 你好 is said *ní hǎo*. If the
   pinyin is orange, both can be wrong.
-- **Speed:** choose 1×, 0.75× or 0.5× under the play button. It works while a sentence is playing, and is
-  remembered.
+- **Speed:** point at the speed under the play button, and 1×, 0.75× and 0.5× slide out. Click one. It works while
+  a sentence is playing, and is remembered.
+- **Volume:** point at the speaker above the play button, and a bar from 0 to 100 slides out. Drag it, or press the arrow
+  keys while you point at it. Click the speaker to mute, and click again to undo that. It is remembered, and
+  doesn't change the sound of your cards.
 
 </details>
 
@@ -227,9 +230,10 @@ This example shows all three kinds of change:
 
 Gemini decides which one you get.
 
-**Correct.** Your wording can differ from the model answer and still be correct.
+**Correct.** Your wording can differ from the model answer and still be correct. Your answer is shown with its
+pinyin, and you can listen to it.
 
-![A correct answer, followed by a tip, the model answer and another natural way to say it](images/correct.png)
+![A correct answer with its pinyin, followed by a tip, the model answer and another natural way to say it](images/correct.png)
 
 **Nearly right.** Usually small mistakes.
 

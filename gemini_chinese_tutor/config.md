@@ -13,6 +13,7 @@ Most of these can also be changed with the gear in the panel, or by using it.
 - **show_model_pinyin**, **show_jyutping**: the same for the model answer and the Cantonese. `null` follows show_pinyin.
 - **read_aloud**, **read_cantonese_aloud**: show buttons that read Mandarin or Cantonese aloud. Asks before it downloads a voice.
 - **read_aloud_speed**: 1, 0.75 or 0.5.
+- **read_aloud_volume**: 0 (silent) to 100.
 - **keep_audio**: keep the sentences it has read on your computer, up to 100 MB.
 - **panel_open**: whether the panel is showing.
 - **panel_side**: `auto`, `left`, `right` or `window` (its own window). `auto` is the right, or the left if only that is free.

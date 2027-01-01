@@ -32,6 +32,7 @@ SETTINGS = (
     "southern",
     *VOICE_SETTINGS.values(),
     "read_aloud_speed",
+    "read_aloud_volume",
     "keep_audio",
     "new_words_deck",
     "panel_side",
@@ -254,6 +255,8 @@ class PanelCommands:
             self._settings.put("hsk_auto", not setting)  # 0 means automatic
         if name != "hsk_level" or setting:
             self._settings.put(name, setting)
+        if name in ("read_aloud_speed", "read_aloud_volume"):
+            return  # the page shows it already, and a redraw would cut in on you
         if name == "write_ahead" and setting:
             panel.passage_writer.start_now()
         if name == "southern":

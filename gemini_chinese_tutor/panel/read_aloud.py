@@ -56,7 +56,7 @@ class ReadAloud:
 
     def to_page(self) -> dict:
         settings = self._panel.settings
-        speed = settings.get("read_aloud_speed")
+        speed, volume = settings.get("read_aloud_speed"), settings.get("read_aloud_volume")
         voices = {
             language: voice.to_page(bool(settings.get(SETTINGS[language])))
             for language, voice in self._voices.items()
@@ -65,6 +65,7 @@ class ReadAloud:
             **voices,
             "speed": speed if speed in SPEEDS else 1,
             "speeds": SPEEDS,
+            "volume": volume if volume in range(101) else 100,
             "keep": bool(settings.get("keep_audio")),
             "saved": math.ceil(self._saved.size / 1e6),
             "most": round(LIMIT / 1e6),

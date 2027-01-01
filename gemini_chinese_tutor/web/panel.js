@@ -9,6 +9,7 @@
     kept = {}, askingForget = false;  // the texts on this page you have heard; the question before saved audio goes
   let player = new Audio();  // the one for the sentence being read
   let still = { at: 0, seen: 0, for: 0 };  // where the sound was, when, and how many ms it has been there
+  let loud = 100, savingVolume;  // the volume before you muted it; the wait before a new one is saved
   const STUCK = 8000;  // ms, because a computer can need some seconds to start its sound
   const VOICES = {
     mandarin: { name: "Mandarin", title: "MeloTTS", reading: "pinyin", setting: "read_aloud", note: "" },
@@ -413,7 +414,7 @@
     name === "cantonese" || (["marked", "natural"].includes(name) && s.feedback && s.feedback.cantonese) ? "cantonese" : "mandarin";
   const voiceFor = (name) => s.voice[languageOf(name)];
 
-  // Fills the line below a text: a play button with the speed under it, and faint ticks where the bar
+  // Fills the line below a text: a play button between the volume and the speed, and faint ticks where the bar
   // comes when you click. Stays empty if reading aloud is off.
   function withSound(line, name) {
     if (!voiceFor(name).on) return line;
@@ -422,29 +423,85 @@
     ticks.onclick = () => listen(name);
     line.className = "player";
     side.append(b, speedMenu());
-    line.append(side, ticks);
+    line.append(volumeControl(), side, ticks);
     return line;
   }
 
+  // The speed you have. The others slide out of it while you point at it, until you choose one.
   function speedMenu() {
-    const speed = make("select", "speed");
-    speed.title = "Speed";
-    speed.setAttribute("aria-label", "Speed");
-    for (const n of s.voice.speeds) speed.append(new Option(`${n}×`, n));
-    speed.onchange = () => {
-      player.playbackRate = s.voice.speed = Number(speed.value);
-      send("set", ["read_aloud_speed", s.voice.speed]);
-      drawSound();
-    };
-    return speed;
+    const box = make("div", "speed");
+    box.setAttribute("role", "group");
+    box.setAttribute("aria-label", "Speed");
+    for (const n of s.voice.speeds) {
+      const b = make("button", "", `${n}×`);
+      b.value = n;
+      b.onclick = (e) => {
+        if (n === s.voice.speed) return;
+        player.playbackRate = s.voice.speed = n;
+        send("set", ["read_aloud_speed", n]);
+        if (e.detail) box.classList.add("chosen");  // by mouse: a double click must not choose twice
+        drawSound();
+      };
+      box.append(b);
+    }
+    box.onpointerleave = () => box.classList.remove("chosen");
+    box.onpointerup = () => setTimeout(() => document.activeElement.blur());
+    return box;
   }
+
+  // A speaker that mutes. A bar slides out of it while you point at it, and then the arrow keys work too.
+  function volumeControl() {
+    const box = make("div", "volume"), mute = make("button"), range = make("input");
+    const slide = make("div", "slide"), level = make("div", "level");
+    Object.assign(range, { type: "range", min: 0, max: 100, step: 5 });
+    range.setAttribute("aria-label", "Volume");
+    range.oninput = () => setVolume(Number(range.value));
+    mute.onclick = () => setVolume(s.voice.volume ? 0 : loud);
+    box.onpointerup = () => setTimeout(() => document.activeElement.blur());  // or it keeps the arrow keys
+    level.append(range, make("output"));
+    slide.append(make("span", "", "0"), level, make("span", "", "100"));
+    box.append(mute, slide);
+    return box;
+  }
+
+  function setVolume(volume) {
+    s.voice.volume = Math.min(Math.max(volume, 0), 100);
+    player.volume = s.voice.volume / 100;
+    drawVolume();
+    clearTimeout(savingVolume);  // not at every step while you drag
+    savingVolume = setTimeout(() => send("set", ["read_aloud_volume", s.voice.volume]), 300);
+  }
+
+  function drawVolume() {
+    const { volume } = s.voice, word = volume ? "Mute" : "Unmute";
+    loud = volume || loud;
+    const waves = !volume ? "M16 9.5l5 5M21 9.5l-5 5" : "M15.5 9a4 4 0 0 1 0 6" + (volume > 50 ? "M18 6.5a8 8 0 0 1 0 11" : "");
+    for (const box of document.querySelectorAll(".volume")) {
+      const mute = box.querySelector("button"), range = box.querySelector("input");
+      mute.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9h3l4-4v14l-4-4H5z${waves}"/></svg>`;
+      mute.title = word;
+      mute.setAttribute("aria-label", word);
+      range.value = volume;
+      range.parentNode.style.setProperty("--level", volume / 100);
+      range.nextSibling.textContent = volume;
+    }
+  }
+
+  document.addEventListener("keydown", (e) => {
+    const step = { ArrowUp: 5, ArrowRight: 5, ArrowDown: -5, ArrowLeft: -5 }[e.key];
+    if (!step || e.ctrlKey || e.altKey || e.metaKey || e.shiftKey || !document.querySelector(".volume:is(:hover, :active, :has(:focus-visible))")) return;
+    e.preventDefault();
+    e.stopPropagation();  // from the bar of the sentence, which has the keyboard after a click on it
+    setVolume(s.voice.volume + step);
+  }, true);
 
   const hearButton = () => [...document.querySelectorAll("button[data-hear]")].find((b) => b.dataset.hear === heard.name);
 
   // The button of the text being read shows that. Below it goes the bar, the offer or an error.
   function drawSound() {
     for (const box of document.querySelectorAll(".voice")) if (box !== heard.bar) box.remove();
-    for (const speed of document.querySelectorAll(".speed")) speed.value = s.voice.speed;
+    for (const b of document.querySelectorAll(".speed button")) b.setAttribute("aria-pressed", Number(b.value) === s.voice.speed);
+    drawVolume();
     for (const b of document.querySelectorAll("button[data-hear]")) {
       b.closest(".player").classList.toggle("ready", voiceFor(b.dataset.hear).ready);
       const mine = b.dataset.hear === heard.name, state = mine ? heard.state : "";
@@ -685,7 +742,7 @@
       if (heard.state) return quiet();
     }
     quiet();
-    const f = s.feedback || {}, text = { model: s.model_html, marked: f.corrected_html || f.answer, natural: f.natural_html, cantonese: s.cantonese && s.cantonese.html }[name];
+    const f = s.feedback || {}, text = { model: s.model_html, marked: f.marked_html, natural: f.natural_html, cantonese: s.cantonese && s.cantonese.html }[name];
     const { ready } = voiceFor(name);
     if (ready && kept[name] && kept[name].text === text) {  // you have heard it: no need to ask for it again
       heard = Object.assign(kept[name], { bar: null, point: null, inText: false, dragging: false });
@@ -737,6 +794,7 @@
     player = part.audio;
     heard.part = place;
     player.playbackRate = s.voice.speed;
+    player.volume = s.voice.volume / 100;
     player.currentTime = character === part.first ? 0 : part.times[character - part.first];
     play();
   }
@@ -864,7 +922,7 @@
       v.id = "verdict";
       const reading = f.cantonese ? "show_jyutping" : "show_pinyin", cls = f.cantonese ? " cantonese" : "";
       top.append(v, pinyinSwitch(reading));
-      card(top, f.corrected_html && showPinyin(zh(f.corrected_html, "zh big" + cls), reading), f.can_hear && voiceFor("marked").on && withSound(make("div"), "marked"));
+      card(top, ...(f.marked_html ? [showPinyin(zh(f.marked_html, "zh big" + cls), reading), withSound(make("div"), "marked")] : []));
       const fixes = f.mistakes.map((m) => {
         const row = make("div", "fix" + cls);
         row.innerHTML = `<div class="swap"><s>${m.wrote_html}</s> → <b>${m.better_html}</b></div><div class="why">${m.why_html}</div>`;

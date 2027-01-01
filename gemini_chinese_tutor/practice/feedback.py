@@ -97,8 +97,7 @@ class Feedback:
             "marker": GeminiModel.name_of(self._reply.get("model", "")),
             "label": VERDICTS[self.verdict],
             "cantonese": self.is_cantonese,
-            "can_hear": is_correct or bool(show_corrected),
-            "corrected_html": self._corrected_html() if show_corrected else "",
+            "marked_html": self._marked_html() if is_correct or show_corrected else "",
             "natural_html": self._language.ruby_html(natural) if show_natural else "",
             "mistakes": [
                 {
@@ -112,8 +111,11 @@ class Feedback:
             "unexplained": not is_correct and not self._mistakes and not show_corrected,
         }
 
-    def _corrected_html(self) -> str:
-        """The corrected answer, with what is new highlighted and what is gone crossed out."""
+    def _marked_html(self) -> str:
+        """Your answer if it is correct. Otherwise the corrected one, with what is new highlighted
+        and what is gone crossed out."""
+        if self.verdict == "correct":
+            return self._language.ruby_html(self._answer, self._readings)
         new, dropped = self._comparer.changes(self._corrected)
         return self._language.ruby_html(self._corrected, self._readings, dropped, changed=new)
 

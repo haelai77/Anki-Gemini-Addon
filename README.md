@@ -177,7 +177,7 @@ the settings. [More about HSK levels](docs/USER_GUIDE.md#settings)
 <details>
 <summary><b>Listen, and start from a word</b></summary>
 
-![A sentence being read aloud, with its sound drawn as a wave on a bar below. The mouse points at the bar, and the character said there is lit up in bright yellow-green](docs/images/listen.gif)
+![A sentence being read aloud, with its sound drawn as a wave on a bar below. The mouse points at the bar, and the character said there is lit up in bright yellow-green. Then the volume and the speed slide out](docs/images/listen.gif)
 
 [How to get the voices](docs/USER_GUIDE.md#practise-a-card)
 

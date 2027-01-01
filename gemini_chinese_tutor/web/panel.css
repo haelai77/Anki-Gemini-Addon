@@ -1,9 +1,9 @@
 :root { --blue: #2f6fb0; --pin: #2a659f; --soft: #5c5c5c; --line: #cfcfcf; --field: #fff;
   --good: #1f7040; --mid: #8f4a00; --bad: #b3261e; --mark: #ffe2ad; --aim: #6f9c00; --ahead: #a9a9a9; --tip: #e4eef8; --rule: #dcdcdc; --page: #f2f2f2; --card: #fff; --strong: #111;
-  --key: #f7f7f7; --sign: #4a4a4a; --raised: 2px 2px 5px rgba(0,0,0,.2), -2px -2px 5px #fff, inset 0 0 0 1px rgba(0,0,0,.05); }
+  --pill: rgba(0,0,0,.07); --key: #f7f7f7; --sign: #4a4a4a; --raised: 2px 2px 5px rgba(0,0,0,.2), -2px -2px 5px #fff, inset 0 0 0 1px rgba(0,0,0,.05); }
 .nightMode, .night_mode { --pin: #8cc2f2; --soft: #b4b4b4; --line: #555; --field: #383838;
   --good: #74d596; --mid: #f3ab5c; --bad: #ff9489; --mark: #5e4214; --aim: #d4ff00; --ahead: #707070; --tip: #24384b; --rule: #434343; --page: #242424; --card: #2f2f2f; --strong: #fff;
-  --key: #3a3a3a; --sign: #e4e4e4; --raised: 2px 3px 6px rgba(0,0,0,.45), -1px -1px 3px rgba(255,255,255,.07); }
+  --pill: rgba(255,255,255,.09); --key: #3a3a3a; --sign: #e4e4e4; --raised: 2px 3px 6px rgba(0,0,0,.45), -1px -1px 3px rgba(255,255,255,.07); }
 body { margin: 0; padding: 14px 16px 24px; background: var(--page); font-size: 15px; line-height: 1.5; text-align: left; }
 #app, #app * { box-sizing: border-box; }
 #app button, #app select, #app input { font: inherit; margin: 0; }
@@ -36,9 +36,29 @@ body { margin: 0; padding: 14px 16px 24px; background: var(--page); font-size: 1
 #app .bar input { appearance: none; position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; padding: 0; border: 0; background: none; cursor: pointer; }
 .bar input::-webkit-slider-thumb { appearance: none; width: 1px; height: 54px; }
 #app .bar input:focus-visible { outline: 2px solid var(--pin); outline-offset: 2px; border-radius: 4px; }
-#app .speed { appearance: none; display: none; width: 100%; min-height: 0; margin-top: 3px; padding: 0; border: 0; background: none; color: var(--soft);
-  font-size: 13.5px; line-height: 20px; text-align: center; text-align-last: center; cursor: pointer; }
-#app .ready .speed { display: block; } #app .speed:hover { color: inherit; } .speed option { background: var(--field); }
+.speed { display: none; align-self: flex-start; width: 40px; height: 22px; margin-top: 4px; padding: 2px; gap: 2px; border-radius: 11px; box-sizing: border-box; overflow-x: clip;
+  position: relative; z-index: 1; transition: width .2s, background .2s; }
+.ready .speed { display: flex; } .speed:is(:hover:not(.chosen), :has(:focus-visible)) { width: 116px; background: var(--pill); }
+#app .speed button { flex: none; width: 36px; height: 18px; min-height: 0; padding: 0; border: 0; border-radius: 9px; background: none; color: var(--soft); font-size: 13.5px; line-height: 18px; }
+#app .speed button:hover { color: var(--strong); } #app .speed [aria-pressed=true] { order: -1; cursor: default; }
+#app .speed:is(:hover:not(.chosen), :has(:focus-visible)) [aria-pressed=true] { background: rgba(128,128,128,.3); color: var(--strong); }
+.speed.chosen [aria-pressed=false] { pointer-events: none; } #app .speed :focus-visible { outline-offset: -1px; }
+.player.ready { position: relative; margin-top: 8px; padding-top: 21px; }
+/* The background hugs the speaker and the numbers. Nothing here fades: that left stray pixels on some graphics cards. */
+.volume { display: none; position: absolute; left: 4px; top: 0; z-index: 1; width: 32px; height: 24px; border-radius: 12px; transition: width .2s, background .2s; }
+.ready .volume { display: flex; } .volume:is(:hover, :active, :has(:focus-visible)) { width: min(270px, calc(100% - 4px)); background: var(--pill); }
+#app .volume button { flex: none; width: 32px; height: 24px; min-height: 0; padding: 0; border: 0; background: none; color: var(--soft); display: flex; align-items: center; justify-content: center; }
+.volume svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.slide { flex: 1; min-width: 0; display: flex; align-items: center; gap: 5px; overflow-x: clip; color: var(--soft); font-size: 12px; line-height: 24px; }
+.slide > span { flex: none; } .slide > :last-child { padding-right: 8px; }
+.level { position: relative; flex: 1; min-width: 0; height: 24px; }
+#app .level input { appearance: none; display: block; width: 100%; height: 24px; min-height: 0; margin: 0; padding: 0; border: 0; background: none; cursor: pointer; }
+.level input::-webkit-slider-runnable-track { height: 3px; border-radius: 2px; background: linear-gradient(90deg, var(--strong) calc(6px + var(--level) * (100% - 12px)), var(--ahead) 0); }
+.level input::-webkit-slider-thumb { appearance: none; width: 12px; height: 12px; margin-top: -4.5px; border-radius: 50%; background: var(--strong); }
+.level output { display: none; position: absolute; left: calc(6px + var(--level) * (100% - 12px)); bottom: 21px; transform: translateX(-50%); padding: 0 6px; border-radius: 5px;
+  background: var(--strong); color: var(--card); font-size: 12px; line-height: 18px; pointer-events: none; z-index: 1; }
+.volume:is(:hover, :active, :has(:focus-visible)) output { display: block; } #app .volume:is(:hover, :active, :has(:focus-visible)) button { color: var(--strong); }
+#app .volume :focus-visible { outline: none; } .volume:has(:focus-visible) { box-shadow: inset 0 0 0 2px var(--pin); }
 .zh:has(+ .player.ready) ruby { cursor: pointer; }
 .voice progress { display: block; width: 100%; margin: 8px 0; accent-color: var(--pin); }
 .voice .gone { color: var(--bad); margin-bottom: 6px; } .setting .link { display: block; }
