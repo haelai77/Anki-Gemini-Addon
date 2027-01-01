@@ -4,7 +4,7 @@ Most of these can also be changed with the gear in the panel, or by using it.
 - **hsk_auto**: work out your HSK level from the tags and decks you have studied.
 - **hsk_level**: your HSK level, 1 to 9, when hsk_auto is off or finds nothing.
 - **sentences**: how many sentences each text has.
-- **model_order**: Gemini models as `["model-id", true]` pairs, tried in order; `false` turns one off. Empty means the recommended models and order. You can add a model by its id.
+- **model_order**: Gemini models as `["model-id", true]` pairs, tried in order; `false` turns one off. Empty means the recommended models and order. **Add another model** in the panel adds one of Google's others.
 - **difficulty**: `known`, `stretch`, `next` or `beyond`.
 - **write_ahead**: write texts by itself, for the card you are on and the next one. Pauses while you go through cards quickly.
 - **southern**: prefer the everyday wording of southern China over northern wording, for example 番茄 rather than 西红柿.

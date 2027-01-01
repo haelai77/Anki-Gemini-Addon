@@ -164,3 +164,57 @@ class Client(unittest.TestCase):
         self.assertEqual((write(True), write(False)), (plenty, scarce))
         client = GeminiClient("k", [scarce])  # the only one you ticked
         self.assertEqual(write(True), scarce)
+
+
+def listed(name, methods=("generateContent", "countTokens"), **more):
+    return {"name": f"models/{name}", "supportedGenerationMethods": list(methods), "thinking": True, **more}
+
+
+class OtherModels(unittest.TestCase):
+    """Adding one of Google's models that isn't in the add-on's own list."""
+
+    def setUp(self):
+        self.client = GeminiClient("secret", ["a"])
+
+    def test_offers_only_models_that_write(self):
+        answer = mock.Mock(status_code=200)
+        answer.json.return_value = {"models": [
+            listed("gemini-9-new"),
+            listed("gemma-9-new"),
+            listed("gemini-9-tts", thinking=None),
+            {"name": "models/gemini-9-transcribe", "supportedGenerationMethods": ["generateContent"]},
+            listed("gemini-9-flash-image"),
+            listed("gemini-nano-banana-9"),
+            listed("gemini-robotics-er-9"),
+            listed("gemini-9-live", methods=["bidiGenerateContent"]),
+            listed("gemini-embedding-9", methods=["embedContent"]),
+            listed("lyria-9"),
+            {"name": "models/gemini-9-odd"},
+        ]}
+        with mock.patch.object(requests, "get", return_value=answer) as get:
+            self.assertEqual(self.client.offered_models(), ["gemini-9-new", "gemma-9-new"])
+        self.assertNotIn("secret", str(get.call_args.args) + str(get.call_args.kwargs["params"]))
+
+    def test_says_if_google_cannot_be_reached(self):
+        with mock.patch.object(requests, "get", side_effect=requests.ConnectionError()):
+            self.assertRaises(GeminiError, self.client.offered_models)
+
+    def try_it(self, answer):
+        with mock.patch.object(requests, "post", side_effect=[answer]) as post:
+            self.client.try_model("gemini-9-new")
+        return post
+
+    def test_a_model_that_answers_is_fine(self):
+        self.assertIn("/gemini-9-new:", self.try_it(reply(body={"chinese": "你好"})).call_args.args[0])
+
+    def test_says_why_a_model_does_not_work(self):
+        for answer, words in (
+            (reply(429, error="requests PerDay limit: 0, model: x"), "no free requests"),
+            (reply(429, error="requests PerMinute"), "no requests left"),
+            (reply(404, error="not found"), "does not know"),
+            (reply(503, error="busy"), "overloaded"),
+            (requests.ReadTimeout(), "too long"),
+        ):
+            with self.subTest(words), self.assertRaisesRegex(GeminiError, words):
+                self.client.usage.clear()
+                self.try_it(answer)

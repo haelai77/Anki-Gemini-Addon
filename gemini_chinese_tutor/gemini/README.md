@@ -20,4 +20,5 @@ the background.
 
 - **Change what Gemini is told.** Edit `prompts.py`.
 - **Add a model, or change the recommended order.** Edit `MODELS` in `gemini_model.py`.
+- **Change which of Google's models people can add themselves.** See `_writes_texts` in `gemini_client.py`.
 - **Google answers with a new kind of error.** See `_raise_problem` in `gemini_client.py`.

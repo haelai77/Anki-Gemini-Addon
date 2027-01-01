@@ -283,6 +283,12 @@ class PanelCommands:
         self._settings.put("model_order", choice)
         self._panel.render()
 
+    def _on_find_models(self, _) -> None:
+        self._panel.model_adder.look()
+
+    def _on_add_model(self, id_: str) -> None:
+        self._panel.model_adder.add(id_)
+
     def _on_studio(self, page: str) -> None:
         openLink("https://aistudio.google.com/" + ("rate-limit" if page == "limits" else "apikey"))
 

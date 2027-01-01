@@ -17,3 +17,7 @@ class Order(unittest.TestCase):
         self.assertEqual([x.id for x, _ in found[:3]], [last, "my-model", MODELS[0].id])
         self.assertFalse(found[2][1])
         self.assertEqual(len(found), len(MODELS) + 1)
+
+    def test_a_model_you_added_gets_a_readable_name(self):
+        for id_, name in (("gemini-9.1-flash-new", "Gemini 9.1 Flash New"), ("gemma-4-26b-a4b-it", "Gemma 4 26B A4B IT")):
+            self.assertEqual(GeminiModel.in_order([[id_, True]])[0][0], GeminiModel(id_, name))

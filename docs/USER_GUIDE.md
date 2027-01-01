@@ -599,7 +599,6 @@ Most of these can be changed in the panel. These can't:
 | `hover_on_cards` | `false` turns off the popup on your cards |
 | `known_words_search` | An Anki search that limits which cards count as studied. For example, `-deck:Japanese` leaves out a deck called Japanese |
 | `new_words_deck` | The deck that **Add** puts words in |
-| `model_order` | Lets you add a Gemini model that isn't in the panel's list, by its id |
 
 - **Restore Defaults**, then **OK**, clears your key and all your settings. **Cancel** keeps them.
 - Your key is shown in this window, so hide it before you share a screenshot.
@@ -622,6 +621,9 @@ bottom. If one is used up, slow or not working, the next takes over.
 - **For the best Chinese**, tick **Gemini 4 Hydrogen**. It is off by default in case another app
   shares your key.
 - **For speed**, move **Gemini 3.1 Flash-Lite** to the top. Its Chinese is slightly clumsier.
+- **Add another model** shows Google's other models for writing. Choose one and click **Add**. The add-on tries it
+  once, and puts it at the end of your list if it works with your key. They are not tested with this add-on, so their
+  Chinese can be worse. **×** removes it again.
 - **Use the recommended models** undoes your changes. It appears once you have made some.
 
 </details>

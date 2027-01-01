@@ -19,11 +19,20 @@ PLENTY = 100
 PAUSE = 60  # seconds to leave a model alone after too many requests, if Google gives no time
 LONGEST_PAUSE = 600
 
-MODELS_URL = "https://generativelanguage.googleapis.com/v1beta/models?pageSize=1"
+MODELS_URL = "https://generativelanguage.googleapis.com/v1beta/models"
 URL = "https://generativelanguage.googleapis.com/v1beta/models/{}:generateContent"
 
 DAILY = "Today's free Gemini requests are used up."
 MINUTE = "Rate limited by Google. Try again in a minute."
+# Google lists models for every job together. These words are in the names of those that can think
+# and write, but are made for something else. One that gets through is tried before it is added.
+OTHER_JOBS = ("image", "banana", "robotics", "computer-use", "customtools", "tts", "audio", "live")
+TRIAL = {
+    "type": "object",
+    "properties": {"chinese": {"type": "string"}},
+    "required": ["chinese"],
+}
+
 OFFLINE = "Couldn't reach Google. Check your internet connection."
 UNKNOWN = "unknown error"
 BAD_KEY = "Google didn't accept this key. Copy the whole key again, or create a new one."
@@ -51,9 +60,30 @@ class GeminiClient:
         """Raise GeminiError if Google rejects the key. Uses no generation quota."""
         if not self.api_key.isascii():
             raise GeminiError("That doesn't look like a key. Copy it from Google again.", "key")
+        self._listed(1)
+
+    def offered_models(self) -> list[str]:
+        """Ids of the models Google has for writing texts. Uses no generation quota."""
+        listed = self._listed(1000).json().get("models", [])
+        return [model["name"].removeprefix("models/") for model in listed if _writes_texts(model)]
+
+    def try_model(self, model: str) -> None:
+        """Raise GeminiError if your key can't use this model. Takes one request."""
+        try:
+            self._call(model, "Translate into Chinese.", "Hello", TRIAL)
+        except _TryNextModel as error:
+            if self.usage.limits.get(model) == 0:
+                raise GeminiError("Google gives your key no free requests for it.") from None
+            raise GeminiError(str(error) or "It has no requests left now. Try again later.") from None
+
+    def _listed(self, most: int) -> requests.Response:
+        """Google's list of models, which it only gives for a good key."""
         try:
             response = requests.get(
-                MODELS_URL, headers={"x-goog-api-key": self.api_key}, timeout=(10, 20)
+                MODELS_URL,
+                params={"pageSize": most},
+                headers={"x-goog-api-key": self.api_key},
+                timeout=(10, 20),
             )
         except requests.RequestException:
             raise GeminiError(OFFLINE) from None
@@ -61,6 +91,7 @@ class GeminiClient:
             raise GeminiError(_refusal(response), "key")
         if response.status_code != 200:
             raise GeminiError("Google couldn't check the key right now. Try again.")
+        return response
 
     def ask(self, system: str, prompt: str, schema: dict, ahead: bool = False) -> tuple[dict, str]:
         """The reply, and which model gave it.
@@ -176,6 +207,17 @@ class _TryNextModel(Exception):
     def __init__(self, message: str, pause: float) -> None:
         super().__init__(message)
         self.pause = pause
+
+
+def _writes_texts(model: dict) -> bool:
+    """Whether a model in Google's list could do this add-on's work."""
+    name = model["name"].removeprefix("models/")
+    return (
+        name.startswith(("gemini-", "gemma-"))
+        and bool(model.get("thinking"))  # the ones for sound, music and agents mostly don't
+        and "generateContent" in model.get("supportedGenerationMethods", [])
+        and not any(job in name for job in OTHER_JOBS)
+    )
 
 
 def _parsed_reply(response: requests.Response) -> dict:

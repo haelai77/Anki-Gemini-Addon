@@ -69,9 +69,12 @@
       <div class="setting" data-also="keyboard keys hide show collapse"><span>Shortcut: <b id="keys"></b><br><span class="soft">Shows and hides the panel</span><span class="gone" id="keysused"></span></span><button id="changekeys">Change</button></div>
       <div class="setting" data-also="field meaning wrong"><span>Word to practise<br><span class="soft" id="wordfrom"></span></span><button id="changeword">Change</button></div>
       <div class="setting" data-also="api google"><span>Gemini key<br><span class="soft">Saved</span></span><button id="changekey">Change</button></div>
-      <div class="setting block" data-also="requests quota"><h2>Gemini models</h2>
+      <div class="setting block" data-also="requests quota add another custom new"><h2>Gemini models</h2>
       <p class="soft">Tick the ones to use. They are tried from top to bottom: if one is used up, too slow or not working, the next takes over.</p>
       <ol id="models"></ol>
+      <div id="more"><button id="findmodels">Add another model</button>
+        <span class="row" id="choosemodel"><select id="newmodel" aria-label="Model to add"></select><button id="addmodel">Add</button></span>
+        <p class="soft" id="morenote" role="status"></p></div>
       <p class="soft" id="modelnote"></p>
       <button id="limits" class="link">See your exact limits in Google AI Studio</button>
       <button id="resetorder">Use the recommended models</button></div>
@@ -126,6 +129,8 @@
   const on = (id, event, f) => $(id).addEventListener(event, f);
   on("studio", "click", () => send("studio", "key"));
   on("limits", "click", () => send("studio", "limits"));
+  on("findmodels", "click", () => send("find_models"));
+  on("addmodel", "click", () => send("add_model", $("newmodel").value));
   on("resetorder", "click", () => send("models", []));
   on("sentences", "change", (e) => send("set", ["sentences", Number(e.target.value)]));
   on("savekey", "click", () => send("savekey", $("key").value.trim()));
@@ -267,6 +272,13 @@
       if (m.off_because) words.append(make("br"), make("span", "soft", m.off_because));
       text.append(box, make("b", "", m.on ? String(++place) : "–"), words);
       row.append(text);
+      if (m.added) {
+        const b = make("button", "icon", "×");
+        b.disabled = m.on && onlyOne;
+        b.setAttribute("aria-label", b.title = `Remove ${m.name}`);
+        b.onclick = () => { rows.splice(i, 1); save(); };
+        row.append(b);
+      }
       for (const [by, sign, name] of [[-1, "↑", "up"], [1, "↓", "down"]]) {
         const b = make("button", "icon", sign);
         b.disabled = !rows[i + by];
@@ -282,6 +294,15 @@
       const b = [...list.querySelectorAll("button")].find((b) => b.dataset.move === was.move);
       if (b) (b.disabled ? b.parentElement.querySelector("button:not(:disabled)") : b).focus();
     }
+    const { state, offered, note } = s.more_models, chosen = $("newmodel").value, choosing = state === "choose" || state === "trying";
+    $("findmodels").hidden = choosing;
+    $("findmodels").disabled = state === "looking";
+    $("findmodels").textContent = state === "looking" ? "Getting Google's list…" : "Add another model";
+    $("choosemodel").hidden = !choosing;
+    $("newmodel").replaceChildren(...offered.map(([id, name]) => new Option(name, id)));
+    if (offered.some(([id]) => id === chosen)) $("newmodel").value = chosen;
+    $("newmodel").disabled = $("addmodel").disabled = state === "trying" || !offered.length;
+    $("morenote").textContent = note || (choosing ? "Not tested with this add-on. Yours is tried once before it is added." : "");
     $("modelnote").textContent = `Daily limits reset at ${s.resets}. This counts only what this add-on `
       + "sent, not other apps on the same Google project.";
     $("resetorder").hidden = !s.own_order;

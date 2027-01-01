@@ -8,7 +8,7 @@ from typing import TYPE_CHECKING
 
 from aqt import mw
 
-from ..gemini.gemini_model import GeminiModel
+from ..gemini.gemini_model import MODELS_BY_ID, GeminiModel
 from ..gemini.model_usage import ModelUsage
 from ..gemini.prompts import DIFFICULTIES
 from ..practice.answer_comparer import AnswerComparer
@@ -71,6 +71,7 @@ class PanelState:
             },
             "shortcut": panel.shortcut.to_page(),
             "update": panel.update_check.to_page(),
+            "more_models": panel.model_adder.to_page(),
             "voice": panel.read_aloud.to_page(),
             "decks": panel.new_word_cards.decks(),
             "models": self._models(),
@@ -165,6 +166,7 @@ class PanelState:
                 "id": model.id,
                 "name": model.name,
                 "on": on,
+                "added": model.id not in MODELS_BY_ID,
                 "off_because": "" if on else model.off_because,
                 "sent": usage.sent_today(model.id),
                 "limit": usage.daily_limit(model),

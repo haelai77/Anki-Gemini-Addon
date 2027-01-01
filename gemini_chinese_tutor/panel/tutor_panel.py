@@ -29,6 +29,7 @@ from ..settings.settings import Settings
 from .answer_checker import AnswerChecker
 from .background_tasks import BackgroundTasks
 from .cantonese_version import CantoneseVersion
+from .model_adder import ModelAdder
 from .new_word_list import NewWordList
 from .panel_commands import PanelCommands
 from .panel_dock import PanelDock
@@ -83,6 +84,9 @@ class TutorPanel:
         self.cantonese_version = CantoneseVersion(self, cantonese, settings)
         self.read_aloud = ReadAloud(self)
         self.update_check = UpdateCheck(self._render_if_open)
+        self.model_adder = ModelAdder(
+            self.client, self.background_tasks, settings, self._render_if_open
+        )
         self.commands = PanelCommands(self)
         self.state = PanelState(self)
         self._open_window(on_close)

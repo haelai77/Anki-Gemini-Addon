@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 
 
@@ -20,22 +21,29 @@ class GeminiModel:
         """Your order as (model, on) pairs. ``choice`` is [[id, on], …]; empty = recommended,
         with the models that have an ``off_because`` unticked.
 
-        Models added in an update go at the end; ids not listed below are kept, so any model
-        can be added by hand in the add-on's config.
+        Models added in an update go at the end; ids not listed below are kept: those are
+        models you added yourself.
         """
         chosen = {str(id_): bool(on) for id_, on in choice or []}
         rest = {model.id: not model.off_because for model in MODELS if model.id not in chosen}
         return [
-            (MODELS_BY_ID.get(id_, GeminiModel(id_, id_)), on)
+            (MODELS_BY_ID.get(id_) or GeminiModel(id_, GeminiModel.name_of(id_)), on)
             for id_, on in {**chosen, **rest}.items()
         ]
 
     @staticmethod
     def name_of(id_: str) -> str:
-        """The name to show for a model; its id if it isn't listed below."""
-        return MODELS_BY_ID[id_].name if id_ in MODELS_BY_ID else id_
+        """The name to show for a model. If it isn't listed below, "gemini-9-new" is Gemini 9 New."""
+        if id_ in MODELS_BY_ID:
+            return MODELS_BY_ID[id_].name
+        # Sizes are written in capitals: "gemma-4-31b-it" is Gemma 4 31B IT.
+        return " ".join(
+            word.upper() if re.fullmatch(r"it|[a-z]?\d+b", word) else word[:1].upper() + word[1:]
+            for word in id_.split("-")
+        )
 
 
+# Recommended order, from trying each one on real texts and answers in December 2026: how
 # natural its Chinese was, then how fast and dependable it was. Free limits are from Google
 # AI Studio, the only place Google shows them; one that Google later states in an error
 # replaces the one here.
