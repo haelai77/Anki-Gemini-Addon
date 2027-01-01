@@ -1,8 +1,8 @@
 # Privacy
 
-The add-on has no server and collects nothing. The author never sees your key, cards or answers.
-It talks only to Google's Gemini API, using your key. The two exceptions are the voices for reading aloud and
-the check for updates, and both only happen if you ask for them.
+The add-on has no server. The author never sees your key, cards or answers. Your words and answers go only to
+Google's Gemini API, using your key. Apart from that, the add-on counts each install once, and it downloads voices and
+checks for updates if you ask for that.
 
 ## What is sent to Google
 
@@ -11,6 +11,7 @@ the check for updates, and both only happen if you ask for them.
 | **You save a key** | The key, to check that it works |
 | **A text is written** | The card's word and meaning, every Chinese word you have studied in Anki, your HSK level, and earlier texts for that card |
 | **A Cantonese version is added to an older text**, if Cantonese is on or you answered in it | The English text and the model answer |
+| **You click Add another model** | The key, to get Google's list of models. When you click **Add**, one short test request without your words |
 | **You check an answer** | The English text, the model answer, your answer and, for Mandarin, your HSK level |
 
 **Write texts automatically** is on by default. Once you have saved a key, it sends the information in
@@ -18,6 +19,15 @@ the second row for each card you review that has no saved text yet, and for the 
 click. It pauses while you go through cards quickly. You can turn it off in the panel. Hiding the panel stops it too.
 
 Point-at-a-word lookups, pinyin, jyutping and reading aloud work on your computer and send nothing.
+
+## Counting installs
+
+The first time Anki starts with the add-on, it downloads a tiny text file from GitHub. GitHub shows how often that file
+was downloaded, and that is how the author knows how many times the add-on was installed. This happens once. Updates are not
+counted again.
+
+Nothing about you, your cards or your computer is sent. GitHub sees your internet address, as any website does, but the
+author can't see it.
 
 ## The voices for reading aloud
 

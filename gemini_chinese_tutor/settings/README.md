@@ -6,9 +6,17 @@ Reads and saves your settings, which Anki stores for the add-on.
 | --- | --- | --- |
 | `settings.py` | `Settings` | `get` and `put` a setting by name. Also knows the add-on's folder name |
 | `addon_version.py` | `AddonVersion` | Which version this is, and which one is the newest on GitHub |
+| `install_count.py` | `InstallCount` | Counts a new install, once |
 
 The names and their first values are in [`config.json`](../config.json). [`config.md`](../config.md)
 explains them, and Anki shows that text in the add-on's Config window.
+
+## How installs are counted
+
+GitHub shows in public how often a file in a release was downloaded. So the add-on downloads
+`installed.txt` from the release `installs` the first time Anki starts with it, and then writes
+`user_files/counted.txt`. Anki keeps that folder in an update, so updates are not counted. Don't delete or rename that
+release: the count would start again from 0.
 
 ## Connections
 

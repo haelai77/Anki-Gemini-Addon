@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import threading
 
 from aqt import gui_hooks, mw
 from aqt.qt import QAction, QTimer
@@ -12,6 +13,7 @@ from .cantonese.cantonese import Cantonese
 from .mandarin.mandarin import Mandarin
 from .panel.panel_shortcut import PanelShortcut
 from .panel.tutor_panel import TutorPanel
+from .settings.install_count import InstallCount
 from .settings.settings import Settings
 
 
@@ -41,6 +43,7 @@ class Addon:
         gui_hooks.profile_did_open.append(
             lambda: mw.taskman.run_in_background(self._load_dictionaries)
         )
+        gui_hooks.profile_did_open.append(self._count_install)
         gui_hooks.profile_will_close.append(self._profile_closing)
 
     def _add_menu_item(self) -> None:
@@ -56,6 +59,10 @@ class Addon:
         self.mandarin.load()
         if self.settings.cantonese_on:
             self.cantonese.load()
+
+    def _count_install(self) -> None:
+        """Not one of Anki's background jobs: Anki waits for those before it quits."""
+        threading.Thread(target=InstallCount.count_once, daemon=True).start()
 
     # --- the panel ---------------------------------------------------------------
 

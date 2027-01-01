@@ -49,6 +49,7 @@ flowchart LR
         PanelDock["PanelDock"]
         PanelShortcut["PanelShortcut"]
         UpdateCheck["UpdateCheck"]
+        ModelAdder["ModelAdder"]
     end
 
     subgraph practice["practice"]
@@ -91,6 +92,7 @@ flowchart LR
 
     Settings["settings: Settings"]
     AddonVersion["settings: AddonVersion"]
+    InstallCount["settings: InstallCount"]
     Vendor["vendor: dictionaries, jieba, pypinyin, ToJyutping"]
     Downloads["GitHub, Hugging Face and PyPI"]
 
@@ -115,6 +117,10 @@ flowchart LR
     TutorPanel --> PanelDock
     TutorPanel --> UpdateCheck
     UpdateCheck --> AddonVersion
+    TutorPanel --> ModelAdder
+    ModelAdder --> GeminiClient
+    Addon -->|"once"| InstallCount
+    InstallCount --> Downloads
     TutorPanel --> PracticeSession
     TutorPanel --> PassageStore
     TutorPanel --> Learner
@@ -243,7 +249,8 @@ Two things are left for you:
 - **Run `git pull` before your next change.** GitHub added the `build` commit.
 
 If a release stops halfway, open **CI** on the repository's **Actions** tab and click **Run workflow**. Do not rename or
-delete the releases `mandarin-voice-1` and `cantonese-voice-1`: the add-on downloads its voices from them.
+delete the releases `mandarin-voice-1` and `cantonese-voice-1`: the add-on downloads its voices from them. Keep `installs` too: it
+  [counts the installs](../gemini_chinese_tutor/settings/README.md#how-installs-are-counted).
 
 ## Good to know
 
