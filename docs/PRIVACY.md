@@ -21,8 +21,8 @@ Point-at-a-word lookups, pinyin, jyutping and reading aloud work on your compute
 
 ## The voices for reading aloud
 
-Nothing is downloaded until you click **Download the voice**. Then its files come from Hugging Face
-or GitHub, and from PyPI. These see your internet address, as any website does. They don't see your cards or texts. After
+Nothing is downloaded until you click **Download the voice**. Then its files come from GitHub
+or Hugging Face, and from PyPI. These see your internet address, as any website does. They don't see your cards or texts. After
 that, sentences are spoken on your computer, without internet.
 
 ## Checking for updates

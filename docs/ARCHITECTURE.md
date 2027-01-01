@@ -92,7 +92,7 @@ flowchart LR
     Settings["settings: Settings"]
     AddonVersion["settings: AddonVersion"]
     Vendor["vendor: dictionaries, jieba, pypinyin, ToJyutping"]
-    Downloads["Hugging Face, GitHub and PyPI"]
+    Downloads["GitHub, Hugging Face and PyPI"]
 
     Anki --> Addon
     Addon --> TutorPanel
