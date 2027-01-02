@@ -156,6 +156,16 @@ class Readings(unittest.TestCase):
             with self.subTest(text):
                 self.assertEqual(annotate(text)[text.index(char)].pinyin, expected)
 
+    def test_staying_somewhere_is_not_waiting_or_treating(self):
+        for expected, texts in (
+            ("dāi", "在那里待了很久 待了好久 待了很长时间 待了整整一周 待太久了 待久了 待得很无聊 待了那么久 "
+                    "我们待到晚上 可以在这里待吗 整个周末都待家里 不想待下去了 多待几天 一个人待着"),
+            ("dài", "他待客人很好 他待家人很好 待到山花烂漫时 待他回来 问题待解决 等待了很久 期待着消息 招待得很周到"),
+        ):
+            for text in texts.split():
+                with self.subTest(text):
+                    self.assertEqual(annotate(text)[text.index("待")].pinyin, expected)
+
 
 class Choices(unittest.TestCase):
     """Gemini may say which of the dictionary's readings its own text means."""
