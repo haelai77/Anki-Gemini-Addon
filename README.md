@@ -76,6 +76,8 @@ side of the panel in the settings.
   You can also ask for some new words, the next HSK level, or natural Chinese above the HSK levels.
 - **It explains mistakes.** You see what to change and why. The add-on highlights the changes and puts a
   line through wrong characters. You can use different words if they are correct.
+- **It scores how natural you sound.** You get a score from 1 to 5 and a short reason. The score is drawn as
+  the five strokes of 正, which people in China use to count.
 - **It gives tips for natural Chinese.** You can get a tip when your answer is correct. The tip tells you
   what people say in daily speech. [See an example](#tips-for-natural-chinese)
 - **It gives hints.** The first hints show some of the words. The next hints show how each sentence starts.

@@ -118,6 +118,8 @@ ruby { position: relative; isolation: isolate; }
 .correct { color: var(--good); } .minor_issues { color: var(--mid); } .incorrect { color: var(--bad); }
 .fix { padding: 12px 0; } .fix + .fix { border-top: 1px solid var(--rule); } .fix:first-child { padding-top: 0; } .fix:last-child { padding-bottom: 0; } .swap { font-size: 17px; } .swap b { font-weight: 600; }
 .fix s { color: var(--soft); text-decoration-color: var(--bad); } .why { color: var(--soft); font-size: 14px; }
+.sounds { display: flex; gap: 14px; align-items: center; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--rule); } .sounds b { font-weight: 600; }
+.sounds svg { flex: none; width: 30px; height: 30px; fill: none; stroke: var(--strong); stroke-width: 2.1; } .sounds g { stroke: var(--line); }
 .tip { display: flex; gap: 10px; margin-top: 12px; padding: 12px 16px; border-radius: 12px; background: var(--tip); } .tip b { color: var(--pin); }
 .tip svg { flex: none; width: 20px; height: 20px; margin-top: 1px; fill: none; stroke: var(--pin); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 details { margin-top: 16px; } summary { cursor: pointer; color: var(--pin); }

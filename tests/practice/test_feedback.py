@@ -38,6 +38,20 @@ class Verdict(unittest.TestCase):
         self.assertEqual(page("我买了书。", verdict="correct", natural="我买了一本书")["natural_html"], "")
         self.assertIn("<ruby>", page("我买了书。", verdict="correct", natural="我买书了。")["natural_html"])
 
+    def test_naturalness(self):
+        def shown(**reply):
+            return page("我买了书。", **{"verdict": "correct", "sounds": "买了 (mǎi le) is fine.", **reply})["naturalness"]
+
+        self.assertEqual(
+            shown(naturalness=5), {"score": 5, "label": "Native", "why_html": "买了 is fine."}
+        )
+        mistake = {"wrote": "书", "better": "一本书", "why": "One is missing."}
+        wrong = shown(naturalness=5, verdict="incorrect", mistakes=[mistake], corrected="我买了一本书。")
+        self.assertEqual(wrong["label"], "Natural")
+        for unusable in (None, 0, 6, "4", 3.5):
+            self.assertIsNone(shown(naturalness=unusable))
+        self.assertIsNone(page("我买了书。", verdict="correct")["naturalness"])
+
 
 if __name__ == "__main__":
     unittest.main()

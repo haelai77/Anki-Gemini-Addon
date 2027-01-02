@@ -8,6 +8,7 @@ from ..mandarin.mandarin import Mandarin
 from .answer_comparer import AnswerComparer
 
 VERDICTS = {"correct": "Correct", "minor_issues": "Nearly right", "incorrect": "Not quite"}
+NATURALNESS = ("Confusing", "Awkward", "Translated", "Natural", "Native")  # from 1 to 5
 
 
 class Feedback:
@@ -108,7 +109,21 @@ class Feedback:
                 for mistake in ([] if is_correct else self._mistakes)
             ],
             "tip_html": plain_html(self._reply.get("tip")),
+            "naturalness": self._naturalness(),
             "unexplained": not is_correct and not self._mistakes and not show_corrected,
+        }
+
+    def _naturalness(self) -> dict | None:
+        """How natural your answer sounds. Older answers have no score."""
+        score = self._reply.get("naturalness")
+        if score not in range(1, len(NATURALNESS) + 1):
+            return None
+        if self.verdict != "correct":
+            score = min(score, 4)  # a native speaker wouldn't make the mistake
+        return {
+            "score": int(score),
+            "label": NATURALNESS[int(score) - 1],
+            "why_html": self._language.plain_html(self._reply.get("sounds")),
         }
 
     def _marked_html(self) -> str:

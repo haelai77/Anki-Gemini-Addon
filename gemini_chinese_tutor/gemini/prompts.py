@@ -160,9 +160,12 @@ FEEDBACK_SCHEMA = {
             "type": "string",
             "description": "One useful point that the mistakes don't already make, or empty.",
         },
+        "sounds": {"type": "string", "description": "A short English phrase, at most ten words."},
+        "naturalness": {"type": "integer"},
     },
-    # Mistakes come first, so that the corrected sentence follows from them.
-    "required": ["verdict", "mistakes", "corrected", "natural", "tip"],
+    # Mistakes come first, so that the corrected sentence follows from them, and the reason comes
+    # before the score.
+    "required": ["verdict", "mistakes", "corrected", "natural", "tip", "sounds", "naturalness"],
 }
 
 
@@ -324,6 +327,25 @@ order and sentence breaks, even if you would say it differently. Style belongs i
 'corrected'."""
 
 
+# Without the examples and the limit, Gemini gives nearly every correct answer a 5.
+NATURALNESS = """Then judge how natural the learner's own answer sounds, as they wrote it, mistakes \
+included. Compare it with your 'natural'.
+'sounds': the one thing that gives it away, or that makes it sound native. Quote the word if there is \
+one. Write plainly, such as: The time comes too late, like in English.
+'naturalness':
+5: a native speaker would use these very words when talking to a friend. Few answers get this.
+4: natural, but a little formal, complete or like a textbook.
+3: clear, but the words or their order follow the English.
+2: awkward: a native speaker has to read it twice.
+1: hard to understand.
+If 'natural' is shorter or more casual than the answer, give 4 at most."""
+
+NATURALNESS_EXAMPLES = """
+For example, for "Do you want to go and see a film tomorrow?": 明天去看电影吗？ is 5, \
+你明天想去看电影吗？ is 4, 你想不想要明天去看一个电影？ is 3, 你想去看电影明天吗？ is 2 and \
+你想明天看去电影是？ is 1."""
+
+
 def feedback_prompt(
     english: str, model_answer: str, answer: str, hsk: int, southern: bool = False
 ) -> str:
@@ -339,7 +361,8 @@ def feedback_prompt(
         f"{LISTING_MISTAKES}\n"
         "'why' must give the real rule. For example, for 这个车 → 这辆车: 车 takes the measure "
         "word 辆, not 个.\n"
-        "'corrected' and 'natural' must be in Chinese, 'why' and 'tip' in English."
+        "'corrected' and 'natural' must be in Chinese, 'why' and 'tip' in English.\n"
+        f"{NATURALNESS}{NATURALNESS_EXAMPLES}"
         + (
             f"\nWrite 'natural' {SOUTHERN} This is only about 'natural'. A northern word in the answer "
             "is not a mistake: leave it out of 'mistakes', keep it in 'corrected', and let it make no "
@@ -372,6 +395,7 @@ def cantonese_feedback_prompt(
         "'why' must give the real rule. For example, for 呢個車 → 呢架車: 車 takes the measure word 架, "
         "not 個.\n"
         "Copy 'wrote' from the answer. 'better', 'corrected' and 'natural' must be in Cantonese in "
-        "traditional characters. 'why' and 'tip' must be in English sentences that only quote Cantonese."
+        "traditional characters. 'why' and 'tip' must be in English sentences that only quote Cantonese.\n"
+        f"{NATURALNESS} An answer in Mandarin wording gets 3 at most."
         + ("" if model_answer else f"\nAlso write 'cantonese' for the original: {CANTONESE}")
     )

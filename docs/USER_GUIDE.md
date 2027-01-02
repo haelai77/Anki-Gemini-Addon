@@ -270,6 +270,27 @@ To try again, edit your answer and click **Check again**.
 </details>
 
 <details>
+<summary><b>How natural it sounds</b></summary>
+
+Below your corrected answer, a score from 1 to 5 shows how natural your own wording sounds, with a short reason.
+The score is drawn as the character 正. It has five strokes, so people in China count with it like tally marks.
+You get one stroke for each point.
+
+| Score | Name | What it means |
+| --- | --- | --- |
+| 1 | Confusing | It is hard to understand |
+| 2 | Awkward | A native speaker has to read it twice |
+| 3 | Translated | It is clear, but it follows the English |
+| 4 | Natural | It is a little formal, or like a textbook |
+| 5 | Native | A native speaker would say it like this to a friend |
+
+- An answer can be correct and still get a 3 or a 4.
+- An answer with a mistake gets 4 at most.
+- Gemini gives the score, so see it as a guide. Answers that you checked before this was added have no score.
+
+</details>
+
+<details>
 <summary><b>Answer in Cantonese</b></summary>
 
 Choose **Cantonese** under **I'm practising** in the [settings](#settings). Then every answer is marked as Cantonese,

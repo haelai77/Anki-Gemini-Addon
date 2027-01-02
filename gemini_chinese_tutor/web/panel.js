@@ -937,6 +937,18 @@
     if (box.childNodes.length) $("result").append(box);
   }
 
+  // 正 has five strokes, so people count with it like tally marks. In writing order.
+  const TALLY = ["M3.5 4H20.5", "M12 4V20", "M12 11.7H18.5", "M6.8 10.5V20", "M2.5 20H21.5"];
+
+  function naturalness({ score, label, why_html }, cls) {
+    const row = make("div", "sounds" + cls), strokes = (from, to) => TALLY.slice(from, to).map((d) => `<path d="${d}"/>`).join("");
+    row.innerHTML = `<svg viewBox="1 1.5 22 21" role="img" aria-label="${score} out of 5"><g>${strokes(score)}</g>${strokes(0, score)}</svg>`
+      + `<div><b>${label}</b><div class="why">${why_html}</div></div>`;
+    row.firstChild.append(document.createElementNS("http://www.w3.org/2000/svg", "title"));
+    row.querySelector("title").textContent = `How natural it sounds: ${score} out of 5. In Chinese, people count with the five strokes of 正.`;
+    return row;
+  }
+
   function drawResult() {
     const out = $("result"), f = s.feedback;
     const open = passage === shown && !!out.querySelector("details[open]");
@@ -950,7 +962,8 @@
       v.id = "verdict";
       const reading = f.cantonese ? "show_jyutping" : "show_pinyin", cls = f.cantonese ? " cantonese" : "";
       top.append(v, pinyinSwitch(reading));
-      card(top, ...(f.marked_html ? [showPinyin(zh(f.marked_html, "zh big" + cls), reading), withSound(make("div"), "marked")] : []));
+      card(top, ...(f.marked_html ? [showPinyin(zh(f.marked_html, "zh big" + cls), reading), withSound(make("div"), "marked")] : []),
+        f.naturalness && naturalness(f.naturalness, cls));
       const fixes = f.mistakes.map((m) => {
         const row = make("div", "fix" + cls);
         row.innerHTML = `<div class="swap"><s>${m.wrote_html}</s> → <b>${m.better_html}</b></div><div class="why">${m.why_html}</div>`;
