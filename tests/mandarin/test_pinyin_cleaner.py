@@ -12,6 +12,8 @@ class ModelPinyin(unittest.TestCase):
             "The café is open": "The café is open",
             "的 (de) alone": "的 alone",
             "去银行（yin hang）吧": "去银行吧",
+            "买了 (mǎi le) and 朋友（péng you）": "买了 and 朋友",
+            "a friend (péng you) here": "a friend here",
             "一 (one) thing": "一 (one) thing",
             "Use 了 (completed action)": "Use 了 (completed action)",
         }.items():
