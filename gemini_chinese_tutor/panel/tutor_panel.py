@@ -24,7 +24,7 @@ from ..gemini.tutor import Tutor
 from ..mandarin.er_ending import ErEnding
 from ..mandarin.mandarin import Mandarin
 from ..practice.passage_store import PassageStore
-from ..practice.practice_session import PracticeSession
+from ..practice.practice_session import PracticeSession, is_waiting_for_you
 from ..settings.settings import Settings
 from .answer_checker import AnswerChecker
 from .background_tasks import BackgroundTasks
@@ -138,15 +138,39 @@ class TutorPanel:
             self.passage_writer.next_card()
         elif locked and self.session.passage:  # back at the same card, from your decks for example
             self.open_passage(self.session.passage)
+            self._prefer_length()
         self.passage_writer.write_ahead(card)
         self.render()
 
     def _start_session(self, note_id: int, word: str, meaning: str) -> None:
-        """Open the last text saved for the note, if there is one."""
+        """Open the last text saved for the note, if there is one. Rather one with as many
+        sentences as you want, unless you are in the middle of another."""
         self.passage_store.save_if_changed()  # your work on the card before
         saved = self.passage_store.for_word(note_id, word)
         self.session = PracticeSession(note_id, word, meaning)
         self.open_passage(saved[-1] if saved else None)
+        self._prefer_length()
+
+    def _prefer_length(self) -> None:
+        if self.session.passage and not self.session.is_started:
+            self._open_right_length()
+
+    def _open_right_length(self) -> bool:
+        """Show a saved text with as many sentences as you want. False if there is none."""
+        saved = self._with_right_length(self.session.note_id, self.session.word)
+        if saved and not any(passage is self.session.passage for passage in saved):
+            self.open_passage(saved[-1])
+        return bool(saved)
+
+    def _with_right_length(self, note_id: int, word: str) -> list[dict]:
+        return self.passage_store.with_sentences(note_id, word, self.settings.get("sentences"))
+
+    def has_text(self, note_id: int, word: str) -> bool:
+        """Whether the note needs no new text: one has the right length, or has your answer."""
+        saved = self.passage_store.for_word(note_id, word)
+        if saved and is_waiting_for_you(saved[-1], mw.col.sched.today):
+            return True
+        return bool(self._with_right_length(note_id, word))
 
     def open_passage(self, passage: dict | None) -> None:
         """Show a text, with your work on it if you hadn't finished that today."""
@@ -185,6 +209,14 @@ class TutorPanel:
         self.difficulty = self._saved_difficulty()
         self.dock.settings_edited()
         self.fields_changed()
+
+    def sentences_changed(self) -> None:
+        """Give this card a text of the new length, unless you are in the middle of one."""
+        self.passage_writer.forget_prepared()
+        if not self.session.word or self.work or self.session.is_unfinished:
+            return
+        if not self._open_right_length():
+            self.passage_writer.replace()
 
     def fields_changed(self) -> None:
         """Read the card again. If it has another word now, open the text for that word."""

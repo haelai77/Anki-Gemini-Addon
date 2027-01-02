@@ -15,8 +15,8 @@ checks for updates if you ask for that.
 | **You check an answer** | The English text, the model answer, your answer and, for Mandarin, your HSK level |
 
 **Write texts automatically** is on by default. Once you have saved a key, it sends the information in
-the second row for each card you review that has no saved text yet, and for the next one, without a
-click. It pauses while you go through cards quickly. You can turn it off in the panel. Hiding the panel stops it too.
+the second row for each card you review that has no saved text yet, or none with the number of sentences
+you chose, and for the next one, without a click. It pauses while you go through cards quickly. You can turn it off in the panel. Hiding the panel stops it too.
 
 Point-at-a-word lookups, pinyin, jyutping and reading aloud work on your computer and send nothing.
 

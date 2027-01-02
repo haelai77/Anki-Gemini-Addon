@@ -71,6 +71,15 @@ class PassageWriter:
         if card and card.nid == self._panel.session.note_id:
             self.write_ahead(card)
 
+    def replace(self) -> None:
+        """You want another number of sentences: write this card's text again."""
+        panel, session, card = self._panel, self._panel.session, mw.reviewer.card
+        if self.is_on and card and card.nid == session.note_id:
+            session.error = None
+            panel.retries.cancel(session)
+            self._pace.slow_down()
+            self._write(session.note_id, session.word, session.meaning, ahead=True)
+
     def next_card(self) -> None:
         """Another card is shown. While paused, wait to see whether you stay on it."""
         self._pace.next_card()
@@ -90,15 +99,16 @@ class PassageWriter:
                 panel.render()
 
     def write_ahead(self, card) -> None:
-        """Write this card's text, if it has none, and the next card's.
+        """Write this card's text, if it has none of the right length, and the next card's.
 
         Started on the question side, so it is often ready with the answer. Until then
         the panel shows only a note. After an error it waits for "Try again".
         """
         if not self.is_on or self.is_paused:
             return
-        session = self._panel.session
-        if session.word and not (session.passage or self._panel.work or session.error):
+        panel, session = self._panel, self._panel.session
+        is_busy = session.is_started or panel.work or session.error
+        if session.word and not (is_busy or panel.has_text(session.note_id, session.word)):
             self._write(session.note_id, session.word, session.meaning, ahead=True)
         self._prepare_next(card)
 
@@ -111,7 +121,7 @@ class PassageWriter:
             if note_id == self._prepared or self.is_writing(note_id):
                 return
             word, meaning = self._panel.note_type_fields.read(mw.col.get_note(note_id))
-            has_text = self._panel.passage_store.for_word(note_id, word)
+            has_text = self._panel.has_text(note_id, word)
             if has_text or len(self._being_written) >= MOST_AT_ONCE:
                 return
             if word:
@@ -128,16 +138,23 @@ class PassageWriter:
         if panel.learner.is_out_of_date:
             panel.refresh_known()
         work = self._prepare_request(note_id, word, meaning, ahead)
+        progress = panel.session.progress
 
         def success(passage: dict) -> None:
             self._being_written.discard(note_id)
             panel.passage_store.add(note_id, {**passage, "word": word})
             session = panel.session
-            if note_id == session.note_id and word != session.word:
-                panel.render()  # you chose another field meanwhile
-            elif note_id == session.note_id:
+            if note_id != session.note_id:
+                return
+            began = ahead and session.is_started and session.progress != progress
+            if word != session.word or began:
+                # You chose another field, or began with the text before. Find it under "Next text".
+                panel.render()
+            else:
                 panel.open_passage(panel.passage_store.all_for(note_id)[-1])
                 panel.session.editing_key = session.editing_key
+                if passage["sentences"] != panel.settings.get("sentences"):
+                    panel.sentences_changed()  # you chose another number meanwhile
                 panel.render()
                 if focus and not panel.locked:
                     panel.web.eval("gct.focusAnswer()")
@@ -182,6 +199,7 @@ class PassageWriter:
             )
             if southern:  # Gemini often forgets
                 ErEnding.remove_from(passage, word)
+            passage["sentences"] = sentences
             if "cantonese" in passage:
                 passage["cantonese"] = cleaner.clean(passage["cantonese"])
             return passage

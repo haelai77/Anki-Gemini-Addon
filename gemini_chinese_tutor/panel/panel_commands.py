@@ -268,6 +268,8 @@ class PanelCommands:
             return  # the page shows it already, and a redraw would cut in on you
         if name == "write_ahead" and setting:
             panel.passage_writer.start_now()
+        if name == "sentences":
+            panel.sentences_changed()
         if name == "southern":
             panel.use_chosen_words(panel.session.passage)
         if name == "cantonese":

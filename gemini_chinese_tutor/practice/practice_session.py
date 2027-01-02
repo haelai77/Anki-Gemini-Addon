@@ -84,6 +84,20 @@ class PracticeSession:
         return bool(self.passage) and bool(self.answer or self.hints or self.shows_model_answer)
 
     @property
+    def is_unfinished(self) -> bool:
+        """You have typed something, and not had it marked or seen the model answer since."""
+        if not self.passage or not self.answer.strip():
+            return False
+        if self.feedback:
+            return self.answer.strip() != self.feedback.answer.strip()
+        return not self.revealed
+
+    @property
+    def progress(self) -> tuple:
+        """Changes when you do something with the text."""
+        return self.answer, self.revealed, self.hints, self.feedback
+
+    @property
     def shows_model_answer(self) -> bool:
         return bool(self.passage) and (self.revealed or bool(self.feedback))
 
@@ -91,6 +105,12 @@ class PracticeSession:
     def readings(self) -> list:
         """The readings Gemini chose for the text."""
         return (self.passage or {}).get("readings", [])
+
+
+def is_waiting_for_you(passage: dict, today: int) -> bool:
+    """You typed an answer today that is not finished, so the text should still be there."""
+    work = passage.get("work")
+    return bool(work and work["answer"].strip()) and work["day"] == today and not _is_finished(work)
 
 
 def _is_finished(work: dict) -> bool:

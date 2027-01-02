@@ -3,12 +3,14 @@
 from __future__ import annotations
 
 import json
+import re
 import time
 from pathlib import Path
 
 # Anki keeps user_files when the add-on is updated.
 PASSAGES_FILE = Path(__file__).parents[1] / "user_files" / "passages.json"
 KEEP = 5  # texts for each note
+SENTENCE_END = re.compile(r"[。！？!?]+")
 
 
 class PassageStore:
@@ -29,6 +31,15 @@ class PassageStore:
         """The note's saved texts, without those written for another of its fields."""
         return [
             passage for passage in self.all_for(note_id) if passage.get("word", word) == word
+        ]
+
+    def with_sentences(self, note_id: int, word: str, sentences: int) -> list[dict]:
+        """Those of this length: the number that Gemini was asked for. Older texts don't
+        say, so their sentences are counted."""
+        return [
+            passage
+            for passage in self.for_word(note_id, word)
+            if passage.get("sentences", len(SENTENCE_END.findall(passage["chinese"]))) == sentences
         ]
 
     def add(self, note_id: int, passage: dict) -> None:

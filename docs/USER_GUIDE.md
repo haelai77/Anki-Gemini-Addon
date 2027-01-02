@@ -480,8 +480,11 @@ words you have studied, not against an official HSK list, so Gemini decides what
 
 ![The sentences list open, showing 1 to 6](images/sentences-menu.png)
 
-Choose 1 to 6. Texts already written, often including the next card's, keep their length. Click
-**New text** to replace one.
+Choose 1 to 6. If **Write texts automatically** is on, the card you're on gets a text of the new length
+at once, and other cards get one when you come to them. That takes a request for each card. A text that
+you are still answering stays. The old texts are kept under **Previous text**.
+
+If it is off, texts already written keep their length. Click **New text** to replace one.
 
 </details>
 
@@ -562,7 +565,8 @@ before or after you show the answer. The same switch is in the settings.
 each, it stops writing, so your free requests aren't spent on texts you won't use. It starts again
 when you stay on a card for about 10 seconds, or click **Practise**.
 
-It usually sends one or two requests for each card that has no saved text yet, even if you don't
+It usually sends one or two requests for each card that has no saved text yet, or only texts with
+another number of sentences than you chose, even if you don't
 practise it. To save your best models for marking, it uses those with 100 or more free requests a
 day, if you have any ticked. If you run out of free requests, turn it off. Hiding the panel with
 **Ctrl+Shift+G** stops it too.

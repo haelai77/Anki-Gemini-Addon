@@ -61,7 +61,7 @@
         <select id="cantonese"><option value="traditional">Traditional</option><option value="simplified">Simplified</option></select></label>
       <label class="setting" data-also="difficulty"><span>Your HSK level<br><span class="soft" id="hskfrom"></span></span>
         <select id="hsk"></select></label>
-      <label class="setting" data-also="length long short"><span>Sentences in each text<br><span class="soft">Applies to the next one you create</span></span>
+      <label class="setting" data-also="length long short"><span>Sentences in each text<br><span class="soft" id="lengthhint"></span></span>
         <select id="sentences"></select></label>
       <label class="setting" data-also="pronunciation reading show hide blur"><span><span id="pinyinlabel"></span><br><span class="soft">For every sentence. Blurred pinyin clears when you point at it</span></span><select id="pinyin"><option value="" hidden>Different ones</option><option value="show">Show</option><option value="blur">Blur</option><option value="hide">Hide</option></select></label>
       <label class="setting" data-also="northern dialect"><span>Southern Mandarin<br><span class="soft">Prefers the everyday wording of southern China over northern wording, for example 番茄 rather than 西红柿. Applies to the next text you create</span></span>
@@ -1065,6 +1065,8 @@
       : s.hsk_found ? "From the HSK tags and decks you've studied"
       : "No HSK tags or decks studied yet, so this is a guess";
     $("sentences").value = s.settings.sentences;
+    $("lengthhint").textContent = s.settings.write_ahead ? "Also writes this card's text again, and others when you get to them"
+      : "Applies to the next one you create";
     if (now === "settings") drawModels();
     $("southern").checked = s.settings.southern;
     const [, about, typeHere] = LANGUAGES[s.practising];

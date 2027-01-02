@@ -2,7 +2,7 @@ import json
 import unittest
 
 from gemini_chinese_tutor.practice.feedback import Feedback
-from gemini_chinese_tutor.practice.practice_session import PracticeSession
+from gemini_chinese_tutor.practice.practice_session import PracticeSession, is_waiting_for_you
 from tests.dictionaries import CANTONESE, MANDARIN
 
 
@@ -27,6 +27,24 @@ class YourWork(unittest.TestCase):
         self.session.keep(today=5)
         back = come_back(self.passage, 5)
         self.assertEqual((back.answer, back.hints, back.feedback), ("我买", 0, None))
+
+    def test_an_answer_you_are_in_the_middle_of_keeps_its_text(self):
+        self.assertFalse(self.session.is_unfinished)
+        self.session.answer = "我买"
+        self.session.keep(5)
+        self.assertTrue(self.session.is_unfinished)
+        self.assertTrue(is_waiting_for_you(self.passage, 5))
+        self.assertFalse(is_waiting_for_you(self.passage, 6))
+        self.session.revealed = True
+        self.session.keep(5)
+        self.assertFalse(self.session.is_unfinished)
+        self.assertFalse(is_waiting_for_you(self.passage, 5))
+
+    def test_once_marked_it_is_finished_until_you_type_on(self):
+        self.mark("我买书。")
+        self.assertFalse(self.session.is_unfinished)
+        self.session.answer = "我买了书。"
+        self.assertTrue(self.session.is_unfinished)
 
     def test_corrections_too_even_if_you_typed_on(self):
         reply = {"verdict": "incorrect", "corrected": "我买了一本书。", "model": "m"}
