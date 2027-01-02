@@ -34,15 +34,16 @@ class CantoneseLookup:
         if not found or found[0][0] != reading:  # Mandarin words are only in the other dictionary
             mandarin = self._cedict.entries.get(self._dictionary.simplified(word), [])
             found = [["", meaning] for _, meaning in mandarin[:1]] + found
+        simple = self._dictionary.simplified(word)
         return {
-            "word": self._dictionary.simplified(word) if simplified else word,
+            "word": simple if simplified else word,
             "start": start,
             "length": end - start,
             "pinyin": reading,
             "sure": all(syllable.sure for syllable in here),
-            **self._cedict.lengths(found[0][1] if found else ""),
+            **self._cedict.lengths(simple, found[0][1] if found else ""),
             "others": [
-                {"pinyin": jyutping, **self._cedict.lengths(meaning)}
+                {"pinyin": jyutping, **self._cedict.lengths(simple, meaning)}
                 for jyutping, meaning in found[1:]
                 if jyutping != reading
             ][:2],

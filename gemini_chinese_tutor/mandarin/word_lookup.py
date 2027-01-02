@@ -12,6 +12,10 @@ from .syllable import HANZI, Syllable
 # A literary reading with several meanings, such as 号 hào, is usually an everyday one too.
 _RARE = re.compile(r"colloquial reading for|used in|\(literary\)[^;]*(?:;[^;]*)?$")
 
+# The dictionary only calls these variants. Most variants are rare, so the popup leaves them out, but
+# people really write these.
+_ALSO_MEANS = {"呆": "to stay (same as 待)"}
+
 
 class WordLookup:
     """Finds a word's reading and meaning."""
@@ -66,12 +70,12 @@ class WordLookup:
             "pinyin": reading,
             "sure": all(syllable.sure for syllable in here),
             "common": self._is_common(word, reading),
-            **self._cedict.lengths(best[1] if best else ""),
+            **self._cedict.lengths(word, _with_everyday_use(word, best[1]) if best else ""),
             "others": [
                 {
                     "pinyin": pinyin,
                     "common": self._is_common(word, pinyin),
-                    **self._cedict.lengths(meaning),
+                    **self._cedict.lengths(word, meaning),
                 }
                 for pinyin, meaning in others[:3]
             ],
@@ -102,3 +106,7 @@ def _agree(listed: str, reading: str) -> bool:
 
 def _letters(pinyin: str) -> str:
     return re.sub(r"[^a-zü]", "", PinyinSpelling.without_tones(pinyin))
+
+
+def _with_everyday_use(word: str, meaning: str) -> str:
+    return f"{meaning}; {_ALSO_MEANS[word]}" if word in _ALSO_MEANS else meaning

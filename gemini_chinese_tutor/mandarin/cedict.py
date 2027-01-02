@@ -12,6 +12,7 @@ from .pinyin_spelling import PinyinSpelling
 LONGEST_MEANING = 170
 BRIEF_MEANING = 90  # when the popup lists several readings
 _VARIANT = re.compile(r"(?:old )?variant of ")
+_VARIANT_OF = r" \((?:old )?variant of {} \([^)]*\)\)"  # stupid (variant of 呆 (dāi))
 # Not a reading of its own, or not one that is met today.
 _MINOR = re.compile(r"\(?(see |(old )?variant of|erhua|used in|old\)|literary\)|archaic\)|dialect\)|Tw\))")
 
@@ -82,6 +83,10 @@ class Cedict:
             return start.rsplit(";", 1)[0].rstrip() + "; …"
         return start.rsplit(" ", 1)[0].rstrip(",") + " …"
 
-    def lengths(self, meaning: str) -> dict[str, str]:
-        """The meaning in full, and shorter for when several readings share the popup."""
+    def lengths(self, word: str, meaning: str) -> dict[str, str]:
+        """The meaning in full, and shorter for when several readings share the popup.
+
+        A traditional form of ``word`` that looks the same in simplified characters is listed as
+        a variant of ``word`` itself. That says nothing, so it is left out."""
+        meaning = re.sub(_VARIANT_OF.format(re.escape(word)), "", meaning)
         return {"meaning": self.shorten(meaning), "brief": self.shorten(meaning, BRIEF_MEANING)}

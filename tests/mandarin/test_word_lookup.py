@@ -45,6 +45,14 @@ class Hover(unittest.TestCase):
         self.assertEqual(shorten("to fall; to drop", 12), "to fall; …")
         self.assertEqual(shorten("used after a verb", 14), "used after a …")
 
+    def test_variants(self):
+        info = look_up("在那边呆了很久", 3)
+        self.assertEqual(
+            (info["pinyin"], info["meaning"]),
+            ("dāi", "foolish; stupid; expressionless; blank; to stay (same as 待)"),
+        )
+        self.assertNotIn("嗬", look_up("喝", 0)["meaning"])  # a rare variant
+
     def test_not_chinese(self):
         self.assertIsNone(look_up("abc。", 3))
         self.assertIsNone(look_up("我", 9))
